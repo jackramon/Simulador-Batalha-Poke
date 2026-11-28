@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useId } from 'react';
 import { Pokemon, Move } from '../types';
 import { TYPE_NAMES_PT } from '../data/types';
 import { calculateTypeEffectiveness, getRawStat } from '../services/battleUtils';
@@ -8,6 +8,7 @@ import * as LiquidVoice from '../services/engine/handlers/abilities/liquid_voice
 import { ITEMS_DATA } from '../data/items';
 import { ABILITY_EFFECTS } from '../data/abilities';
 import { isSamePokemonInstance } from '../utils/pokemonIdentity';
+import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
 
 interface SwitchModalProps {
   player: 1 | 2;
@@ -22,10 +23,23 @@ interface SwitchModalProps {
 }
 
 export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentActive, opponent, weather, aiHighlightId, onSelect, onCancel, canCancel }) => {
+  const titleId = useId();
+  const dialogRef = useDialogAccessibility({
+    canCancel: canCancel && !aiHighlightId,
+    onCancel,
+  });
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-      <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border-4 border-indigo-200">
-        <h3 className="text-2xl font-bold mb-4 text-gray-800 flex items-center gap-2">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border-4 border-indigo-200"
+      >
+        <h3 id={titleId} className="text-2xl font-bold mb-4 text-gray-800 flex items-center gap-2">
           Escolha um Pokémon ({player === 1 ? 'Jogador 1' : 'Jogador 2'})
           {aiHighlightId && <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded border border-amber-300 animate-pulse">IA escolhendo...</span>}
         </h3>
@@ -45,7 +59,14 @@ export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentA
             }
 
             return (
-              <div key={p.instanceId ?? `${p.id}-${index}`} className={`border-2 rounded-xl p-3 flex items-center gap-3 transition-all ${isAiHighlighted ? 'btn-ai-selected scale-105' : isCurrent ? 'border-indigo-500 bg-indigo-50' : p.isFainted ? 'opacity-50 grayscale border-gray-200' : 'cursor-pointer hover:border-indigo-300 hover:bg-gray-50'}`} onClick={() => !isCurrent && !p.isFainted && !aiHighlightId && onSelect(p)}>
+              <button
+                type="button"
+                key={p.instanceId ?? `${p.id}-${index}`}
+                disabled={isCurrent || p.isFainted || !!aiHighlightId}
+                aria-label={`Escolher ${p.name ?? 'Pokémon'}, ${p.hp ?? 0} de ${p.maxHP ?? 0} PV`}
+                className={`w-full text-left border-2 rounded-xl p-3 flex items-center gap-3 transition-all ${isAiHighlighted ? 'btn-ai-selected scale-105' : isCurrent ? 'border-indigo-500 bg-indigo-50' : p.isFainted ? 'opacity-50 grayscale border-gray-200' : 'cursor-pointer hover:border-indigo-300 hover:bg-gray-50'}`}
+                onClick={() => onSelect(p)}
+              >
                 <div className="relative">
                   <img src={p.spriteUrl} alt={p.name ?? 'Pokémon'} className="w-16 h-16 bg-gray-100 rounded-full object-contain" />
                   {isCurrent && <span className="absolute -top-1 -right-1 bg-indigo-600 text-white text-[10px] px-1 rounded-full shadow-sm">Ativo</span>}
@@ -78,7 +99,7 @@ export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentA
                     {p.types?.map(t => <span key={t} className={`text-[10px] px-1.5 py-0.5 rounded text-white font-bold type-${t}`}>{TYPE_NAMES_PT[t]}</span>)}
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -98,11 +119,20 @@ interface DetailsModalProps {
 }
 
 export const DetailsModal: React.FC<DetailsModalProps> = ({ pokemon, opponent, onSelect, onBack }) => {
+  const titleId = useId();
+  const dialogRef = useDialogAccessibility({ onCancel: onBack });
   if (!pokemon) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md border-4 border-indigo-200">
-        <h3 className="text-xl font-bold mb-3 text-gray-800">{pokemon.name ?? 'Pokémon'}</h3>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md border-4 border-indigo-200"
+      >
+        <h3 id={titleId} className="text-xl font-bold mb-3 text-gray-800">{pokemon.name ?? 'Pokémon'}</h3>
         
         {/* Ability Badge */}
         <div className="mb-4 bg-indigo-50 border border-indigo-100 p-2 rounded-lg">

@@ -378,9 +378,14 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
 
       <div className="flex justify-center items-center gap-2 mb-1 flex-wrap">
         {pokemon?.ability && (
-          <span className="inline-block bg-gray-700 text-white text-xs px-2 py-1 rounded-full cursor-help hover:bg-gray-600" onClick={handleAbilityClick}>
+          <button
+            type="button"
+            aria-label={`Habilidade ${ABILITY_EFFECTS[pokemon?.ability]?.name || pokemon?.ability}. Ver descrição`}
+            className="inline-block bg-gray-700 text-white text-xs px-2 py-1 rounded-full cursor-help hover:bg-gray-600"
+            onClick={handleAbilityClick}
+          >
             Hab: {ABILITY_EFFECTS[pokemon?.ability]?.name || pokemon?.ability}
-          </span>
+          </button>
         )}
         <span className="inline-block text-xs px-2 py-1 rounded-full border bg-white text-gray-700 font-bold" title="Nível">
             Nv. {pokemon?.level || 50}
@@ -390,9 +395,14 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
         </span>
         {/* Indicador Visual de Item (Ícone/Texto pequeno) */}
         {pokemon?.heldItem && (
-          <span className="inline-flex items-center bg-amber-100 dark:bg-amber-900/50 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-[10px] px-2 py-1 rounded-full cursor-help hover:bg-amber-200 gap-1" onClick={handleItemClick}>
-            <span role="img" aria-label="item">🎁</span> {ITEMS_DATA[pokemon?.heldItem]?.name ?? pokemon?.heldItem}
-          </span>
+          <button
+            type="button"
+            aria-label={`Item ${ITEMS_DATA[pokemon?.heldItem]?.name ?? pokemon?.heldItem}. Ver descrição`}
+            className="inline-flex items-center bg-amber-100 dark:bg-amber-900/50 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-[10px] px-2 py-1 rounded-full cursor-help hover:bg-amber-200 gap-1"
+            onClick={handleItemClick}
+          >
+            <span aria-hidden="true">🎁</span> {ITEMS_DATA[pokemon?.heldItem]?.name ?? pokemon?.heldItem}
+          </button>
         )}
       </div>
 
@@ -400,9 +410,15 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
         {Object.keys(pokemon?.statusEffects || {})
           .filter(effect => !HIDDEN_STATUSES.includes(effect)) // Filtra status internos
           .map(effect => (
-            <span key={effect} className={`status-badge text-white text-xs px-2 rounded status-${effect} cursor-help`} onClick={(e) => handleStatusClick(e, effect)}>
+            <button
+              key={effect}
+              type="button"
+              aria-label={`Status ${STATUS_TRANSLATIONS[effect]?.name || effect}. Ver descrição`}
+              className={`status-badge text-white text-xs px-2 rounded status-${effect} cursor-help`}
+              onClick={(e) => handleStatusClick(e, effect)}
+            >
               {STATUS_TRANSLATIONS[effect]?.name || effect}
-            </span>
+            </button>
         ))}
         {isCurrentlyTrapped && (
           <span className="bg-orange-600 text-white text-[10px] px-2 rounded flex items-center gap-1 animate-pulse">⚓ PRESO</span>

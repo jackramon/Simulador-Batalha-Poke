@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useId } from 'react';
 import { BattleReplay, BattleState, BattleReplayEvent } from '../types';
 import { createBattlePRNGState } from '../utils/prng';
 import { BattleCoordinator } from '../services/engine/coordinator';
@@ -8,6 +8,8 @@ import { BattleHeader } from './BattleLayout';
 import { restoreActivePokemonIdentity } from '../utils/pokemonIdentity';
 import * as BattleEngine from '../services/engine';
 import * as Effects from '../services/effectHandlers';
+import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
+import { getMotionAwareDelay } from '../utils/motionPreference';
 import {
     applyReplayCheckpointMegaProfiles,
     assertReplayCheckpoint,
@@ -51,6 +53,11 @@ interface ReplayPlayerProps {
 }
 
 export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
+    const titleId = useId();
+    const dialogRef = useDialogAccessibility({ onCancel: onClose });
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const mountedRef = useRef(true);
+    const uploadIdRef = useRef(0);
     const [replayData, setReplayData]           = useState<BattleReplay | null>(null);
     const [error, setError]                     = useState<string>('');
     const [compatibilityWarning, setCompatibilityWarning] = useState('');
@@ -115,7 +122,14 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
     }, []);
 
     // Desmontagem: nenhuma continuação pendente pode escrever estado depois.
-    useEffect(() => () => invalidateTransition(), [invalidateTransition]);
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+            uploadIdRef.current += 1;
+            invalidateTransition();
+        };
+    }, [invalidateTransition]);
 
     // Auto-scroll do log para o final sempre que logs mudam (CORREÇÃO #5)
     useEffect(() => {
@@ -135,14 +149,20 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
         if (!file) return;
         // Um novo arquivo invalida qualquer transição pendente do replay anterior.
         cancelTransition();
+        const uploadId = uploadIdRef.current + 1;
+        uploadIdRef.current = uploadId;
+        const isCurrentUpload = () => mountedRef.current && uploadIdRef.current === uploadId;
         try {
             const text = await file.text();
+            if (!isCurrentUpload()) return;
             const parsed = parseBattleReplay(JSON.parse(text));
+            if (!isCurrentUpload()) return;
             legacyWarningRef.current = parsed.warning;
             setReplayData(parsed.replay);
             resetReplay(parsed.replay);
             setError('');
         } catch (err: any) {
+            if (!isCurrentUpload()) return;
             setReplayData(null);
             setCompatibilityWarning('');
             warningsRef.current = [];
@@ -323,17 +343,20 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
             // FIX #3: pausa entre turnos antes de avançar automaticamente.
             // A trava segue ativa durante a pausa; o cancelamento a encerra aqui.
             if (transition.cancelled) return;
-            await new Promise<void>(resolve => {
-                const timeoutId = setTimeout(() => {
-                    transition.closePendingWait = null;
-                    resolve();
-                }, INTER_TURN_DELAY_MS / playbackSpeed);
-                transition.closePendingWait = () => {
-                    clearTimeout(timeoutId);
-                    transition.closePendingWait = null;
-                    resolve();
-                };
-            });
+            const interTurnDelay = getMotionAwareDelay(INTER_TURN_DELAY_MS / playbackSpeed);
+            if (interTurnDelay > 0) {
+                await new Promise<void>(resolve => {
+                    const timeoutId = setTimeout(() => {
+                        transition.closePendingWait = null;
+                        resolve();
+                    }, interTurnDelay);
+                    transition.closePendingWait = () => {
+                        clearTimeout(timeoutId);
+                        transition.closePendingWait = null;
+                        resolve();
+                    };
+                });
+            }
             if (transition.cancelled) return;
 
             setCurrentTurnIndex(prev => prev + 1);
@@ -359,17 +382,26 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
     // ── Renderização ───────────────────────────────────────────────────
     return (
         // FIX #1: FULL SCREEN — remover max-w, max-h, rounded, p-4 do overlay
-        <div className="fixed inset-0 bg-gray-950 dark:bg-gray-950 z-50 flex flex-col overflow-hidden">
+        <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            tabIndex={-1}
+            className="fixed inset-0 bg-gray-950 dark:bg-gray-950 z-50 flex flex-col overflow-hidden"
+        >
 
             {/* ── Header ─────────────────────────────────────────────── */}
             <div className="flex-shrink-0 bg-gray-800 text-white flex items-center justify-between px-6 py-3 shadow-lg">
                 <div className="flex items-center gap-3">
-                    <span className="text-2xl">🎥</span>
-                    <h2 className="text-xl font-black tracking-tight">Player de Replay</h2>
+                    <span className="text-2xl" aria-hidden="true">🎥</span>
+                    <h2 id={titleId} className="text-xl font-black tracking-tight">Player de Replay</h2>
                 </div>
                 {/* FIX #2: Botão fechar proeminente no canto superior direito */}
                 <button
+                    type="button"
                     onClick={onClose}
+                    aria-label="Fechar Player de Replay"
                     className="flex items-center gap-2 bg-red-600 hover:bg-red-700 active:scale-95 text-white font-black px-5 py-2 rounded-lg shadow-md transition-all text-sm uppercase tracking-wider"
                     title="Fechar Player de Replay e voltar à tela inicial"
                 >
@@ -382,19 +414,25 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
 
                 /* ── Tela de upload ──────────────────────────────────── */
                 <div className="flex-grow flex flex-col items-center justify-center gap-6 p-8">
-                    <div className="text-6xl">🎬</div>
+                    <div className="text-6xl" aria-hidden="true">🎬</div>
                     <p className="text-gray-300 text-lg font-medium">Selecione um arquivo de replay (.json) para assistir.</p>
-                    <label className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-black px-8 py-3 rounded-xl shadow-lg transition-all active:scale-95">
+                    <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-black px-8 py-3 rounded-xl shadow-lg transition-all active:scale-95"
+                    >
                         📂 Escolher Arquivo
-                        <input
-                            type="file"
-                            accept=".json"
-                            onChange={handleFileUpload}
-                            className="hidden"
-                        />
-                    </label>
+                    </button>
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".json"
+                        aria-label="Selecionar arquivo de replay JSON"
+                        onChange={handleFileUpload}
+                        className="hidden"
+                    />
                     {error && (
-                        <p className="text-red-400 font-bold bg-red-900/30 px-4 py-2 rounded-lg border border-red-700">{error}</p>
+                        <p role="alert" aria-live="assertive" aria-atomic="true" className="text-red-400 font-bold bg-red-900/30 px-4 py-2 rounded-lg border border-red-700">{error}</p>
                     )}
                 </div>
 
@@ -407,6 +445,7 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
                     <div className="flex-shrink-0 bg-gray-700 px-4 py-3 flex flex-wrap items-center justify-center gap-3 border-b border-gray-600">
                         {/* Reiniciar */}
                         <button
+                            type="button"
                             className="flex items-center gap-1 px-4 py-2 bg-gray-500 hover:bg-gray-400 text-white font-bold rounded-lg shadow transition-all active:scale-95 text-sm"
                             onClick={() => resetReplay(replayData)}
                         >
@@ -415,7 +454,7 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
 
                         {/* Voltar turno */}
                         <button
-                            className="flex items-center gap-1 px-4 py-2 bg-gray-500 hover:bg-gray-400 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold rounded-lg shadow transition-all active:scale-95 text-sm"
+                            type="button"
                             onClick={() => {
                                 if (currentTurnIndex > 0 && !isPlaying) {
                                     // Voltar invalida a continuação pendente do turno em transição.
@@ -439,6 +478,8 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
 
                         {/* Play / Pause */}
                         <button
+                            type="button"
+                            aria-label={isPlaying ? 'Pausar reprodução do replay' : 'Reproduzir replay automaticamente'}
                             className={`flex items-center gap-2 px-7 py-2 rounded-lg font-black text-white shadow-lg transition-all active:scale-95 text-sm ${
                                 isPlaying
                                     ? 'bg-yellow-500 hover:bg-yellow-600'
@@ -455,6 +496,7 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
 
                         {/* Próximo turno */}
                         <button
+                            type="button"
                             className="flex items-center gap-1 px-4 py-2 bg-gray-500 hover:bg-gray-400 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold rounded-lg shadow transition-all active:scale-95 text-sm"
                             onClick={() => { if (!isPlaying) playNextTurn(); }}
                             disabled={isTransitioning || isPlaying || currentTurnIndex >= turns.length}
@@ -466,12 +508,15 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
                         </button>
 
                         {/* Velocidade (FIX #3: opções mais lentas + default 0.25x) */}
-                        <div className="flex items-center gap-2 ml-4 bg-gray-600 rounded-lg px-3 py-1">
-                            <span className="text-xs font-bold text-gray-300">Velocidade:</span>
+                        <div className="flex items-center gap-2 ml-4 bg-gray-600 rounded-lg px-3 py-1" role="group" aria-label="Velocidade de reprodução">
+                            <span className="text-xs font-bold text-gray-300" aria-hidden="true">Velocidade:</span>
                             <div className="flex gap-1">
                                 {SPEED_OPTIONS.map(opt => (
                                     <button
+                                        type="button"
                                         key={opt.value}
+                                        aria-label={`Velocidade ${opt.value}×`}
+                                        aria-pressed={playbackSpeed === opt.value}
                                         onClick={() => setPlaybackSpeed(opt.value)}
                                         className={`px-2 py-1 rounded text-xs font-black transition-all ${
                                             playbackSpeed === opt.value
@@ -492,12 +537,12 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
                     </div>
 
                     {error && (
-                        <p role="alert" className="flex-shrink-0 text-red-300 font-bold bg-red-950/80 px-6 py-3 border-b border-red-700">
+                        <p role="alert" aria-live="assertive" aria-atomic="true" className="flex-shrink-0 text-red-300 font-bold bg-red-950/80 px-6 py-3 border-b border-red-700">
                             {error}
                         </p>
                     )}
                     {compatibilityWarning && (
-                        <p role="status" className="flex-shrink-0 text-amber-200 font-bold bg-amber-950/70 px-6 py-3 border-b border-amber-700">
+                        <p role="status" aria-live="polite" aria-atomic="true" className="flex-shrink-0 text-amber-200 font-bold bg-amber-950/70 px-6 py-3 border-b border-amber-700">
                             {compatibilityWarning}
                         </p>
                     )}
@@ -641,6 +686,10 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
                                 {/* ── FIX #5: Log de batalha acumulado (todos os turnos) ─── */}
                                 <div
                                     ref={logContainerRef}
+                                    role="log"
+                                    aria-live="polite"
+                                    aria-relevant="additions text"
+                                    aria-label="Log da batalha do replay"
                                     className="bg-gray-800 border border-gray-700 rounded-xl p-4 h-56 overflow-y-auto shadow-inner"
                                 >
                                     <p className="text-[10px] font-black uppercase tracking-widest text-gray-500 mb-2">

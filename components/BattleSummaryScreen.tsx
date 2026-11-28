@@ -105,6 +105,8 @@ export function BattleSummaryScreen({ state }: BattleSummaryScreenProps) {
     <div className="mt-4 w-full">
       {/* Toggle button */}
       <button
+        type="button"
+        aria-expanded={open}
         onClick={() => setOpen(prev => !prev)}
         className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-700 hover:bg-gray-50 dark:hover:bg-slate-600 border border-gray-200 dark:border-slate-600 rounded-xl py-3 px-4 font-bold text-gray-700 dark:text-gray-200 shadow-sm transition-all"
       >

@@ -8,7 +8,7 @@
 - Mantenha `PROJECT_CONTEXT.md` atualizado a cada alteração.
 - Para economizar tokens: inspecione somente os arquivos da tarefa e suas dependências diretas, reutilize a baseline registrada, use testes focados durante a iteração e rode a suíte completa na validação final. Não refaça auditorias globais já concluídas.
 
-**Próximo item:** 4.3 — Melhorar acessibilidade, semântica dos diálogos e suporte a movimento reduzido.
+**Próximo item:** 4.4 — Separar animações e estatísticas da interpretação frágil de strings de logs.
 
 ## Etapa 0 — Restaurar uma baseline confiável
 
@@ -265,7 +265,14 @@
   - Validação: suíte completa com 70 arquivos e **382 testes aprovados, 0 `it.todo`** (o timeout de 5 s pré-existente de `replayFixtureCompatibility` sob carga passou isolado em 10/10 e a repetição ficou verde); `npm run lint`, `npm run build` e `git diff --check` aprovados. `REPLAY_ENGINE_REVISION` segue `4.1.3` e nenhuma regra do motor foi alterada.
   - Smoke no bundle de produção (`NODE_ENV=production`, porta 39317, `assets/index-*.js` sem `@vite/client`) com PokeAPI stubada localmente: importação por texto no P1, exportação capturada e reimportada (texto idêntico), erros de espécie inexistente (404), nível 101 e quantidade divergente exibidos sem desmontar a configuração, importação do P2 por arquivo `.txt` real e batalha iniciada no turno 1 com Charizard 153/153 (Nv. 50, Tera Fogo, item e Shiny do texto) e Gengar 153/153; zero `console.error`, zero rejeições e zero requisições fora do stub; porta liberada.
   - Próximo item: 4.3.
-- [ ] **4.3 — Melhorar acessibilidade, semântica dos diálogos e suporte a movimento reduzido.**
+- [x] **4.3 — Melhorar acessibilidade, semântica dos diálogos e suporte a movimento reduzido.**
+  - Hook compartilhado `hooks/useDialogAccessibility.ts` aplicado a `SwitchModal`/`DetailsModal`, Mochila, Construtor e Replay: `role="dialog"`, `aria-modal`, título por `aria-labelledby`, foco inicial, focus trap em Tab/Shift+Tab, Escape somente com `canCancel` e restauração do foco; trocas obrigatórias/pós-desmaio e a escolha automática da IA continuam sem cancelamento.
+  - Cartões e termos clicáveis viraram botões nativos nomeados (troca, itens/alvos/golpes da Mochila, sugestões/golpes/atalhos do Construtor, habilidades/itens/status do card, clima/terreno e termos do log); botões somente com ícone ganharam `aria-label`; abas, seletores, checkboxes, sliders e entradas têm nome acessível; o upload do Replay virou botão nativo com token de upload contra escrita tardia.
+  - Mensagens informativas usam `aria-live="polite"` (`role="log"` da batalha e do replay, toast, status de importação/processamento) e erros reais usam `role="alert"`/`aria-live="assertive"`, substituindo a expectativa cega de zero regiões vivas nos smokes.
+  - `utils/motionPreference.ts` + `hooks/usePrefersReducedMotion.ts`: com `prefers-reduced-motion: reduce` o `TurnAnimator` resolve imediatamente sem timers/escrita visual, a pausa inter-turno do replay e a sequência visual da IA são zeradas, transições/animações de atributos não deixam timers residuais e o CSS de `index.html` desativa animações e transições. PRNG, regras, IA, replay, locks e `REPLAY_ENGINE_REVISION = '4.1.3'` permaneceram intactos.
+  - Cobertura: `tests/accessibility/` com 3 arquivos e 16 testes (happy-dom) cobrindo semântica/título/foco inicial, Tab/Shift+Tab, Escape permitido/proibido, restauração do foco, botões nativos, nomes acessíveis, upload do Replay, regiões vivas, TurnAnimator sem timers, abort sem escrita tardia, CSS reduzido, atraso zero e igualdade de snapshots/dano/PRNG entre movimento normal e reduzido.
+  - Validação: 16 testes focados; suíte completa com 73 arquivos e **398 testes aprovados, 0 `it.todo`** (o arquivo `replayFixtureCompatibility` declara 20 s de tempo limite por reproduzir turnos completos do player real e ser sensível à carga da suíte ampliada, sem afrouxar asserções); `npm run lint`, `npm run build` e `git diff --check` aprovados. Smoke no bundle de produção (`NODE_ENV=production`, porta 39717, `assets/index-*.js` sem `@vite/client`) apenas por teclado com movimento reduzido emulado: foco inicial e focus trap no Construtor (Cancelar ↔ Importar Time JSON), Espaço e Enter abrindo, Escape fechando e restaurando o foco, CSS em `0s`/`none`, Replay aberto e `Turno: 1 / 33` em 0,57 s, `role="log"`/`role="status"` com `aria-live="polite"`, zero `[role=alert]`, zero chamadas `/api/` e zero erros de console; porta liberada.
+  - Próximo item: 4.4. Commit: informado no resumo final após o push verificado em `origin/main`.
 - [ ] **4.4 — Separar animações e estatísticas da interpretação frágil de strings de logs.**
 - [ ] **4.5 — Dividir o bundle e remover o aviso informativo de chunk acima de 500 kB.**
 - [ ] **4.6 — Ampliar a cobertura de habilidades, itens e integrações.**
@@ -273,8 +280,8 @@
 
 ## Registro resumido da baseline
 
-- Última suíte integral informada: **70 arquivos, 382 testes aprovados e 0 `it.todo`**; a lacuna de 3.4 foi convertida, a simulação da IA foi unificada em 3.5, os efeitos de 4.1.2 passaram a expirar, o wiring de habilidades de 4.1.3 foi provado por importadores reais e o item 4.2 conectou a importação/exportação Showdown sem novos todos.
-- Próximo item do roadmap: **4.3 — acessibilidade, semântica dos diálogos e movimento reduzido**.
+- Última suíte integral informada: **73 arquivos, 398 testes aprovados e 0 `it.todo`**; o item 4.3 acrescentou acessibilidade de diálogos/controles/logs e o suporte a movimento reduzido sem alterar motor, PRNG ou replay.
+- Próximo item do roadmap: **4.4 — separar animações e estatísticas da interpretação frágil de strings de logs**.
 - `npm run lint`, `npm run build` e `git diff --check`: aprovados.
 - Auditoria do item 0.5: **17 → 0** ocorrências no total e **6 → 0** em produção; instalação por `npm ci` reproduzida sem alterações nos manifestos.
 - SHA dos itens 1.1 a 1.7 e dos itens 2.1/2.2/2.3/2.4/2.5 informados somente nos respectivos resumos finais após o push; último SHA registrado no roadmap: `baae8a606c37495f30810e2c646dbb234c75ac86` (item 0.4).

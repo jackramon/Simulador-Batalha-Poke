@@ -16,6 +16,7 @@ import { Hazards } from './animations/field/Hazards';
 import { Impact } from './animations/general/Impact';
 import { getProjectileAnimation } from './animations/ProjectileRegistry';
 import AudioManager from '../services/audio/AudioManager';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface BattleSceneProps {
   p1: Pokemon | null;
@@ -61,12 +62,23 @@ const usePokemonTransition = (pokemon: Pokemon | null, isPlayer: boolean) => {
     const [activePokemon, setActivePokemon] = useState<Pokemon | null>(null);
     const [leavingPokemon, setLeavingPokemon] = useState<Pokemon | null>(null);
     const [phase, setPhase] = useState<'static' | 'exiting' | 'throwing' | 'entering'>(pokemon ? 'throwing' : 'static');
+    const reduceMotion = usePrefersReducedMotion();
     
     // Rastreia o ID do Pokémon atual para detectar trocas
     const currentPokemonIdRef = useRef<number | undefined>(pokemon?.id);
 
     // Efeito de Sequência (Executa a animação baseada na fase)
     useEffect(() => {
+        // Movimento reduzido: conclui a transição imediatamente, sem timers residuais.
+        if (reduceMotion) {
+            if (phase !== 'static') {
+                setLeavingPokemon(null);
+                if (pokemon) setActivePokemon(pokemon);
+                setPhase('static');
+            }
+            return;
+        }
+
         let timer: ReturnType<typeof setTimeout>;
 
         if (phase === 'exiting') {
@@ -91,7 +103,7 @@ const usePokemonTransition = (pokemon: Pokemon | null, isPlayer: boolean) => {
         return () => {
             if (timer) clearTimeout(timer);
         };
-    }, [phase, pokemon]); // Depende de 'pokemon' para setar o correto na fase 'throwing'
+    }, [phase, pokemon, reduceMotion]); // Depende de 'pokemon' para setar o correto na fase 'throwing'
 
     // Efeito de Gatilho (Detecta mudança de prop para iniciar sequência)
     useEffect(() => {
@@ -137,17 +149,25 @@ const useStatChangeMonitor = (pokemon: Pokemon | null) => {
     const [key, setKey] = useState(0);
     const prevStatsRef = useRef<number>(0);
     const prevIdRef = useRef<number | null>(null);
+    const reduceMotion = usePrefersReducedMotion();
     
     // Serializa os estágios para garantir detecção de mudanças profundas
     const statsSignature = pokemon ? JSON.stringify(pokemon?.statStages || {}) : '';
 
     useEffect(() => {
+        // Sem animação de atributos quando o usuário pede movimento reduzido.
+        if (reduceMotion) {
+            setAnimClass(null);
+            return;
+        }
+
         if (!pokemon) {
             setAnimClass(null);
             return;
         }
 
         const currentSum = Object.values(pokemon?.statStages || {}).reduce((a, b) => a + b, 0);
+        let timer: ReturnType<typeof setTimeout> | undefined;
 
         // Reset ao trocar de Pokémon
         if (prevIdRef.current !== pokemon?.id) {
@@ -162,22 +182,25 @@ const useStatChangeMonitor = (pokemon: Pokemon | null) => {
         if (currentSum > prevStatsRef.current) {
             setAnimClass('anim-stat-boost');
             setKey(k => k + 1);
-            setTimeout(() => setAnimClass(null), 2000);
+            timer = setTimeout(() => setAnimClass(null), 2000);
         } else if (currentSum < prevStatsRef.current) {
             setAnimClass('anim-stat-drop');
             setKey(k => k + 1);
-            setTimeout(() => setAnimClass(null), 2000);
+            timer = setTimeout(() => setAnimClass(null), 2000);
         } else if (statsSignature !== (prevStatsRef as any)._lastSignature) {
             // Mudança neutra na soma, mas houve alteração
             setAnimClass('anim-stat-boost');
             setKey(k => k + 1);
-            setTimeout(() => setAnimClass(null), 2000);
+            timer = setTimeout(() => setAnimClass(null), 2000);
         }
 
         prevStatsRef.current = currentSum;
         (prevStatsRef as any)._lastSignature = statsSignature;
 
-    }, [pokemon?.id, statsSignature]); // Usa a assinatura como dependência
+        return () => {
+            if (timer) clearTimeout(timer);
+        };
+    }, [pokemon?.id, statsSignature, reduceMotion]); // Usa a assinatura como dependência
 
     return { animClass, key };
 };
@@ -447,7 +470,9 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
         {/* Botão de Maximizar */}
         {!isMaximized && (
             <button 
+                type="button"
                 onClick={onToggleMaximize}
+                aria-label="Ampliar cena de batalha"
                 className="absolute -top-8 left-1/2 -translate-x-1/2 z-10 text-gray-500 hover:text-indigo-600 transition-colors flex items-center gap-1 bg-gray-200/50 hover:bg-gray-200 px-2 py-1 rounded-full backdrop-blur-sm"
                 title="Maximizar Tela de Batalha"
             >
@@ -459,11 +484,13 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
             {/* Botão de Minimizar */}
             {isMaximized && (
                 <button 
+                    type="button"
                     onClick={onToggleMaximize}
+                    aria-label="Minimizar cena de batalha"
                     className="absolute top-2 right-2 z-50 text-white/70 hover:text-white bg-black/30 hover:bg-black/50 rounded-full w-8 h-8 flex items-center justify-center transition-all"
                     title="Minimizar"
                 >
-                    <span className="text-lg font-bold">✕</span>
+                    <span className="text-lg font-bold" aria-hidden="true">✕</span>
                 </button>
             )}
 

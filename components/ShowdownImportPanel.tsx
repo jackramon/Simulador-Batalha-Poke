@@ -187,7 +187,12 @@ export const ShowdownImportPanel: React.FC<ShowdownImportPanelProps> = ({
             </div>
 
             {status && (
-                <p role="status" className={`text-xs font-bold ${statusColor}`}>
+                <p
+                    role={statusKind === 'error' ? 'alert' : 'status'}
+                    aria-live={statusKind === 'error' ? 'assertive' : 'polite'}
+                    aria-atomic="true"
+                    className={`text-xs font-bold ${statusColor}`}
+                >
                     {status}
                 </p>
             )}

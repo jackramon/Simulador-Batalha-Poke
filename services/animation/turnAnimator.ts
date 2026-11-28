@@ -1,5 +1,6 @@
 
 import { TurnStepResult } from '../engine/coordinator';
+import { prefersReducedMotion } from '../../utils/motionPreference';
 
 // Interface para as ações de UI necessárias pelo animador
 // Isso mantém o animador desacoplado da implementação específica do React
@@ -38,6 +39,8 @@ export class TurnAnimator {
         };
         try {
             if (!isActive()) return;
+            // Movimento reduzido: conclui o passo imediatamente, sem atrasos nem escrita visual.
+            if (prefersReducedMotion()) return;
             const active1 = step.state.currentPokemon1;
             const active2 = step.state.currentPokemon2;
 

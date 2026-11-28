@@ -141,7 +141,13 @@ export default function App() {
   return (
     <div className="p-4 flex flex-col items-center min-h-screen text-gray-900 dark:text-gray-100 dark:bg-slate-900">
       <div className="max-w-4xl w-full">
-        <div className={`info-toast fixed bottom-10 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-4 py-2 rounded shadow-lg z-50 transition-opacity duration-300 ${toastMessage ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-live-kind="info"
+          className={`info-toast fixed bottom-10 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-4 py-2 rounded shadow-lg z-50 transition-opacity duration-300 ${toastMessage ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        >
              {toastMessage}
         </div>
 
@@ -150,7 +156,10 @@ export default function App() {
                 {/* Volume Control in Setup */}
                 <div className="w-full flex justify-end gap-2 mb-2 flex-wrap">
                     <button
+                      type="button"
                       onClick={toggleDark}
+                      aria-label={isDark ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
+                      aria-pressed={isDark}
                       className="w-10 h-10 flex items-center justify-center rounded-full bg-white/90 dark:bg-slate-700 backdrop-blur-sm border border-gray-200 dark:border-slate-600 shadow-sm hover:scale-110 transition-transform text-lg"
                       title={isDark ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro'}
                     >
@@ -169,7 +178,7 @@ export default function App() {
                         <div className="space-y-4">
                             <div>
                                 <label className="text-xs font-bold text-green-700 uppercase mb-1 block">Seleção de Equipe</label>
-                                <select className="bg-white border-2 border-green-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-green-400 transition-colors" value={config.p1Mode} onChange={e => setConfig({...config, p1Mode: e.target.value as any})}>
+                                <select className="bg-white border-2 border-green-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-green-400 transition-colors" aria-label="Seleção de equipe do Jogador 1" value={config.p1Mode} onChange={e => setConfig({...config, p1Mode: e.target.value as any})}>
                                     <option value="random" className="text-gray-900">Equipe Aleatória</option>
                                     <option value="manual" className="text-gray-900">Manual (Texto)</option>
                                     <option value="builder" className="text-gray-900 font-bold">🛠️ Construtor Avançado</option>
@@ -180,7 +189,7 @@ export default function App() {
                             
                             {config.p1Mode === 'manual' && (
                                 <div>
-                                    <input placeholder="pikachu, charizard, lucario..." className="bg-white border-2 border-green-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-green-400 transition-colors" value={config.p1Input} onChange={e => setConfig({...config, p1Input: e.target.value})} />
+                                    <input aria-label="Nomes de Pokémon do Jogador 1, separados por vírgula" placeholder="pikachu, charizard, lucario..." className="bg-white border-2 border-green-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-green-400 transition-colors" value={config.p1Input} onChange={e => setConfig({...config, p1Input: e.target.value})} />
                                     <p className="text-[10px] text-green-600 mt-1 italic">*Separe os nomes por vírgula</p>
                                 </div>
                             )}
@@ -200,6 +209,7 @@ export default function App() {
                             {config.p1Mode === 'import' && (
                                 <div className="space-y-2">
                                     <textarea 
+                                        aria-label="JSON da equipe para importar"
                                         placeholder="Cole o JSON do time aqui..." 
                                         className="bg-white border-2 border-green-200 rounded-lg p-2 w-full text-xs text-gray-900 focus:outline-none focus:border-green-400 transition-colors h-24 resize-none"
                                         onChange={(e) => {
@@ -222,6 +232,7 @@ export default function App() {
                                     <input 
                                         type="file" 
                                         accept=".json" 
+                                        aria-label="Selecionar arquivo JSON da equipe"
                                         className="text-xs w-full file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100"
                                         onChange={async (e) => {
                                             const file = e.target.files?.[0];
@@ -242,7 +253,14 @@ export default function App() {
                                             }
                                         }}
                                     />
-                                    {p1ImportStatus && <p className="text-xs font-bold text-green-700">{p1ImportStatus}</p>}
+                                    {p1ImportStatus && (
+                                        <p
+                                            role={p1ImportStatus.includes('❌') || p1ImportStatus.includes('Erro') ? 'alert' : 'status'}
+                                            aria-live={p1ImportStatus.includes('❌') || p1ImportStatus.includes('Erro') ? 'assertive' : 'polite'}
+                                            aria-atomic="true"
+                                            className="text-xs font-bold text-green-700"
+                                        >{p1ImportStatus}</p>
+                                    )}
                                 </div>
                             )}
 
@@ -259,7 +277,7 @@ export default function App() {
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
                                     <label className="text-xs font-bold text-green-700 uppercase mb-1 block">Qtd. Pokémon</label>
-                                    <select className="bg-white border-2 border-green-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-green-400 transition-colors" value={config.p1TeamSize} onChange={e => setConfig({...config, p1TeamSize: parseInt(e.target.value)})}>
+                                    <select className="bg-white border-2 border-green-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-green-400 transition-colors" aria-label="Quantidade de Pokémon do Jogador 1" value={config.p1TeamSize} onChange={e => setConfig({...config, p1TeamSize: parseInt(e.target.value)})}>
                                         <option value="1" className="text-gray-900">1 Pokémon</option>
                                         <option value="3" className="text-gray-900">3 Pokémon</option>
                                         <option value="6" className="text-gray-900">6 Pokémon</option>
@@ -267,7 +285,7 @@ export default function App() {
                                 </div>
                                 <div>
                                     <label className="text-xs font-bold text-green-700 uppercase mb-1 block">Controle</label>
-                                    <select className="bg-white border-2 border-green-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-green-400 transition-colors" value={config.p1AutoMode ? 'auto' : 'manual'} onChange={e => setConfig({...config, p1AutoMode: e.target.value === 'auto'})}>
+                                    <select className="bg-white border-2 border-green-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-green-400 transition-colors" aria-label="Controle do Jogador 1" value={config.p1AutoMode ? 'auto' : 'manual'} onChange={e => setConfig({...config, p1AutoMode: e.target.value === 'auto'})}>
                                         <option value="manual" className="text-gray-900">Manual (P1)</option>
                                         <option value="auto" className="text-gray-900">IA (Computador)</option>
                                     </select>
@@ -284,7 +302,7 @@ export default function App() {
                         <div className="space-y-4">
                             <div>
                                 <label className="text-xs font-bold text-red-700 uppercase mb-1 block">Seleção de Equipe</label>
-                                <select className="bg-white border-2 border-red-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-red-400 transition-colors" value={config.p2Mode} onChange={e => setConfig({...config, p2Mode: e.target.value as any})}>
+                                <select className="bg-white border-2 border-red-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-red-400 transition-colors" aria-label="Seleção de equipe do Oponente" value={config.p2Mode} onChange={e => setConfig({...config, p2Mode: e.target.value as any})}>
                                     <option value="random" className="text-gray-900">Equipe Aleatória</option>
                                     <option value="manual" className="text-gray-900">Escolher Pokémon (Manual)</option>
                                     <option value="builder" className="text-gray-900 font-bold">🛠️ Construtor Avançado</option>
@@ -295,7 +313,7 @@ export default function App() {
 
                             {config.p2Mode === 'manual' && (
                                 <div>
-                                    <input placeholder="mewtwo, gengar, rayquaza..." className="bg-white border-2 border-red-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-red-400 transition-colors" value={config.p2Input} onChange={e => setConfig({...config, p2Input: e.target.value})} />
+                                    <input aria-label="Nomes de Pokémon do Oponente, separados por vírgula" placeholder="mewtwo, gengar, rayquaza..." className="bg-white border-2 border-red-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-red-400 transition-colors" value={config.p2Input} onChange={e => setConfig({...config, p2Input: e.target.value})} />
                                     <p className="text-[10px] text-red-600 mt-1 italic">*Separe os nomes por vírgula</p>
                                 </div>
                             )}
@@ -315,6 +333,7 @@ export default function App() {
                             {config.p2Mode === 'import' && (
                                 <div className="space-y-2">
                                     <textarea 
+                                        aria-label="JSON da equipe para importar"
                                         placeholder="Cole o JSON do time aqui..." 
                                         className="bg-white border-2 border-red-200 rounded-lg p-2 w-full text-xs text-gray-900 focus:outline-none focus:border-red-400 transition-colors h-24 resize-none"
                                         onChange={(e) => {
@@ -337,6 +356,7 @@ export default function App() {
                                     <input 
                                         type="file" 
                                         accept=".json" 
+                                        aria-label="Selecionar arquivo JSON da equipe"
                                         className="text-xs w-full file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-red-700 hover:file:bg-red-100"
                                         onChange={async (e) => {
                                             const file = e.target.files?.[0];
@@ -357,7 +377,14 @@ export default function App() {
                                             }
                                         }}
                                     />
-                                    {p2ImportStatus && <p className="text-xs font-bold text-red-700">{p2ImportStatus}</p>}
+                                    {p2ImportStatus && (
+                                        <p
+                                            role={p2ImportStatus.includes('❌') || p2ImportStatus.includes('Erro') ? 'alert' : 'status'}
+                                            aria-live={p2ImportStatus.includes('❌') || p2ImportStatus.includes('Erro') ? 'assertive' : 'polite'}
+                                            aria-atomic="true"
+                                            className="text-xs font-bold text-red-700"
+                                        >{p2ImportStatus}</p>
+                                    )}
                                 </div>
                             )}
 
@@ -374,7 +401,7 @@ export default function App() {
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
                                     <label className="text-xs font-bold text-red-700 uppercase mb-1 block">Qtd. Pokémon</label>
-                                    <select className="bg-white border-2 border-red-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-red-400 transition-colors" value={config.p2TeamSize} onChange={e => setConfig({...config, p2TeamSize: parseInt(e.target.value)})}>
+                                    <select className="bg-white border-2 border-red-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-red-400 transition-colors" aria-label="Quantidade de Pokémon do Oponente" value={config.p2TeamSize} onChange={e => setConfig({...config, p2TeamSize: parseInt(e.target.value)})}>
                                         <option value="1" className="text-gray-900">1 Pokémon</option>
                                         <option value="3" className="text-gray-900">3 Pokémon</option>
                                         <option value="6" className="text-gray-900">6 Pokémon</option>
@@ -382,7 +409,7 @@ export default function App() {
                                 </div>
                                 <div>
                                     <label className="text-xs font-bold text-red-700 uppercase mb-1 block">Controle</label>
-                                    <select className="bg-white border-2 border-red-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-red-400 transition-colors" value={config.opponentMode} onChange={e => setConfig({...config, opponentMode: e.target.value as any})}>
+                                    <select className="bg-white border-2 border-red-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-red-400 transition-colors" aria-label="Controle do Oponente" value={config.opponentMode} onChange={e => setConfig({...config, opponentMode: e.target.value as any})}>
                                         <option value="auto" className="text-gray-900">IA (Computador)</option>
                                         <option value="manual" className="text-gray-900">Manual (P2)</option>
                                     </select>
@@ -445,7 +472,7 @@ export default function App() {
                                 <label className="text-xs font-bold text-yellow-700 uppercase mb-1 block">Provedor de IA</label>
                                 <select 
                                     className="bg-white border-2 border-yellow-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-yellow-400 transition-colors" 
-                                    value={config.llmProvider || 'gemini'} 
+                                    aria-label="Provedor de IA" value={config.llmProvider || 'gemini'}
                                     onChange={e => {
                                         const val = e.target.value as any;
                                         setConfig({
@@ -466,7 +493,7 @@ export default function App() {
                                     <div className="space-y-2">
                                         <select 
                                             className="bg-white border-2 border-yellow-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-yellow-400 transition-colors" 
-                                            value={config.llmModel || 'google/gemini-2.5-flash:free'} 
+                                            aria-label="Modelo de IA do OpenRouter" value={config.llmModel || 'google/gemini-2.5-flash:free'}
                                             onChange={e => setConfig({...config, llmModel: e.target.value})}
                                         >
                                             {loadingModels ? (
@@ -496,7 +523,7 @@ export default function App() {
                                                 type="text" 
                                                 className="bg-white border-2 border-yellow-200 rounded-lg p-2 w-full text-xs text-gray-900 focus:outline-none focus:border-yellow-400 transition-colors"
                                                 placeholder="Ou digite o slug do modelo (ex: google/gemini-2.5-flash:free)"
-                                                value={config.llmModel || ''}
+                                                aria-label="Slug personalizado do modelo de IA" value={config.llmModel || ''}
                                                 onChange={e => setConfig({...config, llmModel: e.target.value})}
                                             />
                                             <span className="text-[10px] text-yellow-800">Você pode selecionar ou digitar qualquer ID de modelo do OpenRouter diretamente acima!</span>
@@ -505,7 +532,7 @@ export default function App() {
                                 ) : config.llmProvider === 'deepseek' ? (
                                     <select 
                                         className="bg-white border-2 border-yellow-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-yellow-400 transition-colors" 
-                                        value={config.llmModel || 'deepseek-chat'} 
+                                        aria-label="Modelo DeepSeek" value={config.llmModel || 'deepseek-chat'}
                                         onChange={e => setConfig({...config, llmModel: e.target.value})}
                                     >
                                         <option value="deepseek-chat" className="text-gray-900">DeepSeek-V3 (deepseek-chat)</option>
@@ -514,7 +541,7 @@ export default function App() {
                                 ) : (
                                     <select 
                                         className="bg-white border-2 border-yellow-200 rounded-lg p-2 w-full text-sm text-gray-900 focus:outline-none focus:border-yellow-400 transition-colors" 
-                                        value={config.llmModel || 'gemini-2.5-flash'} 
+                                        aria-label="Modelo Gemini" value={config.llmModel || 'gemini-2.5-flash'}
                                         onChange={e => setConfig({...config, llmModel: e.target.value})}
                                     >
                                         <option value="gemini-2.5-flash" className="text-gray-900">Gemini 2.5 Flash (Super Rápido)</option>
@@ -691,11 +718,13 @@ export default function App() {
                         {!state.winner && state.isBattleInProgress && (
                             <div className="absolute right-0 top-6 flex flex-row items-center gap-3 z-20">
                                 <button 
+                                    type="button"
                                     onClick={() => handleExportTeam(currentPlayer)} 
+                                    aria-label="Salvar time atual em JSON"
                                     className="w-12 h-12 rounded-full shadow-xl flex items-center justify-center border-2 bg-blue-100 text-blue-600 border-blue-200 hover:bg-blue-200 transition-all" 
                                     title="Salvar Time (JSON)"
                                 >
-                                    <span className="text-lg">💾</span>
+                                    <span className="text-lg" aria-hidden="true">💾</span>
                                 </button>
                                 
                                 {config.itemsEnabled && (
@@ -704,10 +733,10 @@ export default function App() {
                                     <BagButton onClick={() => setShowBagModal(true)} disabled={state.waitingForAction || (currentPlayer === 1 ? !!p1Action : !!p2Action)} />
                                 )}
                                 
-                                <button onClick={() => setConfig(prev => ({ ...prev, p1AutoMode: !prev.p1AutoMode }))} className={`w-12 h-12 rounded-full shadow-xl flex items-center justify-center border-2 transition-all ${config.p1AutoMode ? 'bg-indigo-600 text-white border-indigo-300 ai-active-pulse' : 'bg-gray-100 text-gray-400 border-gray-200 hover:bg-gray-200'}`} title="Alternar IA P1">
+                                <button type="button" aria-label="Alternar controle por IA do Jogador 1" aria-pressed={config.p1AutoMode} onClick={() => setConfig(prev => ({ ...prev, p1AutoMode: !prev.p1AutoMode }))} className={`w-12 h-12 rounded-full shadow-xl flex items-center justify-center border-2 transition-all ${config.p1AutoMode ? 'bg-indigo-600 text-white border-indigo-300 ai-active-pulse' : 'bg-gray-100 text-gray-400 border-gray-200 hover:bg-gray-200'}`} title="Alternar IA P1">
                                     <span className="text-[10px] font-black leading-tight text-center">IA<br/>P1</span>
                                 </button>
-                                <button onClick={() => setConfig(prev => ({ ...prev, opponentMode: prev.opponentMode === 'auto' ? 'manual' : 'auto' }))} className={`w-12 h-12 rounded-full shadow-xl flex items-center justify-center border-2 transition-all ${config.opponentMode === 'auto' ? 'bg-red-600 text-white border-red-300 ai-active-pulse' : 'bg-gray-100 text-gray-400 border-gray-200 hover:bg-gray-200'}`} title="Alternar IA P2">
+                                <button type="button" aria-label="Alternar controle por IA do Jogador 2" aria-pressed={config.opponentMode === 'auto'} onClick={() => setConfig(prev => ({ ...prev, opponentMode: prev.opponentMode === 'auto' ? 'manual' : 'auto' }))} className={`w-12 h-12 rounded-full shadow-xl flex items-center justify-center border-2 transition-all ${config.opponentMode === 'auto' ? 'bg-red-600 text-white border-red-300 ai-active-pulse' : 'bg-gray-100 text-gray-400 border-gray-200 hover:bg-gray-200'}`} title="Alternar IA P2">
                                     <span className="text-[10px] font-black leading-tight text-center">IA<br/>P2</span>
                                 </button>
                             </div>
@@ -721,7 +750,7 @@ export default function App() {
                             ) : (
                                 <>
                                     {state.waitingForAction ? (
-                                        <div className="text-center py-10"><p className="text-indigo-600 font-bold">Processando combate...</p></div>
+                                        <div className="text-center py-10" role="status" aria-live="polite"><p className="text-indigo-600 font-bold">Processando combate...</p></div>
                                     ) : (
                                         <>
                                             <div className="flex justify-between items-center mb-2 px-2 flex-wrap gap-2">

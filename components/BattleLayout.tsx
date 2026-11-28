@@ -82,7 +82,9 @@ export const BattleHeader: React.FC<BattleHeaderProps> = ({
       <div className="absolute top-0 right-0 z-50 hidden md:flex flex-row gap-2 items-start">
           {onToggleDark && (
             <button
+              type="button"
               onClick={onToggleDark}
+              aria-label={isDark ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
               className="w-10 h-10 flex items-center justify-center rounded-full bg-white/90 dark:bg-slate-700 backdrop-blur-sm border border-gray-200 dark:border-slate-600 shadow-sm hover:scale-110 transition-transform text-lg"
               title={isDark ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro'}
             >
@@ -98,50 +100,62 @@ export const BattleHeader: React.FC<BattleHeaderProps> = ({
         <div className="bg-white dark:bg-slate-700 dark:text-indigo-300 dark:border-indigo-800 px-6 py-2 rounded-full shadow-md border-2 border-indigo-100 font-bold text-indigo-800 text-lg">
             Turno: {turn}
         </div>
-        <div className={`px-4 py-2 rounded-full shadow-md border-2 font-bold text-sm flex items-center cursor-help ${weatherInfo.class}`}
+        <button
+            type="button"
+            className={`px-4 py-2 rounded-full shadow-md border-2 font-bold text-sm flex items-center cursor-help ${weatherInfo.class}`}
+            aria-label={`Clima ${weatherInfo.name}. ${weatherInfo.desc}`}
             onClick={() => window.dispatchEvent(new CustomEvent('show-toast', { detail: weatherInfo.desc }))}>
-            <span className="mr-1">{weatherInfo.icon}</span> {weatherInfo.name}
+            <span className="mr-1" aria-hidden="true">{weatherInfo.icon}</span> {weatherInfo.name}
             {weather !== 'none' && <span className="bg-white/30 px-1.5 py-0.5 rounded text-[10px] ml-2 tabular-nums">{weatherTurns}</span>}
-        </div>
-        <div className={`px-4 py-2 rounded-full shadow-md border-2 font-bold text-sm flex items-center cursor-help ${terrainInfo.class}`}
+        </button>
+        <button
+            type="button"
+            className={`px-4 py-2 rounded-full shadow-md border-2 font-bold text-sm flex items-center cursor-help ${terrainInfo.class}`}
+            aria-label={`Terreno ${terrainInfo.name}. ${terrainInfo.desc}`}
             onClick={() => window.dispatchEvent(new CustomEvent('show-toast', { detail: terrainInfo.desc }))}>
-            <span className="mr-1">{terrainInfo.icon}</span> {terrainInfo.name}
+            <span className="mr-1" aria-hidden="true">{terrainInfo.icon}</span> {terrainInfo.name}
             {terrain !== 'none' && <span className="bg-white/30 px-1.5 py-0.5 rounded text-[10px] ml-2 tabular-nums">{terrainTurns}</span>}
-        </div>
+        </button>
         {trickRoom && (
-            <div className="px-4 py-2 rounded-full shadow-md border-2 bg-purple-100 border-purple-400 text-purple-800 font-bold text-sm cursor-help flex items-center"
+            <button type="button" className="px-4 py-2 rounded-full shadow-md border-2 bg-purple-100 border-purple-400 text-purple-800 font-bold text-sm cursor-help flex items-center"
+                aria-label="Trick Room ativo. Lentos atacam primeiro."
                 onClick={() => window.dispatchEvent(new CustomEvent('show-toast', { detail: 'Trick Room Ativo: Lentos atacam primeiro.' }))}>
             Trick Room
             <span className="bg-white/30 px-1.5 py-0.5 rounded text-[10px] ml-2 tabular-nums">{trickRoomTurns}</span>
-            </div>
+            </button>
         )}
         {gravity && (
-            <div className="px-4 py-2 rounded-full shadow-md border-2 bg-indigo-900 border-indigo-700 text-white font-bold text-sm cursor-help flex items-center"
+            <button type="button" className="px-4 py-2 rounded-full shadow-md border-2 bg-indigo-900 border-indigo-700 text-white font-bold text-sm cursor-help flex items-center"
+                aria-label="Gravidade intensa ativa. Voadores no chão e precisão aumentada."
                 onClick={() => window.dispatchEvent(new CustomEvent('show-toast', { detail: 'Gravidade Intensa: Voadores no chão e precisão aumentada.' }))}>
             Gravidade
             <span className="bg-white/30 px-1.5 py-0.5 rounded text-[10px] ml-2 tabular-nums">{gravityTurns}</span>
-            </div>
+            </button>
         )}
         {wonderRoom && (
-            <div className="px-4 py-2 rounded-full shadow-md border-2 bg-fuchsia-100 border-fuchsia-400 text-fuchsia-800 font-bold text-sm cursor-help flex items-center"
+            <button type="button" className="px-4 py-2 rounded-full shadow-md border-2 bg-fuchsia-100 border-fuchsia-400 text-fuchsia-800 font-bold text-sm cursor-help flex items-center"
+                aria-label="Sala Maravilhosa ativa. Defesa e Defesa Especial trocadas."
                 onClick={() => window.dispatchEvent(new CustomEvent('show-toast', { detail: 'Sala Maravilhosa: Defesa e Def. Especial trocadas.' }))}>
             Wonder Room
             <span className="bg-white/30 px-1.5 py-0.5 rounded text-[10px] ml-2 tabular-nums">{wonderRoomTurns}</span>
-            </div>
+            </button>
         )}
         {magicRoom && (
-            <div className="px-4 py-2 rounded-full shadow-md border-2 bg-pink-100 border-pink-400 text-pink-800 font-bold text-sm cursor-help flex items-center"
+            <button type="button" className="px-4 py-2 rounded-full shadow-md border-2 bg-pink-100 border-pink-400 text-pink-800 font-bold text-sm cursor-help flex items-center"
+                aria-label="Sala Mágica ativa. Efeitos de itens suprimidos."
                 onClick={() => window.dispatchEvent(new CustomEvent('show-toast', { detail: 'Sala Mágica: Efeitos de itens estão suprimidos.' }))}>
             Magic Room
             <span className="bg-white/30 px-1.5 py-0.5 rounded text-[10px] ml-2 tabular-nums">{magicRoomTurns}</span>
-            </div>
+            </button>
         )}
         
         {/* Controle de Volume Mobile */}
         <div className="flex md:hidden gap-2 w-full justify-center">
             {onToggleDark && (
               <button
+                type="button"
                 onClick={onToggleDark}
+                aria-label={isDark ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
                 className="w-10 h-10 flex items-center justify-center rounded-full bg-white/90 dark:bg-slate-700 backdrop-blur-sm border border-gray-200 dark:border-slate-600 shadow-sm hover:scale-110 transition-transform text-lg"
                 title={isDark ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro'}
               >
@@ -192,6 +206,10 @@ export const BattleLogs: React.FC<BattleLogsProps> = ({ logs, containerRef, stat
     <div className="relative mt-6 group">
       <div 
         ref={containerRef} 
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions text"
+        aria-label="Log da batalha"
         className="message-log bg-gray-100 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 p-4 pr-12 rounded-xl text-sm text-gray-700 h-40 overflow-y-auto shadow-inner border border-gray-200"
       >
         {logs.map((log, i) => (
@@ -202,7 +220,9 @@ export const BattleLogs: React.FC<BattleLogsProps> = ({ logs, containerRef, stat
       </div>
       
       <button 
+        type="button"
         onClick={handleCopy}
+        aria-label={copied ? 'Logs copiados' : 'Copiar logs para a área de transferência'}
         className={`absolute top-2 right-3 p-1.5 rounded-lg bg-white/80 dark:bg-slate-700/80 dark:border-slate-600 dark:text-slate-400 backdrop-blur-sm border shadow-sm transition-all duration-200 hover:bg-white ${copied ? 'opacity-100 border-green-400 text-green-600' : 'opacity-40 hover:opacity-100 border-gray-300 text-gray-500'}`}
         title="Copiar Logs para a Área de Transferência"
       >

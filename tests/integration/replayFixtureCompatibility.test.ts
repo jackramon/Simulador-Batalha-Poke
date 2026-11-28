@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   appendReplayCheckpoint,
   applyReplayCheckpointMegaProfiles,
@@ -24,6 +24,9 @@ import { createBattleConfig, createMoveAction, runCoordinatorTurn } from './coor
 
 // Fixture derivada do replay real anexado ao hotfix 3.2.2 (seed 662638). Só os campos
 // de apresentação foram removidos; os hashes gravados são os originais do arquivo.
+// Este arquivo reproduz turnos completos do player real e é sensível à carga da suíte
+// integral; 20 s preservam o tempo limite padrão da carga isolada sem afrouxar asserções.
+vi.setConfig({ testTimeout: 20_000 });
 const FIXTURE_URL = new URL('../fixtures/replay-3.2.1-hash-divergente.json', import.meta.url);
 const loadFixture = (): BattleReplay =>
   parseBattleReplay(JSON.parse(readFileSync(FIXTURE_URL, 'utf8'))).replay;

@@ -212,16 +212,21 @@ export const InteractiveLogMessage: React.FC<InteractiveLogMessageProps> = ({ me
 
         return (
           <React.Fragment key={part.id}>
-            <span
-              className={`underline decoration-dotted cursor-pointer font-semibold transition-colors ${highlightColor}`}
+            <button
+              type="button"
+              className={`underline decoration-dotted cursor-pointer font-semibold transition-colors bg-transparent border-0 p-0 ${highlightColor}`}
               onClick={(e) => handleTermClick(part.id, e)}
             >
               {part.content}
-            </span>
+            </button>
 
             {/* ── Tooltip Modal ── */}
             {activeModal === part.id && (
-              <div className="fixed inset-0 z-[100] flex items-center justify-center pointer-events-none">
+              <div
+                role="dialog"
+                aria-label="Detalhes do log da batalha"
+                className="fixed inset-0 z-[100] flex items-center justify-center pointer-events-none"
+              >
                 <div className="bg-white dark:bg-slate-800 text-gray-900 dark:text-gray-100 rounded-xl shadow-2xl p-5 max-w-sm w-full border border-gray-200 dark:border-slate-700 pointer-events-auto animate-fade-in">
 
                   {/* ── Header do modal ── */}
@@ -240,6 +245,8 @@ export const InteractiveLogMessage: React.FC<InteractiveLogMessageProps> = ({ me
                       {part.type === 'status' && part.content}
                     </h3>
                     <button
+                      type="button"
+                      aria-label="Fechar detalhes"
                       onClick={() => setActiveModal(null)}
                       className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 text-xl font-bold leading-none ml-2"
                     >×</button>

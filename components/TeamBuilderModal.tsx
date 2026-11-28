@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { Pokemon, Move, PokemonStats } from '../types';
 import { ITEMS_DATA, MEGA_STONES } from '../data/items';
 import { fetchTeam, fetchRawPokemonData } from '../services/api';
@@ -10,6 +10,7 @@ import { calculateMaxHP } from '../services/engine/handlers/statCalculator';
 import { ABILITY_EFFECTS } from '../data/abilities';
 import { normalizeTeamInstanceIds } from '../utils/pokemonIdentity';
 import { exportShowdownTeam } from '../services/showdownParser';
+import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
 
 interface TeamBuilderModalProps {
   onSave: (team: Pokemon[]) => void;
@@ -34,6 +35,8 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
   const [showImportModal, setShowImportModal] = useState(false);
   const [importText, setImportText] = useState('');
   const [importStatus, setImportStatus] = useState('');
+  const titleId = useId();
+  const dialogRef = useDialogAccessibility({ onCancel });
 
   const [slots, setSlots] = useState<BuilderSlot[]>(() => {
       const initialSlots = Array(6).fill(null).map((_, i) => ({
@@ -579,9 +582,16 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 backdrop-blur-md">
-      <div className={`bg-white p-6 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[95vh] overflow-y-auto border-4 ${playerNum === 1 ? 'border-green-500' : 'border-red-500'} flex flex-col`}>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`bg-white p-6 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[95vh] overflow-y-auto border-4 ${playerNum === 1 ? 'border-green-500' : 'border-red-500'} flex flex-col`}
+      >
         <div className="flex justify-between items-center mb-4 border-b pb-2">
-            <h2 className="text-2xl font-black text-gray-800">Construtor de Equipe (P{playerNum})</h2>
+            <h2 id={titleId} className="text-2xl font-black text-gray-800">Construtor de Equipe (P{playerNum})</h2>
             <div className="flex gap-2 items-center">
                 <button 
                     onClick={() => setShowImportModal(true)}
@@ -627,22 +637,28 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
                 >
                     📤 Exportar Time (Showdown)
                 </button>
-                <button onClick={onCancel} className="text-gray-400 hover:text-gray-600 font-bold text-2xl ml-2">✕</button>
+                <button type="button" onClick={onCancel} aria-label="Fechar construtor de equipe" className="text-gray-400 hover:text-gray-600 font-bold text-2xl ml-2">✕</button>
             </div>
         </div>
 
         {showImportModal && (
             <div className="mb-6 p-4 bg-indigo-50 border-2 border-indigo-200 rounded-xl relative">
-                <button onClick={() => setShowImportModal(false)} className="absolute top-2 right-2 text-indigo-400 hover:text-indigo-600 font-bold">✕</button>
+                <button type="button" onClick={() => setShowImportModal(false)} aria-label="Fechar importação de time JSON" className="absolute top-2 right-2 text-indigo-400 hover:text-indigo-600 font-bold">✕</button>
                 <h3 className="text-indigo-800 font-bold mb-2 text-sm">Importar Time (Formato JSON)</h3>
                 <textarea 
                     className="w-full h-32 p-2 text-xs border border-indigo-200 rounded resize-none focus:outline-none focus:border-indigo-400"
                     placeholder="Cole o JSON do time aqui..."
+                    aria-label="JSON do time para importar"
                     value={importText}
                     onChange={(e) => setImportText(e.target.value)}
                 />
                 <div className="flex justify-between items-center mt-2">
-                    <span className="text-xs font-bold text-indigo-600">{importStatus}</span>
+                    <span
+                        role={importStatus.includes('❌') || importStatus.includes('Erro') ? 'alert' : 'status'}
+                        aria-live={importStatus.includes('❌') || importStatus.includes('Erro') ? 'assertive' : 'polite'}
+                        aria-atomic="true"
+                        className="text-xs font-bold text-indigo-600"
+                    >{importStatus}</span>
                     <button 
                         className="bg-indigo-600 text-white px-4 py-1.5 rounded font-bold text-xs hover:bg-indigo-700"
                         onClick={async () => {
@@ -717,12 +733,12 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
                   <span className="text-xs font-bold text-gray-400">SLOT {index + 1}</span>
                   {slot.pokemon && (
                       <div className="flex gap-1">
-                          <button onClick={() => updateSlot(index, { showStats: !slot.showStats })} className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded font-bold hover:bg-blue-200">
+                          <button type="button" onClick={() => updateSlot(index, { showStats: !slot.showStats })} className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded font-bold hover:bg-blue-200">
                               {slot.showStats ? '▼ Atributos' : '▶ Atributos'}
                           </button>
                           {/* Botão de Slot Aleatório restaurado aqui para permitir reroll fácil */}
-                          <button onClick={() => handleRandomSlot(index)} className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded font-bold hover:bg-yellow-200" title="Trocar por Aleatório">🎲</button>
-                          <button onClick={() => updateSlot(index, { pokemon: null, nameInput: '' })} className="text-xs text-red-500 font-bold hover:text-red-700 px-1">🗑️</button>
+                          <button type="button" onClick={() => handleRandomSlot(index)} aria-label={`Sortear Pokémon aleatório do slot ${index + 1}`} className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded font-bold hover:bg-yellow-200" title="Trocar por Aleatório">🎲</button>
+                          <button type="button" onClick={() => updateSlot(index, { pokemon: null, nameInput: '' })} aria-label={`Remover Pokémon do slot ${index + 1}`} className="text-xs text-red-500 font-bold hover:text-red-700 px-1">🗑️</button>
                       </div>
                   )}
               </div>
@@ -732,18 +748,21 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
                 <div className="flex gap-1 relative">
                   <input
                     type="text"
+                    aria-label={`Nome do Pokémon do slot ${index + 1}`}
                     className="border rounded px-2 py-1 w-full text-sm outline-none focus:border-blue-500 bg-white text-gray-900"
                     placeholder="Pokémon..."
                     value={slot.nameInput}
                     onChange={(e) => handleNameChange(index, e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleFetchPokemon(index)}
                   />
-                  <button className="bg-blue-600 text-white px-2 rounded font-bold" onClick={() => handleFetchPokemon(index)}>🔍</button>
-                  <button className="bg-yellow-500 text-white px-2 rounded font-bold" onClick={() => handleRandomSlot(index)}>🎲</button>
+                  <button type="button" aria-label={`Buscar Pokémon do slot ${index + 1}`} className="bg-blue-600 text-white px-2 rounded font-bold" onClick={() => handleFetchPokemon(index)}>🔍</button>
+                  <button type="button" aria-label={`Sortear Pokémon aleatório do slot ${index + 1}`} className="bg-yellow-500 text-white px-2 rounded font-bold" onClick={() => handleRandomSlot(index)}>🎲</button>
                   {slot.suggestions.length > 0 && (
                       <ul className="absolute top-full left-0 w-full bg-white border shadow-lg z-50 rounded-b max-h-32 overflow-y-auto">
                           {slot.suggestions.map(s => (
-                              <li key={s} className="px-2 py-1 text-sm hover:bg-blue-50 cursor-pointer capitalize text-gray-800" onClick={() => handleSuggestionClick(index, s)}>{s}</li>
+                              <li key={s}>
+                                  <button type="button" className="w-full text-left px-2 py-1 text-sm hover:bg-blue-50 capitalize text-gray-800" onClick={() => handleSuggestionClick(index, s)}>{s}</button>
+                              </li>
                           ))}
                       </ul>
                   )}
@@ -770,6 +789,7 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
                               <label className="font-bold text-gray-700">Nível:</label>
                               <input 
                                   type="number" min="1" max="100" 
+                                  aria-label={`Nível do slot ${index + 1}`}
                                   className="border rounded p-1 w-16 text-center bg-white text-gray-900 font-bold" 
                                   value={slot.pokemon.level || 50}
                                   onChange={(e) => handleLevelChange(index, parseInt(e.target.value) || 50)}
@@ -782,6 +802,7 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
                           <div className="flex justify-between items-center">
                               <label className="font-bold text-gray-700">Habilidade:</label>
                               <select 
+                                  aria-label={`Habilidade do slot ${index + 1}`}
                                   className="border rounded p-1 w-32 bg-white text-gray-900 truncate" 
                                   value={slot.pokemon.ability}
                                   onChange={(e) => handleAbilityChange(index, e.target.value)}
@@ -798,6 +819,7 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
                       <div className="flex justify-between items-center">
                           <label className="font-bold text-gray-700">Natureza:</label>
                           <select 
+                              aria-label={`Natureza do slot ${index + 1}`}
                               className="border rounded p-1 w-32 bg-white text-gray-900" 
                               value={slot.pokemon.nature || 'hardy'}
                               onChange={(e) => handleNatureChange(index, e.target.value)}
@@ -818,12 +840,14 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
                                   <div className="flex items-center font-medium text-gray-700">{statLabels[stat]}</div>
                                   <input 
                                       type="number" min="0" max="252" 
+                                      aria-label={`EVs de ${statLabels[stat]} do slot ${index + 1}`}
                                       className="border rounded px-1 text-center bg-white text-gray-900"
                                       value={slot.pokemon?.evs?.[stat] || 0}
                                       onChange={(e) => handleStatChange(index, 'evs', stat, parseInt(e.target.value) || 0)}
                                   />
                                   <input 
                                       type="number" min="0" max="31" 
+                                      aria-label={`IVs de ${statLabels[stat]} do slot ${index + 1}`}
                                       className="border rounded px-1 text-center bg-white text-gray-900"
                                       value={slot.pokemon?.ivs?.[stat] || 31} // Default 31 visual
                                       onChange={(e) => handleStatChange(index, 'ivs', stat, parseInt(e.target.value) || 0)}
@@ -841,11 +865,11 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
               {slot.pokemon && !slot.showStats && (
                   <>
                     <div className="flex gap-1">
-                        <select className="flex-1 border rounded text-xs px-1 bg-white text-gray-900" value={slot.pokemon.heldItem || ''} onChange={(e) => handleItemChange(index, e.target.value)}>
+                        <select aria-label={`Item do slot ${index + 1}`} className="flex-1 border rounded text-xs px-1 bg-white text-gray-900" value={slot.pokemon.heldItem || ''} onChange={(e) => handleItemChange(index, e.target.value)}>
                             <option value="">(Sem Item)</option>
                             {itemOptions.map(([id, data]) => <option key={id} value={id}>{data.name}</option>)}
                         </select>
-                        <button onClick={() => handleSmartItem(index)} className="text-blue-500 font-bold px-1" title="Sugerir Item Inteligente">✨</button>
+                        <button type="button" onClick={() => handleSmartItem(index)} aria-label={`Sugerir item inteligente para o slot ${index + 1}`} className="text-blue-500 font-bold px-1" title="Sugerir Item Inteligente">✨</button>
                     </div>
                     {slot.pokemon.megaProfile && (
                         <div className="text-[9px] text-center bg-pink-100 text-pink-700 font-bold rounded px-1 border border-pink-200">
@@ -854,13 +878,20 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
                     )}
                     <div className="grid grid-cols-2 gap-1">
                         {slot.pokemon.moves.map((m, i) => (
-                            <div key={i} className={`text-[9px] px-1 py-0.5 rounded text-white font-bold type-${m.type} flex justify-between items-center cursor-pointer hover:opacity-80`} onClick={() => handleRerollMove(index, i)} title="Clique para trocar">
+                            <button
+                              type="button"
+                              key={i}
+                              aria-label={`Trocar o golpe ${m.displayName} do slot ${index + 1}`}
+                              className={`text-[9px] px-1 py-0.5 rounded text-white font-bold type-${m.type} flex justify-between items-center cursor-pointer hover:opacity-80`}
+                              onClick={() => handleRerollMove(index, i)}
+                              title="Clique para trocar"
+                            >
                                 <span className="truncate">{m.displayName}</span>
-                                <span>↻</span>
-                            </div>
+                                <span aria-hidden="true">↻</span>
+                            </button>
                         ))}
                     </div>
-                    <button onClick={() => handleRegenerateMoves(index)} className="text-[10px] text-gray-500 underline text-center w-full">Regenerar Golpes</button>
+                    <button type="button" onClick={() => handleRegenerateMoves(index)} className="text-[10px] text-gray-500 underline text-center w-full">Regenerar Golpes</button>
                   </>
               )}
             </div>

@@ -49,20 +49,15 @@ export const VolumeControl: React.FC<VolumeControlProps> = ({ type = 'master', l
     return (
         <div 
             ref={containerRef}
-            className={`flex items-center bg-white/90 backdrop-blur-sm border border-gray-200 shadow-sm transition-all duration-300 ease-out z-50 ${isExpanded ? 'w-auto px-4 py-2 gap-3 rounded-2xl' : 'w-10 h-10 justify-center rounded-full hover:scale-110 cursor-pointer'}`}
+            className={`flex items-center bg-white/90 backdrop-blur-sm border border-gray-200 shadow-sm transition-all duration-300 ease-out z-50 ${isExpanded ? 'w-auto px-4 py-2 gap-3 rounded-2xl' : 'w-10 h-10 justify-center rounded-full hover:scale-110'}`}
             title={label || (type === 'master' ? "Efeitos Sonoros" : "Música")}
-            onClick={(e) => {
-                 if (!isExpanded) setIsExpanded(true);
-            }}
         >
             <button 
+                type="button"
+                aria-label={type === 'music' ? 'Controle de volume da música' : 'Controle de volume dos efeitos sonoros'}
+                aria-expanded={isExpanded}
                 className="text-lg leading-none select-none focus:outline-none flex items-center justify-center w-full h-full"
-                onClick={(e) => {
-                    if (isExpanded) {
-                        e.stopPropagation();
-                        setIsExpanded(false);
-                    }
-                }}
+                onClick={() => setIsExpanded(prev => !prev)}
             >
                 {getIcon()}
             </button>
@@ -76,6 +71,7 @@ export const VolumeControl: React.FC<VolumeControlProps> = ({ type = 'master', l
                             min="0" 
                             max="100" 
                             value={volume} 
+                            aria-label={type === 'music' ? 'Volume da música' : 'Volume dos efeitos sonoros'}
                             onChange={handleChange}
                             className="flex-1 min-w-0 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                         />

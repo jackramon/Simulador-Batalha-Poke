@@ -213,6 +213,24 @@
       .dark .stat-arrow-down { color: #f87171; }
       .dark .btn-move:not(:disabled) { box-shadow: 0 4px 6px rgba(0,0,0,0.5); }
       .dark .pokemon-card { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.4); }
+
+      /* ===== MOVIMENTO REDUZIDO =====
+         Animações e transições são apenas feedback visual; desativá-las não
+         altera o motor, o PRNG, a ordem das ações nem os desfechos. */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+        .pokemon-card:hover,
+        .btn-move:hover,
+        .btn-move:active {
+          transform: none !important;
+        }
+      }
     </style>
 </head>
   <body>

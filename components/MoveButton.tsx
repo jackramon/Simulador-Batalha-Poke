@@ -226,10 +226,13 @@ export const MoveButton: React.FC<MoveButtonProps> = ({ move, user, target, weat
   }
 
   return (
+    <div className="relative w-full">
     <button 
-      className={`btn-move relative text-white font-bold p-3 rounded-xl border-b-4 border-opacity-70 type-${effectiveType} flex flex-col items-center justify-center min-h-[85px] ${isButtonDisabled ? 'opacity-50 cursor-not-allowed' : ''} ${isAiSelected ? 'btn-ai-selected' : ''}`}
+        type="button"
+        className={`btn-move relative w-full h-full text-white font-bold p-3 rounded-xl border-b-4 border-opacity-70 type-${effectiveType} flex flex-col items-center justify-center min-h-[85px] ${isButtonDisabled ? 'opacity-50 cursor-not-allowed' : ''} ${isAiSelected ? 'btn-ai-selected' : ''}`}
       onClick={isButtonDisabled ? undefined : onSelect}
       disabled={isButtonDisabled}
+        aria-label={`${currentDisplayName}, Poder ${displayPower}, ${move.uses} de ${move.maxUses} PP`}
     >
       {/* Indicador de Implementação (Debug) */}
       <span 
@@ -281,7 +284,16 @@ export const MoveButton: React.FC<MoveButtonProps> = ({ move, user, target, weat
         </span>
       )}
 
-      {!isButtonDisabled && <span className="absolute top-1 right-1 text-xs bg-white text-gray-800 rounded-full w-4 h-4 flex items-center justify-center opacity-70 cursor-help" onClick={handleInfoClick}>?</span>}
     </button>
+
+      {!isButtonDisabled && (
+        <button
+          type="button"
+          aria-label={`Ver descrição de ${currentDisplayName}`}
+          className="absolute top-1 right-1 text-xs bg-white text-gray-800 rounded-full w-4 h-4 flex items-center justify-center opacity-70 cursor-help"
+          onClick={handleInfoClick}
+        >?</button>
+      )}
+    </div>
   );
 };

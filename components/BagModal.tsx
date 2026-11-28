@@ -1,8 +1,10 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { PlayerInventory, BagItem, Pokemon } from '../types';
 import { ITEMS_DATA } from '../data/items';
 import { resolvePokemonTarget } from '../utils/pokemonIdentity';
+import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
+import { getMotionAwareDelay } from '../utils/motionPreference';
 
 interface BagModalProps {
   inventory: PlayerInventory;
@@ -24,6 +26,11 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
   const [selectedTargetPokemon, setSelectedTargetPokemon] = useState<Pokemon | null>(null); // Novo estado
   const [view, setView] = useState<BagView>('list');
   const [actionType, setActionType] = useState<'use' | 'give'>('use');
+  const titleId = useId();
+  const dialogRef = useDialogAccessibility({
+    canCancel: !aiSelection,
+    onCancel,
+  });
 
   // Efeito para sincronizar o estado visual com a escolha da IA
   useEffect(() => {
@@ -55,16 +62,21 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
               
               const needsMoveSelect = (itemData as any).targetType === 'move' && !aiSelection.isGive;
 
-              // Sequência de animação da IA
-              timer = setTimeout(() => {
-                  setView('target');
-                  
-                  if (needsMoveSelect) {
-                      setTimeout(() => {
-                          setView('moves');
-                      }, 1500);
-                  }
-              }, 1500);
+              // Sequência visual da IA: com movimento reduzido vai direto ao estado final.
+              const stepDelay = getMotionAwareDelay(1500);
+              if (stepDelay === 0) {
+                  setView(needsMoveSelect ? 'moves' : 'target');
+              } else {
+                  timer = setTimeout(() => {
+                      setView('target');
+
+                      if (needsMoveSelect) {
+                          timer = setTimeout(() => {
+                              setView('moves');
+                          }, stepDelay);
+                      }
+                  }, stepDelay);
+              }
           }
       }
       return () => {
@@ -143,10 +155,13 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
   };
 
   const renderTabs = () => (
-    <div className="flex justify-around mb-4 border-b pb-2">
+    <div className="flex justify-around mb-4 border-b pb-2" role="tablist" aria-label="Categorias da mochila">
       {(['medicine', 'battle-item', 'berry', 'held'] as BagCategory[]).map(cat => (
         <button
           key={cat}
+          type="button"
+          role="tab"
+          aria-selected={activeCategory === cat}
           className={`px-3 py-1 font-bold rounded-t-lg transition-colors text-sm sm:text-base ${activeCategory === cat ? 'bg-indigo-600 text-white' : 'text-gray-500 hover:bg-gray-200'}`}
           onClick={() => { 
               if (aiSelection) return;
@@ -167,9 +182,12 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
         filteredItems.map(item => {
             const isAiSelected = aiSelection?.itemId === item.id;
             return (
-              <div 
-                key={item.id} 
-                className={`flex justify-between items-center p-3 border rounded-lg transition-colors group ${isAiSelected ? 'bg-yellow-100 border-yellow-400 ring-2 ring-yellow-400' : 'hover:bg-indigo-50 cursor-pointer'}`}
+              <button
+                type="button"
+                key={item.id}
+                disabled={!!aiSelection}
+                aria-label={`${ITEMS_DATA[item.id]?.name || item.id}, quantidade ${item.quantity}`}
+                className={`w-full text-left flex justify-between items-center p-3 border rounded-lg transition-colors group ${isAiSelected ? 'bg-yellow-100 border-yellow-400 ring-2 ring-yellow-400' : 'hover:bg-indigo-50 cursor-pointer'}`}
                 onClick={() => handleItemClick(item)}
               >
                 <div className="flex items-center gap-3">
@@ -185,7 +203,7 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                     <span className="font-bold text-gray-800">{ITEMS_DATA[item.id]?.name || item.id}</span>
                 </div>
                 <span className="font-bold text-gray-600 bg-gray-100 px-2 py-1 rounded text-sm">x{item.quantity}</span>
-              </div>
+              </button>
             );
         })
       )}
@@ -291,10 +309,13 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                     : 'border-indigo-200 hover:bg-indigo-50 hover:border-indigo-400';
 
                 return (
-                    <div 
+                    <button
+                        type="button"
                         key={p?.instanceId ?? `${p?.id}-${index}`}
-                        className={`border-2 rounded-lg p-2 flex items-center gap-2 transition-all ${disabled ? 'opacity-50 border-gray-200 cursor-not-allowed bg-gray-100' : `cursor-pointer ${highlightClass}`}`}
-                        onClick={() => !disabled && handleTargetSelect(p)}
+                        disabled={disabled || !!aiSelection}
+                        aria-label={`${actionType === 'use' ? 'Usar' : 'Dar'} item em ${p?.name ?? 'Pokémon'}${reason ? ` (${reason})` : ''}`}
+                        className={`w-full text-left border-2 rounded-lg p-2 flex items-center gap-2 transition-all ${disabled ? 'opacity-50 border-gray-200 cursor-not-allowed bg-gray-100' : `cursor-pointer ${highlightClass}`}`}
+                        onClick={() => handleTargetSelect(p)}
                     >
                         <div className="relative">
                             <img src={p?.spriteUrl} className="w-10 h-10" alt={p?.name ?? 'Pokémon'} />
@@ -311,7 +332,7 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                         </div>
                         {reason && <span className="text-[10px] font-bold text-red-500 bg-white px-1 border rounded whitespace-nowrap flex-shrink-0">{reason}</span>}
                         {isAiTarget && <span className="text-[10px] font-black text-yellow-600 bg-yellow-200 px-2 py-1 rounded animate-pulse whitespace-nowrap flex-shrink-0">ALVO</span>}
-                    </div>
+                    </button>
                 );
             })}
         </div>
@@ -341,10 +362,13 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                     const isFull = move.uses >= move.maxUses;
                     
                     return (
-                        <div 
+                        <button
+                            type="button"
                             key={move?.name}
-                            className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${isFull ? 'bg-gray-100 opacity-60' : 'hover:bg-indigo-50 hover:border-indigo-400'} ${isAiMove ? 'border-yellow-400 bg-yellow-50 ring-2 ring-yellow-400' : 'border-indigo-100'}`}
-                            onClick={() => !isFull && handleMoveSelect(move?.name)}
+                            disabled={isFull || !!aiSelection}
+                            aria-label={`Restaurar PP de ${move?.displayName ?? move?.name}, ${move.uses} de ${move.maxUses} PP`}
+                            className={`w-full text-left border-2 rounded-lg p-3 cursor-pointer transition-all ${isFull ? 'bg-gray-100 opacity-60' : 'hover:bg-indigo-50 hover:border-indigo-400'} ${isAiMove ? 'border-yellow-400 bg-yellow-50 ring-2 ring-yellow-400' : 'border-indigo-100'}`}
+                            onClick={() => handleMoveSelect(move?.name)}
                         >
                             <div className="flex justify-between items-center mb-1">
                                 <span className="font-bold text-gray-800">{move?.displayName ?? move?.name}</span>
@@ -359,7 +383,7 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                                 ></div>
                             </div>
                             {isAiMove && <span className="text-[10px] font-black text-yellow-600 animate-pulse block mt-1 text-center">ESCOLHIDO PELA IA</span>}
-                        </div>
+                        </button>
                     );
                 })}
             </div>
@@ -376,7 +400,14 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-      <div className={`bg-white p-6 rounded-xl shadow-2xl w-full max-w-lg min-h-[450px] flex flex-col border-4 relative transition-colors duration-500 ${aiSelection ? 'border-indigo-500' : 'border-yellow-400'}`}>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`bg-white p-6 rounded-xl shadow-2xl w-full max-w-lg min-h-[450px] flex flex-col border-4 relative transition-colors duration-500 ${aiSelection ? 'border-indigo-500' : 'border-yellow-400'}`}
+      >
         
         {/* Faixa de aviso da IA */}
         {aiSelection && (
@@ -387,10 +418,10 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
 
         {/* Header */}
         <div className="flex justify-between items-center mb-4 mt-2">
-            <h2 className="text-2xl font-black text-gray-800 flex items-center gap-2">
-                <span className="text-3xl">🎒</span> Mochila
+            <h2 id={titleId} className="text-2xl font-black text-gray-800 flex items-center gap-2">
+                <span className="text-3xl" aria-hidden="true">🎒</span> Mochila
             </h2>
-            <button onClick={onCancel} className="text-gray-400 hover:text-gray-600 font-bold text-xl disabled:opacity-0" disabled={!!aiSelection}>✕</button>
+            <button type="button" onClick={onCancel} aria-label="Fechar mochila" className="text-gray-400 hover:text-gray-600 font-bold text-xl disabled:opacity-0" disabled={!!aiSelection}>✕</button>
         </div>
 
         {view === 'list' && renderTabs()}
