@@ -1,4 +1,5 @@
 import { BattleState, Pokemon } from '../types';
+import { isCriticalHitLog, isFaintLog, isMissLog, readDamageLog } from './battleLogEvents';
 
 export interface PokemonHighlight {
   pokemon: Pokemon;
@@ -33,18 +34,23 @@ function getHpPercent(pokemon: Pokemon): number {
 
 export function computeBattleSummary(state: BattleState): BattleSummaryData {
   const allPokemon = [...state.team1, ...state.team2];
-  const logText = state.logs.map(l => l.message).join('\n');
 
-  // ── Dano total (soma dos logs) ──────────────────────────────────────
-  const simpleDmg = [...logText.matchAll(/Causou (\d+) de dano!/g)];
-  const multiDmg  = [...logText.matchAll(/causou (\d+) de dano total!/g)];
-  const totalDamage = [...simpleDmg, ...multiDmg]
-    .reduce((sum, m) => sum + parseInt(m[1], 10), 0);
-
-  // ── Acertos críticos, falhas, desmaiados ───────────────────────────
-  const critCount  = (logText.match(/Um acerto crítico!/g) || []).length;
-  const missCount  = (logText.match(/O ataque falhou!/g)   || []).length;
-  const faintCount = (logText.match(/desmaiou!/g)          || []).length;
+  // ── Dano total, críticos, falhas e desmaios ─────────────────────────
+  // Cada log é lido individualmente: o metadado semântico (`LogEntry.event`)
+  // prevalece e a interpretação por regex só vale para logs antigos sem
+  // metadados. Dano residual, recuo e acertos parciais de multi-golpe não
+  // entram como dano direto — igual ao resumo legado.
+  let totalDamage = 0;
+  let critCount = 0;
+  let missCount = 0;
+  let faintCount = 0;
+  for (const entry of state.logs) {
+    const damage = readDamageLog(entry);
+    if (damage?.countsAsDirectDamage) totalDamage += damage.amount;
+    if (isCriticalHitLog(entry)) critCount += 1;
+    if (isMissLog(entry)) missCount += 1;
+    if (isFaintLog(entry)) faintCount += 1;
+  }
 
   // ── Stats por time ─────────────────────────────────────────────────
   const team1Fainted = state.team1.filter(p => p.isFainted).length;

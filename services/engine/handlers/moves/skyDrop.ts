@@ -2,6 +2,7 @@
 import { Pokemon, BattleState, LogEntry } from '../../../../types';
 import { BattlePRNG, nextBattleRandom } from '../../../../utils/prng';
 import { log } from '../../utils';
+import { logMiss } from '../../../../utils/battleLogEvents';
 import * as HeavyMetal from '../abilities/heavy_metal';
 import { calculateHitChance } from '../../mechanics/accuracy';
 
@@ -63,7 +64,7 @@ export function handleChargeTurn(
     const hitChance = calculateHitChance(move, attacker, defender, state.weather, state.gravity);
     
     if (hitChance !== '∞' && nextBattleRandom(state, prng) * 100 > (hitChance as number)) {
-        log(logs, `O ataque falhou!`, 'text-gray-500 italic');
+        logMiss(logs, attacker);
         return false; // Não procede com a carga
     }
 

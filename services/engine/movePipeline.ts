@@ -2,6 +2,14 @@
 import { BattleState, Pokemon, Move, BattleConfig, LogEntry, Action } from '../../types';
 import { calculateTypeEffectiveness, calculateHitChance, isContactMove } from '../battleUtils';
 import { log } from './utils';
+import {
+    logCriticalHit,
+    logDirectDamage,
+    logFaint,
+    logMiss,
+    logMultiHitDamage,
+    logMultiHitTotal,
+} from '../../utils/battleLogEvents';
 import { BATTLE_MESSAGES } from '../../data/battleMessages';
 import { RECHARGE_MOVES, SOUND_MOVES } from '../../data/moves';
 
@@ -126,7 +134,7 @@ export function checkAccuracyStep(ctx: MovePipelineContext): boolean {
     // Expectimax Override
     if (config.forceAccuracyOutcome === 'hit') return false;
     if (config.forceAccuracyOutcome === 'miss') {
-        log(logs, BATTLE_MESSAGES.MISS(), 'text-gray-500 italic');
+        logMiss(logs, attacker);
         attacker.lastMoveFailed = true;
         if (move.name === 'fury-cutter') FuryCutter.resetStreak(attacker);
         if (move.name === 'echoed-voice') EchoedVoice.resetStreak(attacker);
@@ -137,7 +145,7 @@ export function checkAccuracyStep(ctx: MovePipelineContext): boolean {
     const hitChance = calculateHitChance(move, attacker, defender, effectiveWeather, state.gravity);
     
     if (hitChance !== '∞' && ctx.prng.next() * 100 > (hitChance as number)) {
-        log(logs, BATTLE_MESSAGES.MISS(), 'text-gray-500 italic');
+        logMiss(logs, attacker);
         
         attacker.lastMoveFailed = true;
 
@@ -623,10 +631,10 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
 
         if (i === 0) log(logs, eff.message, eff.color);
         if (hits > 1) {
-            log(logs, BATTLE_MESSAGES.MULTI_HIT_DAMAGE(i+1, appliedDamage, isCrit), isCrit ? 'text-red-600 font-bold' : 'text-gray-700 font-medium');
+            logMultiHitDamage(logs, defender, i + 1, appliedDamage, isCrit);
         } else {
-            if (isCrit) log(logs, BATTLE_MESSAGES.CRITICAL_HIT(), "text-red-600 font-black text-lg");
-            log(logs, BATTLE_MESSAGES.DAMAGE_DEALT(appliedDamage), 'text-red-700 font-bold');
+            if (isCrit) logCriticalHit(logs, defender);
+            logDirectDamage(logs, defender, appliedDamage);
         }
 
         MoveEffects.handleRecoil(attacker, move, appliedDamage, i, logs, state);
@@ -641,7 +649,7 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
 
     Electromorphosis.consumeChargedEffect(attacker, effectiveType);
 
-    if (hits > 1) log(logs, BATTLE_MESSAGES.TOTAL_HIT_COUNT(hitsLanded, totalDamage), 'text-gray-800 font-black text-lg');
+    if (hits > 1) logMultiHitTotal(logs, defender, hitsLanded, totalDamage);
 
     if (hitsLanded > 0) {
         attacker.lastMoveFailed = false;
@@ -680,13 +688,13 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
 
     if (attacker.hp === 0) { 
         attacker.isFainted = true; 
-        log(logs, BATTLE_MESSAGES.FAINTED(attacker.name), 'text-red-900 font-bold'); 
+        logFaint(logs, attacker);
         ctx.fainted = true; 
         AudioManager.playSfx('faint'); // SFX Hook
     }
     if (defender.hp === 0) { 
         defender.isFainted = true; 
-        log(logs, BATTLE_MESSAGES.FAINTED(defender.name), 'text-red-900 font-bold'); 
+        logFaint(logs, defender);
         AudioManager.playSfx('faint'); // SFX Hook
         MoveEffects.handleKnockoutAbilities(attacker, defender, move, logs, initialDefenderHp, state); 
     }

@@ -4,6 +4,7 @@ import { WEATHER_DATA, TERRAIN_DATA } from '../../data/general';
 import { BATTLE_MESSAGES } from '../../data/battleMessages';
 import * as Effects from '../effectHandlers';
 import { log } from './utils';
+import { logFaint } from '../../utils/battleLogEvents';
 import * as Forecast from './handlers/abilities/forecast';
 import * as Klutz from './handlers/abilities/klutz';
 import * as Embargo from './handlers/moves/embargo';
@@ -300,7 +301,7 @@ function processTurnEndDraft(currentState: BattleState, config: BattleConfig, pr
 
         if (p.hp === 0) {
           p.isFainted = true;
-          log(logs, BATTLE_MESSAGES.FAINTED(p.name), 'text-red-900 font-bold');
+          logFaint(logs, p);
         }
       }
     }

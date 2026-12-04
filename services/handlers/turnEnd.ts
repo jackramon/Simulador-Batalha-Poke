@@ -2,6 +2,7 @@
 import { Pokemon, BattleState } from '../../types';
 import { BattlePRNG } from '../../utils/prng';
 import { log, LogEntry } from '../engine/utils';
+import { logFaint, logResidualDamage } from '../../utils/battleLogEvents';
 import { checkConsumableItems } from './items';
 
 import * as AirLock from '../engine/handlers/abilities/air_lock';
@@ -132,7 +133,7 @@ export const processTurnEndEffects = (pokemonList: (Pokemon | null)[], weather: 
                         dmg = Math.floor(dmg / 2) || 1;
                     }
                     p.hp = Math.max(0, p.hp - dmg);
-                    log(logs, `${p.name} sofreu ${dmg} de dano devido a Queimadura!`, 'text-red-500 italic text-xs');
+                    logResidualDamage(logs, p, dmg, 'burn');
                 }
 
                 const isPoisoned = !!(p.statusEffects.poison || p.statusEffects.toxic);
@@ -143,13 +144,13 @@ export const processTurnEndEffects = (pokemonList: (Pokemon | null)[], weather: 
                         if (p.statusEffects.poison) {
                             const dmg = Math.floor(p.maxHP / 8) || 1;
                             p.hp = Math.max(0, p.hp - dmg);
-                            log(logs, `${p.name} sofreu ${dmg} de dano devido a Veneno!`, 'text-red-500 italic text-xs');
+                            logResidualDamage(logs, p, dmg, 'poison');
                         }
                         if (p.statusEffects.toxic) {
                             p.statusEffects.toxic.turns++;
                             const dmg = Math.floor(p.maxHP * Math.min(15, p.statusEffects.toxic.turns) / 16) || 1;
                             p.hp = Math.max(0, p.hp - dmg);
-                            log(logs, `${p.name} sofreu ${dmg} de dano devido a Veneno Tóxico!`, 'text-red-500 italic text-xs');
+                            logResidualDamage(logs, p, dmg, 'toxic');
                         }
                     }
                 }
@@ -168,7 +169,7 @@ export const processTurnEndEffects = (pokemonList: (Pokemon | null)[], weather: 
             });
 
             checkConsumableItems(p, logs, state);
-            if (p.hp === 0) { p.isFainted = true; log(logs, `${p.name} desmaiou!`, "text-indigo-800 font-bold"); }
+            if (p.hp === 0) { p.isFainted = true; logFaint(logs, p, "text-indigo-800 font-bold"); }
         }
     });
 };

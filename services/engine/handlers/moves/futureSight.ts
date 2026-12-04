@@ -2,6 +2,7 @@
 import { Pokemon, BattleState, Move } from '../../../../types';
 import { getPokemonPlayerNum } from '../../../../utils/pokemonIdentity';
 import { log } from '../../utils';
+import { logDirectDamage, logFaint } from '../../../../utils/battleLogEvents';
 import { BATTLE_MESSAGES } from '../../../../data/battleMessages';
 import { calculateDamage } from '../damageUtils';
 import { calculateTypeEffectiveness } from '../../mechanics/effectiveness';
@@ -112,11 +113,11 @@ export function handleFutureSightEnd(
 
         if (damage > 0) {
             defender.hp = Math.max(0, defender.hp - damage);
-            log(logs, BATTLE_MESSAGES.DAMAGE_DEALT(damage), 'text-red-700 font-bold');
+            logDirectDamage(logs, defender, damage);
             
             if (defender.hp === 0) {
                 defender.isFainted = true;
-                log(logs, BATTLE_MESSAGES.FAINTED(defender.name), 'text-red-900 font-bold');
+                logFaint(logs, defender);
             }
         }
     }

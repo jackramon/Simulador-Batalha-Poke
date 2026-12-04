@@ -2,6 +2,7 @@
 import { Pokemon, Move, BattleState, LogEntry } from '../../../../types';
 import { DRAIN_MOVES } from '../../../../data/moves';
 import { log } from '../../utils';
+import { logRecoil } from '../../../../utils/battleLogEvents';
 import { BATTLE_MESSAGES } from '../../../../data/battleMessages';
 import { ABILITY_EFFECTS } from '../../../../data/abilities';
 import { checkConsumableItems } from '../../../handlers/items';
@@ -22,7 +23,7 @@ export function handleRecoil(attacker: Pokemon, move: Move, damage: number, hitI
     if (move.name === 'struggle') {
         const recoil = Math.floor(attacker.maxHP * 0.25);
         attacker.hp = Math.max(0, attacker.hp - recoil);
-        if (hitIndex === 0) log(logs, BATTLE_MESSAGES.STRUGGLE_RECOIL(attacker.name, recoil), 'text-red-500 font-bold');
+        if (hitIndex === 0) logRecoil(logs, attacker, recoil, 'struggle');
         checkConsumableItems(attacker, logs, state);
         return;
     }
@@ -40,7 +41,7 @@ export function handleRecoil(attacker: Pokemon, move: Move, damage: number, hitI
 
        const recoil = Math.floor(damage * move.recoilValue);
        attacker.hp = Math.max(0, attacker.hp - recoil);
-       if (hitIndex === 0) log(logs, BATTLE_MESSAGES.RECOIL_DAMAGE(attacker.name, recoil), 'text-red-500');
+       if (hitIndex === 0) logRecoil(logs, attacker, recoil, 'damage');
        checkConsumableItems(attacker, logs, state);
     }
 
@@ -58,7 +59,7 @@ export function handleRecoil(attacker: Pokemon, move: Move, damage: number, hitI
                 // Lógica genérica fallback
                 const recoil = Math.floor(attacker.maxHP * move.recoilValue);
                 attacker.hp = Math.max(0, attacker.hp - recoil);
-                log(logs, BATTLE_MESSAGES.SACRIFICE_RECOIL(attacker.name, recoil), 'text-red-600');
+                logRecoil(logs, attacker, recoil, 'self-sacrifice');
                 checkConsumableItems(attacker, logs, state);
             }
         }

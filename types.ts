@@ -1,7 +1,62 @@
 
+/**
+ * Classe de dano de um golpe, como consumida pelas animações e pelo resumo.
+ * O motor guarda `Move.damageClass` como string; os eventos normalizam para este tipo.
+ */
+export type BattleMoveClass = 'physical' | 'special' | 'status';
+
+/** Impedimentos de movimento reconhecidos pelas animações. */
+export type BattleLogStatus = 'paralysis' | 'sleep' | 'freeze' | 'confusion' | 'infatuation' | 'flinch';
+
+/**
+ * Metadados semânticos opcionais de um log de batalha.
+ *
+ * São apenas apresentação/leitura: nunca entram na canonicalização, no hash do
+ * replay ou no PRNG. O texto e a cor do `LogEntry` continuam sendo a fonte
+ * exibida, e eventos antigos sem metadados seguem funcionando por regex.
+ */
+export type BattleLogEvent =
+  | {
+      kind: 'move-used';
+      actorId: number;
+      actorName: string;
+      moveName: string;
+      moveClass: BattleMoveClass;
+      moveType: string;
+    }
+  | {
+      kind: 'damage';
+      targetId: number;
+      targetName: string;
+      amount: number;
+      critical: boolean;
+      /** 'single' = dano direto de um golpe; 'multi-hit-partial' = um acerto do multi-golpe; 'multi-hit-total' = total do multi-golpe. */
+      variant: 'single' | 'multi-hit-partial' | 'multi-hit-total';
+    }
+  | { kind: 'critical-hit'; targetId: number }
+  | { kind: 'miss'; actorId: number; actorName: string }
+  | { kind: 'faint'; targetId: number; targetName: string }
+  | {
+      kind: 'residual-damage';
+      targetId: number;
+      targetName: string;
+      amount: number;
+      source: 'poison' | 'toxic' | 'burn' | 'other';
+    }
+  | {
+      kind: 'recoil';
+      actorId: number;
+      actorName: string;
+      amount: number;
+      source: 'struggle' | 'damage' | 'self-sacrifice';
+    }
+  | { kind: 'status-block'; targetId: number; targetName: string; status: BattleLogStatus };
+
 export interface LogEntry {
   message: string;
   color: string;
+  /** Metadados semânticos opcionais; ausentes em logs antigos. */
+  event?: BattleLogEvent;
 }
 
 export interface StatStages {

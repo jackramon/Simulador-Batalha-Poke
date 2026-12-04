@@ -1,7 +1,6 @@
 
 import { Pokemon, BattleState } from '../../../../types';
-import { log } from '../../utils';
-import { BATTLE_MESSAGES } from '../../../../data/battleMessages';
+import { logRecoil } from '../../../../utils/battleLogEvents';
 import { checkConsumableItems } from '../../../handlers/items';
 
 /**
@@ -27,7 +26,7 @@ export function handleSteelBeamRecoil(
     // Aplica o dano
     attacker.hp = Math.max(0, attacker.hp - recoil);
     
-    log(logs, BATTLE_MESSAGES.SACRIFICE_RECOIL(attacker.name, recoil), 'text-red-600 font-bold');
+    logRecoil(logs, attacker, recoil, 'self-sacrifice', 'text-red-600 font-bold');
     
     // Verifica se ativou itens (ex: Sitrus Berry) após o dano de recuo
     checkConsumableItems(attacker, logs as any, state);

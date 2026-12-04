@@ -1,6 +1,7 @@
 
 import { BattleState, Pokemon, Move, BattleConfig, Action, LogEntry } from '../../../types';
 import { log } from '../utils';
+import { logMoveUsed, logStatusBlock } from '../../../utils/battleLogEvents';
 import { BATTLE_MESSAGES } from '../../../data/battleMessages';
 import { TWO_TURN_MOVES, RECHARGE_MOVES } from '../../../data/moves';
 import { ITEMS_DATA } from '../../../data/items';
@@ -153,7 +154,7 @@ export function validateMoveExecution(
 
     // Check para Terra Desolada (Desolate Land)
     if (move.type === 'water' && move.damageClass !== 'status' && DesolateLand.isDesolateLandActive(state)) {
-        log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+        logMoveUsed(logs, attacker, move, state);
         log(logs, 'O ataque de Água evaporou no calor extremo!', 'text-orange-600 italic font-bold');
         attacker.lastMoveFailed = true;
         return { canProceed: false, newState: state, logs, fainted: false };
@@ -162,7 +163,7 @@ export function validateMoveExecution(
     // Check para Mão Superior (Upper Hand)
     if (move.name === 'upper-hand') {
         if (!UpperHand.canExecuteUpperHand(attacker, defender, defenderAction)) {
-            log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+            logMoveUsed(logs, attacker, move, state);
             log(logs, BATTLE_MESSAGES.UPPER_HAND_FAIL(attacker.name), 'text-gray-500 italic');
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
@@ -172,7 +173,7 @@ export function validateMoveExecution(
     // Check para Golpe Baixo (Sucker Punch)
     if (move.name === 'sucker-punch') {
         if (SuckerPunch.checkFailure(attacker, defender, defenderAction, logs)) {
-            log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+            logMoveUsed(logs, attacker, move, state);
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
         }
@@ -181,7 +182,7 @@ export function validateMoveExecution(
     // Check para Estrondo (Thunderclap)
     if (move.name === 'thunderclap') {
         if (Thunderclap.checkFailure(attacker, defender, defenderAction, logs)) {
-            log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+            logMoveUsed(logs, attacker, move, state);
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
         }
@@ -190,7 +191,7 @@ export function validateMoveExecution(
     // Check para Primeira Impressão (First Impression)
     if (move.name === 'first-impression') {
         if (FirstImpression.checkFailure(attacker, logs)) {
-            log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+            logMoveUsed(logs, attacker, move, state);
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
         }
@@ -199,7 +200,7 @@ export function validateMoveExecution(
     // Check para Fingimento (Fake Out)
     if (move.name === 'fake-out') {
         if (FakeOut.checkFailure(attacker, logs)) {
-            log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+            logMoveUsed(logs, attacker, move, state);
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
         }
@@ -231,7 +232,7 @@ export function validateMoveExecution(
 
     // Check para Soco Focalizado (Focus Punch)
     if (move.name === 'focus-punch') {
-        log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+        logMoveUsed(logs, attacker, move, state);
         if (FocusPunch.checkFocusPunchFailure(attacker, logs)) {
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
@@ -240,7 +241,7 @@ export function validateMoveExecution(
 
     // Check para Armadilha de Concha (Shell Trap)
     if (move.name === 'shell-trap') {
-        log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+        logMoveUsed(logs, attacker, move, state);
         if (ShellTrap.checkShellTrapFailure(attacker, logs)) {
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
@@ -250,7 +251,7 @@ export function validateMoveExecution(
     // Check para Queda Livre (Sky Drop)
     if (move.name === 'sky-drop') {
         if (SkyDrop.checkFailure(attacker, defender, state, logs)) {
-            log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+            logMoveUsed(logs, attacker, move, state);
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
         }
@@ -267,7 +268,7 @@ export function validateMoveExecution(
     // Check para Último Recurso (Last Resort)
     if (move.name === 'last-resort') {
         if (!LastResort.canUseLastResort(attacker)) {
-            log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+            logMoveUsed(logs, attacker, move, state);
             log(logs, BATTLE_MESSAGES.LAST_RESORT_FAIL(), 'text-gray-500 italic');
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
@@ -277,7 +278,7 @@ export function validateMoveExecution(
     // Check para Arroto (Belch)
     if (move.name === 'belch') {
         if (Belch.checkFailure(attacker, logs)) {
-            log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+            logMoveUsed(logs, attacker, move, state);
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
         }
@@ -294,7 +295,7 @@ export function validateMoveExecution(
     // Check para Cuspir (Spit Up) e Engolir (Swallow)
     if (move.name === 'spit-up' || move.name === 'swallow') {
         if (SpitUp.checkFailure(attacker, logs)) {
-            log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+            logMoveUsed(logs, attacker, move, state);
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
         }
@@ -304,7 +305,7 @@ export function validateMoveExecution(
     if (move.name === 'synchronoise') {
         if (Synchronoise.checkFailure(attacker, defender, logs)) {
             attacker.lastMoveFailed = true;
-            log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+            logMoveUsed(logs, attacker, move, state);
             return { canProceed: false, newState: state, logs, fainted: false };
         }
     }
@@ -317,7 +318,7 @@ export function validateMoveExecution(
         const config = item ? NaturalGift.getNaturalGiftConfig(item) : null;
 
         if (!item || !config || attackerItemsSuppressed) {
-            log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+            logMoveUsed(logs, attacker, move, state);
             log(logs, "Mas falhou! Requer uma fruta válida.", 'text-gray-500 italic');
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
@@ -337,7 +338,7 @@ export function validateMoveExecution(
     // Check para Arremesso (Fling)
     if (move.name === 'fling') {
         if (!attacker.heldItem || attackerItemsSuppressed) {
-            log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+            logMoveUsed(logs, attacker, move, state);
             log(logs, "Mas falhou! Não tem item para arremessar.", 'text-gray-500 italic');
             attacker.lastMoveFailed = true;
             return { canProceed: false, newState: state, logs, fainted: false };
@@ -364,7 +365,7 @@ export function validateMoveExecution(
     }
 
     if (Damp.isExplosiveMove(move.name) && Damp.isDampActive(state)) {
-        log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+        logMoveUsed(logs, attacker, move, state);
         log(logs, BATTLE_MESSAGES.DAMP_PREVENTS(), 'text-blue-600 italic font-bold');
         attacker.lastMoveFailed = true;
         return { canProceed: false, newState: state, logs, fainted: false };
@@ -387,7 +388,7 @@ export function validateMoveExecution(
     }
 
     if (attacker.isFlinched) {
-        log(logs, `${attacker.name} recuou e não atacou!`, 'text-yellow-600');
+        logStatusBlock(logs, attacker, 'flinch', `${attacker.name} recuou e não atacou!`, 'text-yellow-600');
         attacker.isFlinched = false;
         return { canProceed: false, newState: state, logs, fainted };
     }
@@ -397,27 +398,27 @@ export function validateMoveExecution(
             delete attacker.statusEffects.freeze;
             log(logs, BATTLE_MESSAGES.THAWED(attacker.name), 'text-blue-500');
         } else {
-            log(logs, BATTLE_MESSAGES.FROZEN_SOLID(attacker.name), 'text-blue-500');
+            logStatusBlock(logs, attacker, 'freeze', BATTLE_MESSAGES.FROZEN_SOLID(attacker.name), 'text-blue-500');
             return { canProceed: false, newState: state, logs, fainted };
         }
     }
 
     if (state.terrain === 'psychic' && Terrain.shouldBlockPriority(move, attacker, defender, state.terrain)) {
-        log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+        logMoveUsed(logs, attacker, move, state);
         log(logs, BATTLE_MESSAGES.PSYCHIC_TERRAIN_PROTECT(defender.name), 'text-purple-600 italic font-bold');
         attacker.lastMoveFailed = true;
         return { canProceed: false, newState: state, logs, fainted: false };
     }
 
     if (Dazzling.blocksPriorityMove(attacker, defender, move, state)) {
-        log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+        logMoveUsed(logs, attacker, move, state);
         Dazzling.logPriorityBlocked(defender, logs);
         attacker.lastMoveFailed = true;
         return { canProceed: false, newState: state, logs, fainted: false };
     }
 
     if (Telepathy.isImmuneToAllyMove(attacker, defender, state)) {
-        log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName), attacker === state.currentPokemon1 ? 'text-green-800' : 'text-red-800');
+        logMoveUsed(logs, attacker, move, state);
         Telepathy.logTelepathyProtection(defender, logs);
         attacker.lastMoveFailed = true;
         return { canProceed: false, newState: state, logs, fainted: false };
@@ -457,7 +458,7 @@ export function validateMoveExecution(
     // Evita log duplicado para movimentos que já logaram (como Focus Punch e Fling/Natural Gift que tem log custom)
     // Sleep Talk (chamado) deve logar
     if (move.name !== 'focus-punch' && move.name !== 'shell-trap' && !isSleepTalkTriggered) {
-        log(logs, BATTLE_MESSAGES.USED_MOVE(attacker.name, move.displayName, usePrefix), attacker === state.currentPokemon1 ? 'text-green-800 font-bold' : 'text-red-800 font-bold');
+        logMoveUsed(logs, attacker, move, state, { prefix: usePrefix, bold: true });
     }
 
     // Checagem de Poltergeist antes do cálculo de acerto/dano
