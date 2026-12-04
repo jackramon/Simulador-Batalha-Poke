@@ -15,7 +15,10 @@ export function handleEjectButton(
     logs: {message: string, color: string}[]
 ): boolean {
     // 1. Verificações Básicas
-    if (holder.heldItem !== 'eject-button' || holder.isFainted) {
+    // O item só troca o portador se ele sobreviver ao golpe. `isFainted` ainda não foi
+    // marcado neste ponto do pipeline, então o PV zerado precisa ser checado explicitamente
+    // para não consumir o Botão de Ejeção em um golpe fatal.
+    if (holder.heldItem !== 'eject-button' || holder.hp <= 0 || holder.isFainted) {
         return false;
     }
 

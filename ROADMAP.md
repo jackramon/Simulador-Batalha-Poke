@@ -8,7 +8,7 @@
 - Mantenha `PROJECT_CONTEXT.md` atualizado a cada alteração.
 - Para economizar tokens: inspecione somente os arquivos da tarefa e suas dependências diretas, reutilize a baseline registrada, use testes focados durante a iteração e rode a suíte completa na validação final. Não refaça auditorias globais já concluídas.
 
-**Próximo item:** 4.6.2 — Auditar e conectar handlers de itens sem importadores.
+**Próximo item:** 4.6.3 — Fechar a matriz de integração e cobertura final.
 
 ## Etapa 0 — Restaurar uma baseline confiável
 
@@ -295,15 +295,22 @@
   - `REPLAY_ENGINE_REVISION = '4.6.1'` com `formatVersion = 1` e mudança semântica documentada sem tolerância nova (`replayEngineRevision461.test.ts`).
   - Validação: 33 testes focados; suíte completa com 81 arquivos e **459 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados; smoke do playground de regras com as quatro habilidades em ✅, zero `console.error`, zero requisições e porta liberada.
   - Próximo item: 4.6.2. Commit: informado no resumo final após o push verificado em `origin/main`.
-- [ ] **4.6.2 — Auditar e conectar handlers de itens sem importadores.**
-  - Repetir a metodologia do 4.1.3/4.6.1 para itens atualmente órfãos, priorizando efeitos consumidos por batalha e inventário.
+- [x] **4.6.2 — Auditar e conectar handlers de itens sem importadores.**
+  - **Auditoria por importadores**: o caminho `services/engine/handlers/items/` (ejectButton, redCard e priority), `services/handlers/items.ts`, `services/engine/handlers/itemAction.ts` e `data/items/` foi levantado pelo importador real, nunca pela quantidade de arquivos. **Nenhum dos cinco módulos de handler está órfão**: `executeItemAction` é consumido pelo coordinator via `engine/index`; `checkConsumableItems` por `effectHandlers`/`movePipeline`/`turnEnd`; `ejectButton` e `redCard` pelo `movePipeline`; `getItemPriorityMod` por `actions`. Não havia handler implementado e sem importador para conectar; a guarda nova impede nova orfandade.
+  - **Defeitos de ativação corrigidos no caminho conectado**: o pipeline chama os itens antes de marcar `isFainted`, então o **Botão de Ejeção** era consumido e o **Cartão Vermelho** expulsava o atacante mesmo quando o portador desmaiava com o golpe; ambos passaram a exigir `hp > 0`. O **Cartão Vermelho** também passou a consultar `Klutz.isItemSuppressed`, cobrindo Klutz, Sala Mágica e Embargo (Gás Neutralizante anula o Klutz e devolve o item); o Botão de Ejeção já usava a mesma regra.
+  - **Itens sem implementação registrados para 4.6.3**, sem fingir cobertura: `focus-sash`, `weakness-policy`, `room-service`, `lansat-berry`, `starf-berry` e `honey`. Implementação parcial: `air-balloon` (sem estouro/consumo ao ser atingido), `safety-goggles` (sem imunidade climática/pós), `custap-berry` (prioridade sem consumo) e `leppa-berry` (sem auto-uso segurado). `white-herb`, `mental-herb`, `quick-claw`, `lagging-tail` e `full-incense` têm lógica ativa, mas não estão em `ITEMS_DATA` (lacuna de metadados).
+  - **Replay**: `REPLAY_ENGINE_REVISION = '4.6.2'` com `formatVersion = 1` e a mudança semântica documentada em `replayLogic.ts`, sem tolerância nova; `replayEngineRevision461.test.ts` foi renomeado para `replayEngineRevision462.test.ts` e `logEvents` atualizado.
+  - **Cobertura**: `tests/integration/itemHandlers462.test.ts` (34 testes pelo `BattleCoordinator.runTurn`/`getItemPriorityMod`: Poção e inventário, Cura Total, equipar item, Reviver, Sitrus ativa/inativa, Lum, Restos, supressão por Klutz/Sala Mágica/Embargo/Tensão, Botão de Ejeção e Cartão Vermelho com troca forçada e espelho, itens de prioridade com cursor do PRNG) e `tests/integration/itemWiring462.test.ts` (9 guardas de importadores e supressão). RED comprovado antes das correções: 6 falhas (consumo no golpe fatal e Cartão Vermelho sem supressão); depois, 54/54 focados.
+  - **Tema escuro**: `components/PokemonCard.tsx` passou a usar `dark:text-slate-100` no valor padrão, `dark:text-green-300`/`dark:text-red-300` nos estados positivos/negativos e `dark:text-slate-300` no rótulo de 10 px, mantendo as classes do tema claro e sem alterar layout/tamanhos. `tests/accessibility/pokemonCardDarkContrast.test.ts` cobre as classes e o contraste calculado (8 testes).
+  - **Validação**: 84 arquivos e **510 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados. **Smoke no bundle de produção** (`NODE_ENV=production`, porta 41262, `assets/index-DEJ15724.js` sem `@vite/client`): tema escuro com contraste computado mínimo de **5,94:1** nos valores/seta negativa, **7,59:1** nos rótulos e **10,28:1** no valor padrão sobre `dark:bg-slate-700/80`; replay real `replay-3.2.2-recharge.json` carregado até `Turno: 8 / 33` com “Você usou Reviver em Armarouge!”, zero `[role=alert]`, zero requisições `/api/`, zero erros de console e porta liberada.
+  - Próximo item: 4.6.3. Commit: informado no resumo final após o push verificado em `origin/main`.
 - [ ] **4.6.3 — Fechar a matriz de integração e cobertura final.**
   - Smoke ampliado entre modos manual/IA/LLM mockado, Showdown/JSON/builder, replay e resumo, corrigindo lacunas comprovadas sem varredura indiscriminada.
 
 ## Registro resumido da baseline
 
-- Última suíte integral informada: **81 arquivos, 459 testes aprovados e 0 `it.todo`**; o item 4.5 dividiu o bundle (`index` 221,24 kB, `react-vendor` 193,83 kB, `data` 208,20 kB, `engine` 291,19 kB) e carregou Replay, Construtor, Showdown e Resumo sob demanda, sem elevar o limite de chunk; o item 4.6.1 conectou as quatro habilidades órfãs ao pipeline e subiu a revisão semântica do motor para `4.6.1`.
-- Próximo item do roadmap: **4.6.2 — auditar e conectar handlers de itens sem importadores**.
+- Última suíte integral informada: **84 arquivos, 510 testes aprovados e 0 `it.todo`**; o item 4.6.1 conectou as quatro habilidades órfãs ao pipeline; o item 4.6.2 auditou o caminho de itens por importadores, corrigiu a ativação de Botão de Ejeção/Cartão Vermelho, subiu a revisão semântica do motor para `4.6.2` e corrigiu o contraste dos atributos no tema escuro.
+- Próximo item do roadmap: **4.6.3 — fechar a matriz de integração e cobertura final**.
 - `npm run lint`, `npm run build` e `git diff --check`: aprovados.
 - Auditoria do item 0.5: **17 → 0** ocorrências no total e **6 → 0** em produção; instalação por `npm ci` reproduzida sem alterações nos manifestos.
 - SHA dos itens 1.1 a 1.7 e dos itens 2.1/2.2/2.3/2.4/2.5 informados somente nos respectivos resumos finais após o push; último SHA registrado no roadmap: `baae8a606c37495f30810e2c646dbb234c75ac86` (item 0.4).

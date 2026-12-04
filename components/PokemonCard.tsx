@@ -166,21 +166,21 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
 
   // Fixed: explicitly typed 'stat' as keyof StatStages to avoid inference issues with 'string | number | symbol'
   const getStatInfo = (stat: keyof StatStages) => {
-    if (!pokemon) return { val: 0, arrow: null, colorClass: "text-gray-800" };
+    if (!pokemon) return { val: 0, arrow: null, colorClass: "text-gray-800 dark:text-slate-100" };
     // Passando terrain e tailwind para getRawStat
     const isTailwind = (sideHazards?.tailwind || 0) > 0;
     const val = getRawStat(pokemon, stat, weather, terrain, isTailwind, opponentAbility);
     const stage = pokemon?.statStages?.[stat] ?? 0;
     
     let arrow = null;
-    let colorClass = "text-gray-800";
+    let colorClass = "text-gray-800 dark:text-slate-100";
     
     if (stage > 0) { 
         arrow = "▲"; 
-        colorClass = "text-green-600 font-bold"; 
+        colorClass = "text-green-600 dark:text-green-300 font-bold";
     } else if (stage < 0) { 
         arrow = "▼"; 
-        colorClass = "text-red-600 font-bold"; 
+        colorClass = "text-red-600 dark:text-red-300 font-bold";
     }
     
     // --- LÓGICA VISUAL PARA BOOSTS DE HABILIDADE/ITEM/CAMPO (Que não são Stages) ---
@@ -195,22 +195,22 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
         const isQuickFeet = pokemon?.ability === 'quick-feet' && Object.keys(pokemon?.statusEffects || {}).some(s => ['burn', 'paralysis', 'poison', 'toxic', 'sleep', 'freeze'].includes(s));
 
         if (isSwiftSwim || isChlorophyll || isSlushRush || isSandRush || isUnburden || isScarf || isQuickFeet || isTailwind) {
-             colorClass = "text-green-600 font-bold";
+             colorClass = "text-green-600 dark:text-green-300 font-bold";
              if (!arrow) arrow = "▲"; 
         }
 
         if (pokemon?.ability === 'slow-start' && (pokemon?.turnsActive ?? 0) < 5) {
-             colorClass = "text-red-600 font-bold";
+             colorClass = "text-red-600 dark:text-red-300 font-bold";
              if (!arrow) arrow = "▼";
         }
 
         if (pokemon?.statusEffects?.paralysis && pokemon?.ability !== 'quick-feet') {
-             colorClass = "text-red-600 font-bold";
+             colorClass = "text-red-600 dark:text-red-300 font-bold";
              if (!arrow) arrow = "▼";
         }
 
         if (pokemon?.heldItem === 'iron-ball') {
-            colorClass = "text-red-600 font-bold";
+            colorClass = "text-red-600 dark:text-red-300 font-bold";
             if (!arrow) arrow = "▼";
         }
     }
@@ -226,12 +226,12 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
         const isTabletsOfRuin = opponentAbility === 'tablets-of-ruin' && pokemon?.ability !== 'tablets-of-ruin';
 
         if (isHugePower || isGuts || isBand) {
-             colorClass = "text-green-600 font-bold";
+             colorClass = "text-green-600 dark:text-green-300 font-bold";
              if (!arrow) arrow = "▲"; 
         }
         
         if (isSlowStart || isDefeatist || isBurned || isTabletsOfRuin) {
-             colorClass = "text-red-600 font-bold";
+             colorClass = "text-red-600 dark:text-red-300 font-bold";
              if (!arrow) arrow = "▼";
         }
     }
@@ -244,12 +244,12 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
         const isVesselOfRuin = opponentAbility === 'vessel-of-ruin' && pokemon?.ability !== 'vessel-of-ruin';
 
         if (isSpecs || isSolarPower) {
-             colorClass = "text-green-600 font-bold";
+             colorClass = "text-green-600 dark:text-green-300 font-bold";
              if (!arrow) arrow = "▲"; 
         }
 
         if (isDefeatist || isVesselOfRuin) {
-             colorClass = "text-red-600 font-bold";
+             colorClass = "text-red-600 dark:text-red-300 font-bold";
              if (!arrow) arrow = "▼";
         }
     }
@@ -261,12 +261,12 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
         const isSwordOfRuin = opponentAbility === 'sword-of-ruin' && pokemon?.ability !== 'sword-of-ruin';
         
         if (isMarvelScale || isFurCoat) {
-             colorClass = "text-green-600 font-bold";
+             colorClass = "text-green-600 dark:text-green-300 font-bold";
              if (!arrow) arrow = "▲"; 
         }
 
         if (isSwordOfRuin) {
-             colorClass = "text-red-600 font-bold";
+             colorClass = "text-red-600 dark:text-red-300 font-bold";
              if (!arrow) arrow = "▼";
         }
     }
@@ -278,12 +278,12 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
         const isBeadsOfRuin = opponentAbility === 'beads-of-ruin' && pokemon?.ability !== 'beads-of-ruin';
         
         if (isSandRock || isAssaultVest) {
-             colorClass = "text-green-600 font-bold";
+             colorClass = "text-green-600 dark:text-green-300 font-bold";
              if (!arrow) arrow = "▲"; 
         }
 
         if (isBeadsOfRuin) {
-             colorClass = "text-red-600 font-bold";
+             colorClass = "text-red-600 dark:text-red-300 font-bold";
              if (!arrow) arrow = "▼";
         }
     }
@@ -296,7 +296,7 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
     const { val, arrow, colorClass } = getStatInfo(statKey);
     return (
       <div className="bg-white/80 dark:bg-slate-700/80 dark:border-slate-600 border p-1 rounded flex items-center justify-center gap-1" title={label}>
-        <span className="text-gray-600 dark:text-slate-400 text-[10px] uppercase">{label}:</span>
+        <span className="text-gray-600 dark:text-slate-300 text-[10px] uppercase">{label}:</span>
         <span className={`text-xs ${colorClass}`}>{val}</span>
         {arrow && <span className={`text-[10px] ${colorClass}`}>{arrow}</span>}
       </div>

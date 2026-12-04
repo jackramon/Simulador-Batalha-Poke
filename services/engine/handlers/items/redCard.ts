@@ -4,6 +4,7 @@ import { BattlePRNG, nextBattleRandom } from '../../../../utils/prng';
 import { log } from '../../utils';
 import * as SuctionCups from '../abilities/suction_cups';
 import * as GuardDog from '../abilities/guard_dog';
+import * as Klutz from '../abilities/klutz';
 import { performSwitch } from '../../switching';
 import { getPokemonPlayerNum, isSamePokemonInstance } from '../../../../utils/pokemonIdentity';
 
@@ -21,10 +22,15 @@ export function checkRedCard(
     prng?: BattlePRNG
 ) {
     // 1. Verificações Básicas de Ativação
-    // - Item deve ser Red Card
-    // - Portador deve ter sobrevivido ao ataque (Regra Gen 5+)
+    // - Item deve ser Red Card e não pode estar suprimido (Klutz, Sala Mágica, Embargo)
+    // - Portador deve ter sobrevivido ao ataque (Regra Gen 5+); o pipeline ainda não marcou
+    //   `isFainted` neste ponto, então o PV zerado é a prova real da sobrevivência
     // - Atacante deve estar vivo
-    if (holder.heldItem !== 'red-card' || holder.isFainted || attacker.isFainted) {
+    if (holder.heldItem !== 'red-card' || holder.hp <= 0 || holder.isFainted || attacker.hp <= 0 || attacker.isFainted) {
+        return;
+    }
+
+    if (Klutz.isItemSuppressed(holder, state)) {
         return;
     }
 
