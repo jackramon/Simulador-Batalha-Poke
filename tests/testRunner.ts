@@ -536,5 +536,92 @@ export function runTests() {
   );
   console.groupEnd();
 
+  // --- TESTE: HABILIDADES 4.6.1 (PELE MILAGROSA, MAJESTADE REAL, MÁGICO E CORRENTE TÓXICA) ---
+  console.group('%c✨ Teste: Habilidades 4.6.1', 'color: #7c3aed;');
+  const accuracyConfig = { ...smokeConfig, forceAccuracyOutcome: undefined } as any;
+  const buildAbilityState = (p1: any, p2: any, seed: number) =>
+    createBattleState([p1], [p2], { prngState: { seed, state: seed, cursor: 0 } });
+  const smokeGrowl: Move = {
+    name: 'growl', displayName: 'Rosnado', type: 'normal', power: 0, accuracy: 100,
+    isStatus: true, damageClass: 'status', effect: { status: 'attack-down', chance: 100 },
+  } as Move;
+  const smokeQuickAttack: Move = {
+    name: 'quick-attack', displayName: 'Ataque Rápido', type: 'normal', power: 40, accuracy: 100,
+    priority: 1, damageClass: 'physical',
+  } as Move;
+
+  const peleAttacker = () => createDummy({ id: 941, name: 'Atacante Pele', types: ['normal'], speedStat: 130 });
+  const peleControlState = buildAbilityState(
+    peleAttacker(),
+    createDummy({ id: 942, name: 'Alvo Pele', ability: 'synchronize', types: ['normal'], speedStat: 60 }),
+    1,
+  );
+  const peleControl = executeMove(peleControlState, peleControlState.currentPokemon1!, peleControlState.currentPokemon2!, smokeGrowl, accuracyConfig);
+  const peleState = buildAbilityState(
+    peleAttacker(),
+    createDummy({ id: 943, name: 'Alvo Pele Milagrosa', ability: 'wonder-skin', types: ['normal'], speedStat: 60 }),
+    1,
+  );
+  const pele = executeMove(peleState, peleState.currentPokemon1!, peleState.currentPokemon2!, smokeGrowl, accuracyConfig);
+  console.log(
+    peleControl.newState.currentPokemon2!.statStages.attack === -1
+    && pele.newState.currentPokemon2!.statStages.attack === 0
+      ? '✅ 4.6.1 Pele Milagrosa limita golpes de status direcionados ao portador a 50%'
+      : '❌ 4.6.1 Pele Milagrosa divergiu',
+  );
+
+  const majBlockedState = buildAbilityState(
+    createDummy({ id: 944, name: 'Atacante Majestade', types: ['normal'], speedStat: 90 }),
+    createDummy({ id: 945, name: 'Alvo Majestade', ability: 'queenly-majesty', types: ['normal'], speedStat: 60 }),
+    4612,
+  );
+  const majBlocked = executeMove(majBlockedState, majBlockedState.currentPokemon1!, majBlockedState.currentPokemon2!, smokeQuickAttack, smokeConfig);
+  const majFreeState = buildAbilityState(
+    createDummy({ id: 944, name: 'Atacante Majestade', types: ['normal'], speedStat: 90 }),
+    createDummy({ id: 945, name: 'Alvo Majestade', ability: 'queenly-majesty', types: ['normal'], speedStat: 60 }),
+    4612,
+  );
+  const majFree = executeMove(majFreeState, majFreeState.currentPokemon1!, majFreeState.currentPokemon2!, smokeTackle, smokeConfig);
+  console.log(
+    majBlocked.newState.currentPokemon2!.hp === majBlockedState.currentPokemon2!.maxHP
+    && majFree.newState.currentPokemon2!.hp < majFreeState.currentPokemon2!.maxHP
+      ? '✅ 4.6.1 Majestade Real bloqueia prioridade e preserva golpes sem prioridade'
+      : '❌ 4.6.1 Majestade Real divergiu',
+  );
+
+  const magState = buildAbilityState(
+    createDummy({ id: 946, name: 'Mago', ability: 'magician', types: ['normal'], speedStat: 130 }),
+    createDummy({ id: 947, name: 'Alvo Mago', ability: 'synchronize', types: ['normal'], speedStat: 60, heldItem: 'leftovers' }),
+    4613,
+  );
+  const mag = executeMove(magState, magState.currentPokemon1!, magState.currentPokemon2!, smokeTackle, { ...smokeConfig, itemsEnabled: true } as any);
+  console.log(
+    mag.newState.currentPokemon1!.heldItem === 'leftovers'
+    && mag.newState.currentPokemon2!.heldItem === null
+      ? '✅ 4.6.1 Mágico rouba o item do alvo no acerto quando o portador está sem item'
+      : '❌ 4.6.1 Mágico divergiu',
+  );
+
+  const toxState = buildAbilityState(
+    createDummy({ id: 948, name: 'Atacante Tóxico', ability: 'toxic-chain', types: ['normal'], speedStat: 130 }),
+    createDummy({ id: 949, name: 'Alvo Tóxico', ability: 'synchronize', types: ['normal'], speedStat: 60 }),
+    1,
+  );
+  const tox = executeMove(toxState, toxState.currentPokemon1!, toxState.currentPokemon2!, smokeTackle, smokeConfig);
+  const toxControlState = buildAbilityState(
+    createDummy({ id: 948, name: 'Atacante Tóxico', ability: 'synchronize', types: ['normal'], speedStat: 130 }),
+    createDummy({ id: 949, name: 'Alvo Tóxico', ability: 'synchronize', types: ['normal'], speedStat: 60 }),
+    1,
+  );
+  const toxControl = executeMove(toxControlState, toxControlState.currentPokemon1!, toxControlState.currentPokemon2!, smokeTackle, smokeConfig);
+  console.log(
+    tox.newState.currentPokemon2!.statusEffects.toxic !== undefined
+    && toxControl.newState.currentPokemon2!.statusEffects.toxic === undefined
+    && (tox.newState.prngState?.cursor ?? 0) === (toxControl.newState.prngState?.cursor ?? 0) + 1
+      ? '✅ 4.6.1 Corrente Tóxica aplica tóxico e consome exatamente um draw'
+      : '❌ 4.6.1 Corrente Tóxica divergiu',
+  );
+  console.groupEnd();
+
   console.groupEnd();
 }

@@ -1,4 +1,3 @@
-
 import { Pokemon, Move, BattleState } from '../../../../types';
 import { log } from '../../utils';
 import { ITEMS_DATA } from '../../../../data/items';
@@ -6,8 +5,12 @@ import * as NeutralizingGas from './neutralizing_gas';
 
 /**
  * Lógica para a habilidade Mágico (Magician).
- * Regra Oficial: Se o Pokémon atingir um oponente com um movimento e não estiver
- * segurando um item, ele rouba o item segurado pelo alvo.
+ * Regra Oficial: se o Pokémon atingir um oponente com um movimento de dano e não estiver segurando
+ * um item, ele rouba o item segurado pelo alvo.
+ *
+ * Restrições oficiais já modeladas no roubo de itens (`handlers/moves/thief.ts`): Viscosidade
+ * (Sticky Hold) bloqueia, Placas de Arceus, Memórias de Silvally e Energia Booster de Pokémon
+ * paradoxo com habilidade ativa não podem ser roubadas, e item Choice libera o travamento.
  */
 export function handleMagician(
     attacker: Pokemon, 
@@ -16,30 +19,44 @@ export function handleMagician(
     logs: {message: string, color: string}[],
     state?: BattleState
 ) {
-    // 1. Verificações básicas: Movimento de dano, atacante vivo, defensor vivo
+    // 1. Verificações básicas: movimento de dano, atacante vivo, defensor vivo
     if (move.damageClass === 'status' || attacker.isFainted || defender.isFainted) return;
 
-    // 2. Verifica se a habilidade está ativa e não suprimida
-    const isGasActive = state ? NeutralizingGas.isGasActive(state) : false;
-    if (attacker.ability !== 'magician' || NeutralizingGas.isAbilitySuppressed(attacker.ability, isGasActive)) {
-        return;
-    }
+    // 2. Habilidade ativa e não suprimida (Gás Neutralizante/Ácido Gástrico)
+    if (attacker.ability !== 'magician') return;
+    if (!NeutralizingGas.canAbilityTrigger(attacker, state)) return;
 
-    // 3. Condições de roubo: Atacante sem item e Defensor com item
+    // 3. Condições de roubo: atacante sem item e defensor com item
     if (attacker.heldItem || !defender.heldItem) return;
 
-    // 4. Imunidade: Viscosidade (Sticky Hold) impede o roubo de item
-    // Nota: Sticky Hold também pode ser suprimida pelo Gás
+    const isGasActive = NeutralizingGas.isGasActive(state);
     const defenderAbilitySuppressed = NeutralizingGas.isAbilitySuppressed(defender.ability, isGasActive);
+
+    // 4. Imunidade: Viscosidade (Sticky Hold) impede o roubo de item
     if (defender.ability === 'sticky-hold' && !defenderAbilitySuppressed) {
         log(logs, `A Viscosidade de ${defender.name} impediu que seu item fosse roubado!`, 'text-gray-500 italic text-xs');
         return;
     }
 
     const stolenItemKey = defender.heldItem;
+
+    // 5. Itens que nunca podem ser roubados (mesmas regras de Thief/Covet)
+    if (defender.name.includes('Arceus') && stolenItemKey.endsWith('-plate')) return;
+    if (defender.name.includes('Silvally') && stolenItemKey.endsWith('-memory')) return;
+    if (
+        stolenItemKey === 'booster-energy'
+        && (defender.ability === 'protosynthesis' || defender.ability === 'quark-drive')
+        && !defenderAbilitySuppressed
+    ) {
+        return;
+    }
+
     const itemName = ITEMS_DATA[stolenItemKey]?.name || stolenItemKey;
 
-    // 5. Executa a transferência
+    // 6. Executa a transferência no draft atual; item Choice libera o travamento do defensor
+    if (stolenItemKey.includes('choice')) {
+        defender.lockedMove = null;
+    }
     attacker.heldItem = stolenItemKey;
     defender.heldItem = null;
     defender.hadItem = true; // Marca que o defensor perdeu o item

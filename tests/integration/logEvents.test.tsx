@@ -134,7 +134,7 @@ describe('eventos semânticos de log', () => {
       const turn = runFaintTurn();
       const state = turn.finalState;
       expect(hashBattleReplayState(withLegacyLogs(state))).toBe(hashBattleReplayState(state));
-      expect(REPLAY_ENGINE_REVISION).toBe('4.1.3');
+      expect(REPLAY_ENGINE_REVISION).toBe('4.6.1');
     });
   });
 

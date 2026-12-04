@@ -29,6 +29,7 @@ import * as Damp from '../handlers/abilities/damp';
 import * as Truant from '../handlers/abilities/truant';
 import * as Terrain from '../handlers/terrain';
 import * as Dazzling from '../handlers/abilities/dazzling';
+import * as QueenlyMajesty from '../handlers/abilities/queenly_majesty';
 import * as Telepathy from '../handlers/abilities/telepathy';
 import * as Klutz from '../handlers/abilities/klutz';
 import * as StatusCheck from '../handlers/statusCheck';
@@ -410,7 +411,9 @@ export function validateMoveExecution(
         return { canProceed: false, newState: state, logs, fainted: false };
     }
 
-    if (Dazzling.blocksPriorityMove(attacker, defender, move, state)) {
+    // Majestade Real delega à regra única de Ofuscante (dazzling.ts): a regra não é duplicada,
+    // o handler próprio só resolve a titularidade da habilidade no caminho real do turno.
+    if (QueenlyMajesty.blocksPriorityMove(attacker, defender, move, state) || Dazzling.blocksPriorityMove(attacker, defender, move, state)) {
         logMoveUsed(logs, attacker, move, state);
         Dazzling.logPriorityBlocked(defender, logs);
         attacker.lastMoveFailed = true;

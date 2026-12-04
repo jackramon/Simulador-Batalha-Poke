@@ -123,10 +123,9 @@ export function calculateHitChance(move: Move, attacker: Pokemon, defender: Poke
 
   accuracy *= defenderModifier;
 
-  // Wonder Skin (Aplica-se após outros modificadores do defensor)
-  if (!ignoresAbilities && defender.ability === 'wonder-skin' && move.damageClass === 'status' && accuracy > 50) {
-      accuracy = 50;
-  }
+  // Pele Milagrosa (Wonder Skin) NÃO é aplicada aqui: a regra oficial depende de o golpe mirar o
+  // portador, e o cálculo de precisão não conhece o alvo do movimento. `movePipeline.checkAccuracyStep`
+  // aplica `handlers/abilities/wonder_skin.modifyAccuracy` sobre o resultado final (fonte única).
 
   // ==================================================================
   // FASE 5: CÁLCULO DE ESTÁGIOS (STAGE MODIFIERS)

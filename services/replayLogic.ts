@@ -11,10 +11,16 @@ export const REPLAY_FORMAT_VERSION = 1;
 // `processTurnEnd` canônico, em vez de durarem indefinidamente. A 4.1.3 conectou Vale Ouro
 // (Good as Gold) ao caminho público de golpes de status e tornou as quatro habilidades da
 // Ruína a única fonte da regra de atributo (0.75 nos outros Pokémon, nunca no portador).
-// Replays gravados em revisões anteriores foram produzidos com as regras antigas e podem
-// divergir na reprodução: a divergência é real e continua sendo reportada, sem tolerância
+// A 4.6.1 conectou as quatro habilidades órfãs restantes ao pipeline real: Pele Milagrosa
+// (Wonder Skin) limita a precisão efetiva de golpes de status direcionados ao portador a 50%
+// no `checkAccuracyStep` (antes o cálculo só olhava o alvo implicitamente), Majestade Real
+// (Queenly Majesty) passou a ser consultada explicitamente no bloqueio de prioridade que
+// delega a Ofuscante, Mágico (Magician) rouba o item do alvo no acerto pelo pipeline de dano
+// e Corrente Tóxica (Toxic Chain) consome exatamente um draw por golpe que atinge o alvo para
+// 30% de tóxico. Replays gravados em revisões anteriores foram produzidos com as regras antigas
+// e podem divergir na reprodução: a divergência é real e continua sendo reportada, sem tolerância
 // que a esconda.
-export const REPLAY_ENGINE_REVISION = '4.1.3';
+export const REPLAY_ENGINE_REVISION = '4.6.1';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.

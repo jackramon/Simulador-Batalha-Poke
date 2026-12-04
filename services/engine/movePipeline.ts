@@ -32,6 +32,9 @@ import * as Dazzling from './handlers/abilities/dazzling';
 import * as MyceliumMight from './handlers/abilities/mycelium_might';
 import * as MoldBreaker from './handlers/abilities/mold_breaker';
 import * as GoodAsGold from './handlers/abilities/good_as_gold';
+import * as WonderSkin from './handlers/abilities/wonder_skin';
+import * as Magician from './handlers/abilities/magician';
+import * as ToxicChain from './handlers/abilities/toxic_chain';
 import * as Refrigerate from './handlers/abilities/refrigerate';
 import * as Pixilate from './handlers/abilities/pixilate';
 import * as LiquidVoice from './handlers/abilities/liquid_voice';
@@ -142,8 +145,19 @@ export function checkAccuracyStep(ctx: MovePipelineContext): boolean {
         return true;
     }
 
-    const hitChance = calculateHitChance(move, attacker, defender, effectiveWeather, state.gravity);
-    
+    const baseHitChance = calculateHitChance(move, attacker, defender, effectiveWeather, state.gravity);
+
+    // Pele Milagrosa (Wonder Skin): golpes de status direcionados ao portador caem para 50% de
+    // precisão efetiva. A regra vive no handler; aqui só resolvemos alvo e supressões.
+    const wonderSkinSuppressed = !NeutralizingGas.canAbilityTrigger(defender, state);
+    const hitChance = WonderSkin.modifyAccuracy(
+        baseHitChance,
+        move,
+        defender,
+        ctx.ignoresAbilities || wonderSkinSuppressed,
+        targetsOpponent(attacker, move),
+    );
+
     if (hitChance !== '∞' && ctx.prng.next() * 100 > (hitChance as number)) {
         logMiss(logs, attacker);
         
@@ -655,7 +669,16 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
         attacker.lastMoveFailed = false;
 
         MoveEffects.handleLifeOrbRecoil(attacker, move, logs);
-        
+
+        // Habilidades que reagem ao acerto no alvo: valem apenas quando o golpe atingiu o Pokémon.
+        // Se o Substituto absorveu, o alvo não foi atingido (nem roubo nem tóxico).
+        if (!hitSubstituteOnLastHit) {
+            // Mágico (Magician): rouba o item do alvo se o portador estiver sem item.
+            Magician.handleMagician(attacker, defender, move, logs, state);
+            // Corrente Tóxica (Toxic Chain): 30% de chance de tóxico, com exatamente um draw.
+            ToxicChain.handleToxicChain(attacker, defender, move, logs, ctx.prng, state);
+        }
+
         if (EjectButton.handleEjectButton(defender, state, logs)) {
             ctx.defenderSwitchRequested = true;
         }

@@ -8,7 +8,7 @@
 - Mantenha `PROJECT_CONTEXT.md` atualizado a cada alteração.
 - Para economizar tokens: inspecione somente os arquivos da tarefa e suas dependências diretas, reutilize a baseline registrada, use testes focados durante a iteração e rode a suíte completa na validação final. Não refaça auditorias globais já concluídas.
 
-**Próximo item:** 4.6 — Ampliar a cobertura de habilidades, itens e integrações.
+**Próximo item:** 4.6.2 — Auditar e conectar handlers de itens sem importadores.
 
 ## Etapa 0 — Restaurar uma baseline confiável
 
@@ -289,14 +289,22 @@
   - Cobertura: `tests/accessibility/lazyLoading.test.tsx` (6 testes de fallback, erro de chunk, recuperação, nova tentativa automática, sobreposição e `lazyWithRetry`) e `tests/integration/lazyBundleSplit.test.ts` (5 guardas estáticas de imports, `testRunner` restrito a `DEV`, ausência de limite elevado e grupos de `manualChunks`).
   - Validação: 76 arquivos e **426 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados. Smoke no bundle de produção (`NODE_ENV=production`, porta 40111): tela inicial baixou somente os quatro chunks estáticos; chunk do Replay bloqueado exibiu o erro esperado e recuperou com **Tentar novamente**; Construtor, Showdown e Resumo carregaram apenas ao abrir; importação Showdown real (Pikachu @ Leftovers) concluiu; batalha 1v1 até a vitória com “Dano Total 163”; replay exportado (`engineRevision 4.1.3`, seed 581881) reproduziu até `Turno: 1 / 1` sem divergência; zero chamadas `/api/`, zero erros de console na recarga limpa e porta liberada.
   - Próximo item: 4.6.
-- [ ] **4.6 — Ampliar a cobertura de habilidades, itens e integrações.**
-  - Pendentes comprovados na auditoria de 4.1.3 (handlers sem importadores no caminho de golpes de status/atributos): `wonder_skin`, `queenly_majesty`, `magician` e `toxic_chain`.
+- [x] **4.6.1 — Conectar as quatro habilidades órfãs comprovadas.**
+  - `wonder_skin`, `queenly_majesty`, `magician` e `toxic_chain` passaram a ter importadores reais no caminho do turno: Pele Milagrosa é aplicada por `movePipeline.checkAccuracyStep` (50% para golpes de status que miram o portador, com a regra única no handler e sem alterar dano, movimentos próprios/campo ou precisão infinita), Majestade Real é consultada no gate de prioridade de `steps/preMoveValidation.ts` e no pós-processamento do Dançarino delegando a `dazzling.ts`, Mágico é chamado pelo pipeline de dano com as restrições oficiais de roubo já modeladas, e Corrente Tóxica consome exatamente um draw por golpe que atinge o alvo para 30% de tóxico.
+  - Cobertura: `wonderSkinAccuracy`, `queenlyMajestyPriority`, `magicianItemSteal`, `toxicChainOnHit` e `abilityWiring461` (5 arquivos, 33 testes) pelo `BattleCoordinator.runTurn`, com RED comprovado (15 falhas antes do wiring), supressões por Gás Neutralizante/Ácido Gástrico, Mold Breaker, Viscosidade, Safeguard/terreno, limites de ativação, cursor do PRNG e espelho com `instanceId`; a guarda de importadores impede nova orfandade.
+  - `REPLAY_ENGINE_REVISION = '4.6.1'` com `formatVersion = 1` e mudança semântica documentada sem tolerância nova (`replayEngineRevision461.test.ts`).
+  - Validação: 33 testes focados; suíte completa com 81 arquivos e **459 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados; smoke do playground de regras com as quatro habilidades em ✅, zero `console.error`, zero requisições e porta liberada.
+  - Próximo item: 4.6.2. Commit: informado no resumo final após o push verificado em `origin/main`.
+- [ ] **4.6.2 — Auditar e conectar handlers de itens sem importadores.**
+  - Repetir a metodologia do 4.1.3/4.6.1 para itens atualmente órfãos, priorizando efeitos consumidos por batalha e inventário.
+- [ ] **4.6.3 — Fechar a matriz de integração e cobertura final.**
+  - Smoke ampliado entre modos manual/IA/LLM mockado, Showdown/JSON/builder, replay e resumo, corrigindo lacunas comprovadas sem varredura indiscriminada.
 
 ## Registro resumido da baseline
 
-- Última suíte integral informada: **76 arquivos, 426 testes aprovados e 0 `it.todo`**; o item 4.5 dividiu o bundle (`index` 221,24 kB, `react-vendor` 193,83 kB, `data` 208,20 kB, `engine` 290,05 kB) e carregou Replay, Construtor, Showdown e Resumo sob demanda, sem elevar o limite de chunk.
-- Próximo item do roadmap: **4.6 — ampliar a cobertura de habilidades, itens e integrações**.
+- Última suíte integral informada: **81 arquivos, 459 testes aprovados e 0 `it.todo`**; o item 4.5 dividiu o bundle (`index` 221,24 kB, `react-vendor` 193,83 kB, `data` 208,20 kB, `engine` 291,19 kB) e carregou Replay, Construtor, Showdown e Resumo sob demanda, sem elevar o limite de chunk; o item 4.6.1 conectou as quatro habilidades órfãs ao pipeline e subiu a revisão semântica do motor para `4.6.1`.
+- Próximo item do roadmap: **4.6.2 — auditar e conectar handlers de itens sem importadores**.
 - `npm run lint`, `npm run build` e `git diff --check`: aprovados.
 - Auditoria do item 0.5: **17 → 0** ocorrências no total e **6 → 0** em produção; instalação por `npm ci` reproduzida sem alterações nos manifestos.
 - SHA dos itens 1.1 a 1.7 e dos itens 2.1/2.2/2.3/2.4/2.5 informados somente nos respectivos resumos finais após o push; último SHA registrado no roadmap: `baae8a606c37495f30810e2c646dbb234c75ac86` (item 0.4).
-- Aviso de chunk acima de 500 kB resolvido no item 4.5 sem alterar o limite; o maior chunk do build atual é `engine` com 290,05 kB.
+- Aviso de chunk acima de 500 kB resolvido no item 4.5 sem alterar o limite; o maior chunk do build atual é `engine` com 291,19 kB.

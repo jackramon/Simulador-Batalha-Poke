@@ -13,10 +13,11 @@ import { createBattlePRNGState } from '../../utils/prng';
 import { createBattleState, createMove, createPokemon } from '../factories';
 import { createBattleConfig, runCoordinatorTurn } from './coordinator.helpers';
 
-// 4.1.3 — Vale Ouro (Good as Gold) passou a bloquear golpes de status do oponente e as quatro
-// habilidades da Ruína viraram a fonte única da redução de atributo. A revisão semântica do
-// motor precisa registrar isso para que replays antigos sejam reconhecidos como gravados por
-// regras anteriores, sem criar tolerância que esconda divergências reais.
+// 4.6.1 — Pele Milagrosa, Majestade Real, Mágico e Corrente Tóxica foram conectadas ao pipeline
+// real de golpes: a precisão efetiva dos golpes de status muda, a prioridade passa pelo gate
+// explícito de Majestade Real e dois draws novos (um por golpe de dano) podem ocorrer no acerto.
+// A revisão semântica do motor precisa registrar isso para que replays antigos sejam reconhecidos
+// como gravados por regras anteriores, sem criar tolerância que esconda divergências reais.
 // formatVersion permanece 1: o formato do arquivo não mudou.
 
 const SEED = 4116;
@@ -69,9 +70,9 @@ const buildTeams = () => {
   return { rockMove, tackle, bombirdier, target };
 };
 
-describe('4.1.3 revisão semântica do replay', () => {
+describe('4.6.1 revisão semântica do replay', () => {
   it('avança a revisão do motor sem mudar o formato', () => {
-    expect(REPLAY_ENGINE_REVISION).toBe('4.1.3');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.1');
     expect(REPLAY_FORMAT_VERSION).toBe(1);
   });
 
@@ -82,7 +83,7 @@ describe('4.1.3 revisão semântica do replay', () => {
       prngState: createBattlePRNGState(SEED),
     });
     const replay = createBattleReplay(liveState, CONFIG, SEED);
-    expect(replay.engineRevision).toBe('4.1.3');
+    expect(replay.engineRevision).toBe('4.6.1');
 
     const liveActions = {
       p1Action: { type: 'move', data: rockMove, user: bombirdier, playerNum: 1 } as Action,

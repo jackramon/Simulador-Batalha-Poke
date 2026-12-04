@@ -10,6 +10,7 @@ import * as Effects from '../effectHandlers'; // For handleEntryAbilities
 import * as AirLock from './handlers/abilities/air_lock';
 import * as Klutz from './handlers/abilities/klutz';
 import * as Dazzling from './handlers/abilities/dazzling';
+import * as QueenlyMajesty from './handlers/abilities/queenly_majesty';
 import * as Dancer from './handlers/abilities/dancer';
 
 import * as Snatch from './handlers/moves/snatch';
@@ -393,7 +394,7 @@ function executeMoveDraft(
   // --- PÓS-PROCESSAMENTO (DANCER, HISTÓRICO) ---
 
   if (!isDancerTriggered && Dancer.isDanceMove(move) && !defender.isFainted) {
-      if (Dazzling.blocksPriorityMove(attacker, defender, move, state)) { /* skip */ } else if (Dancer.canTrigger(defender, state)) {
+      if (QueenlyMajesty.blocksPriorityMove(attacker, defender, move, state) || Dazzling.blocksPriorityMove(attacker, defender, move, state)) { /* skip */ } else if (Dancer.canTrigger(defender, state)) {
           log(logs, BATTLE_MESSAGES.DANCER_ACTIVATED(defender.name), 'text-purple-600 font-bold italic');
           const dancerResult = executeMove(state, defender, attacker, move, config, undefined, true, false, false, false, random);
           state = dancerResult.newState;
