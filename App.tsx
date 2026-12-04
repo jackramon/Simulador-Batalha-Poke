@@ -13,12 +13,18 @@ import { SwitchModal, DetailsModal } from './components/BattleModals';
 import { BattleHeader, BattleLogs } from './components/BattleLayout';
 import { BagButton } from './components/BagButton'; 
 import { BagModal } from './components/BagModal';   
-import { TeamBuilderModal } from './components/TeamBuilderModal'; 
-import { ShowdownImportPanel } from './components/ShowdownImportPanel';
+import { LazyBoundary } from './components/LazyBoundary';
 import { BattleScene } from './components/BattleScene'; 
 import { VolumeControl } from './components/VolumeControl'; 
-import ReplayPlayer from './components/ReplayPlayer';
-import { BattleSummaryScreen } from './components/BattleSummaryScreen';
+
+// Telas pesadas carregadas sob demanda: não entram no primeiro paint da configuração.
+const loadReplayPlayer = () => import('./components/ReplayPlayer');
+const loadTeamBuilderModal = () =>
+    import('./components/TeamBuilderModal').then((module) => ({ default: module.TeamBuilderModal }));
+const loadShowdownImportPanel = () =>
+    import('./components/ShowdownImportPanel').then((module) => ({ default: module.ShowdownImportPanel }));
+const loadBattleSummaryScreen = () =>
+    import('./components/BattleSummaryScreen').then((module) => ({ default: module.BattleSummaryScreen }));
 
 const WEATHER_BG_COLORS: Record<string, string> = {
     'sun': '#fcd34d', 
@@ -265,12 +271,18 @@ export default function App() {
                             )}
 
                             {config.p1Mode === 'showdown' && (
-                                <ShowdownImportPanel
-                                    playerNum={1}
-                                    teamSize={config.p1TeamSize}
-                                    accent="green"
-                                    currentTeam={p1CustomTeamRef.current}
-                                    onImported={(team) => { p1CustomTeamRef.current = team; }}
+                                <LazyBoundary
+                                    label="o painel de importação Showdown"
+                                    load={loadShowdownImportPanel}
+                                    render={(ShowdownPanel) => (
+                                        <ShowdownPanel
+                                            playerNum={1}
+                                            teamSize={config.p1TeamSize}
+                                            accent="green"
+                                            currentTeam={p1CustomTeamRef.current}
+                                            onImported={(team) => { p1CustomTeamRef.current = team; }}
+                                        />
+                                    )}
                                 />
                             )}
 
@@ -389,12 +401,18 @@ export default function App() {
                             )}
 
                             {config.p2Mode === 'showdown' && (
-                                <ShowdownImportPanel
-                                    playerNum={2}
-                                    teamSize={config.p2TeamSize}
-                                    accent="red"
-                                    currentTeam={p2CustomTeamRef.current}
-                                    onImported={(team) => { p2CustomTeamRef.current = team; }}
+                                <LazyBoundary
+                                    label="o painel de importação Showdown"
+                                    load={loadShowdownImportPanel}
+                                    render={(ShowdownPanel) => (
+                                        <ShowdownPanel
+                                            playerNum={2}
+                                            teamSize={config.p2TeamSize}
+                                            accent="red"
+                                            currentTeam={p2CustomTeamRef.current}
+                                            onImported={(team) => { p2CustomTeamRef.current = team; }}
+                                        />
+                                    )}
                                 />
                             )}
 
@@ -664,7 +682,11 @@ export default function App() {
                                     )}
                                 </div>
                             )}
-                            <BattleSummaryScreen state={state} />
+                            <LazyBoundary
+                                label="o resumo da batalha"
+                                load={loadBattleSummaryScreen}
+                                render={(SummaryScreen) => <SummaryScreen state={state} />}
+                            />
                         </>
                     ) : (
                         // MUDANÇA AQUI: Layout centralizado e Condicional de Maximização
@@ -911,18 +933,32 @@ export default function App() {
       )}
 
       {activeBuilderPlayer !== null && (
-          <TeamBuilderModal 
-            playerNum={(activeBuilderPlayer === 1 ? 1 : 2) as 1 | 2}
-            initialTeam={activeBuilderPlayer === 1 ? p1CustomTeamRef.current : p2CustomTeamRef.current}
-            teamSize={activeBuilderPlayer === 1 ? config.p1TeamSize : config.p2TeamSize}
-            onSave={handleBuilderSave}
-            onCancel={() => setActiveBuilderPlayer(null)}
-            randomLevels={config.randomLevels}
+          <LazyBoundary
+            label="o Construtor de Equipe"
+            load={loadTeamBuilderModal}
+            overlay
+            onDismiss={() => setActiveBuilderPlayer(null)}
+            render={(Builder) => (
+              <Builder
+                playerNum={(activeBuilderPlayer === 1 ? 1 : 2) as 1 | 2}
+                initialTeam={activeBuilderPlayer === 1 ? p1CustomTeamRef.current : p2CustomTeamRef.current}
+                teamSize={activeBuilderPlayer === 1 ? config.p1TeamSize : config.p2TeamSize}
+                onSave={handleBuilderSave}
+                onCancel={() => setActiveBuilderPlayer(null)}
+                randomLevels={config.randomLevels}
+              />
+            )}
           />
       )}
 
       {showReplayPlayer && (
-          <ReplayPlayer onClose={() => setShowReplayPlayer(false)} />
+          <LazyBoundary
+            label="o reprodutor de replay"
+            load={loadReplayPlayer}
+            overlay
+            onDismiss={() => setShowReplayPlayer(false)}
+            render={(Replay) => <Replay onClose={() => setShowReplayPlayer(false)} />}
+          />
       )}
     </div>
   );

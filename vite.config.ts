@@ -21,6 +21,28 @@ export default defineConfig(({ mode }) => {
           // Fix: Use the newly defined __dirname for path resolution
           '@': path.resolve(__dirname, '.'),
         }
+      },
+      build: {
+        rollupOptions: {
+          output: {
+            /**
+             * Agrupamento mínimo para manter cada chunk abaixo do limite de 500 kB
+             * sem elevar o limite configurado: núcleo React, dados estáticos e
+             * motor de batalha são os três blocos grandes do bundle. As telas pesadas
+             * (Replay, Construtor, Showdown e Resumo) saem em chunks próprios por
+             * import dinâmico em `App.tsx`.
+             */
+            manualChunks(id) {
+              if (id.includes('node_modules')) {
+                if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react-vendor';
+                return undefined;
+              }
+              if (id.includes('/data/')) return 'data';
+              if (id.includes('/services/engine/')) return 'engine';
+              return undefined;
+            }
+          }
+        }
       }
     };
 });

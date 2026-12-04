@@ -8,7 +8,7 @@
 - Mantenha `PROJECT_CONTEXT.md` atualizado a cada alteração.
 - Para economizar tokens: inspecione somente os arquivos da tarefa e suas dependências diretas, reutilize a baseline registrada, use testes focados durante a iteração e rode a suíte completa na validação final. Não refaça auditorias globais já concluídas.
 
-**Próximo item:** 4.5 — Dividir o bundle e remover o aviso informativo de chunk acima de 500 kB.
+**Próximo item:** 4.6 — Ampliar a cobertura de habilidades, itens e integrações.
 
 ## Etapa 0 — Restaurar uma baseline confiável
 
@@ -281,15 +281,22 @@
   - Cobertura: `tests/integration/logEvents.test.tsx` com 17 testes (metadados do motor em batalha real, determinismo da regeneração, hash igual com e sem eventos, animações por metadado com texto ambíguo, prevalência do metadado sobre texto divergente, fallback legado de status e residual, movimento reduzido sem timers/escrita, classificação de residual/recuo/multi-hit, paridade integral do resumo estruturado × legado nos nove indicadores, metadado prevalecendo com texto alterado e log interativo sem mudança textual).
   - Validação: 17 testes focados; suíte completa com 74 arquivos e **415 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados. Smoke no bundle de produção (`NODE_ENV=production`, porta 38393, `assets/index-*.js` sem `@vite/client`): batalha real de 22 turnos com 42 animações de ataque e 15 de dano observadas no DOM, resumo com Dano Total 276 igual à soma textual dos logs, críticos 0, falhas 0, golpe mais usado e destaques coerentes; replay exportado (`formatVersion 1`, `engineRevision 4.1.3`, seed 567626, 44 eventos, 23 checkpoints sem logs nem campos de evento) reproduzido até `Turno: 22 / 22` sem alerta, sem divergência, com os mesmos 276 de dano regenerados; zero `console.error`, zero requisições `/api/` e porta liberada.
   - Próximo item: 4.5. Commit: informado no resumo final após o push verificado em `origin/main`.
-- [ ] **4.5 — Dividir o bundle e remover o aviso informativo de chunk acima de 500 kB.**
+- [x] **4.5 — Dividir o bundle e remover o aviso informativo de chunk acima de 500 kB.**
+  - O build monolítico de 966,84 kB (gzip 279,41 kB) foi dividido em `index` 221,24 kB, `react-vendor` 193,83 kB, `data` 208,20 kB e `engine` 290,05 kB, sem aviso de chunk acima de 500 kB e sem alterar o limite configurado. O `vite.config.ts` declara apenas os três grupos de `manualChunks` correspondentes aos blocos grandes reais (React/ReactDOM, `data/` e `services/engine/`).
+  - `App.tsx` passou a carregar por `import()` as telas fora do primeiro paint: `ReplayPlayer` (14,33 kB), `TeamBuilderModal` (22,02 kB), `ShowdownImportPanel` + `showdownParser` (3,80 + 8,45 kB) e `BattleSummaryScreen` (8,33 kB). O novo `components/LazyBoundary.tsx` aplica `Suspense` + `ErrorBoundary` por região, com fallback `role="status"`/`aria-live="polite"`, erro `role="alert"`/`aria-live="assertive"`, **Tentar novamente** que recria o `React.lazy` e **Fechar** opcional; `lazyWithRetry` repete o download uma vez. A tela inicial permanece funcional quando um chunk secundário falha e o `index.html` só pré-carrega `index`, `react-vendor`, `data` e `engine`.
+  - O `index.tsx` define `window.loadAndRunTests` somente sob `import.meta.env.DEV`; o chunk `testRunner-*.js` deixou de existir no `dist/` e não aparece no `index.html` nem em nenhum asset de produção.
+  - Nenhuma regra, PRNG, IA, replay, log ou `REPLAY_ENGINE_REVISION = '4.1.3'` foi alterado.
+  - Cobertura: `tests/accessibility/lazyLoading.test.tsx` (6 testes de fallback, erro de chunk, recuperação, nova tentativa automática, sobreposição e `lazyWithRetry`) e `tests/integration/lazyBundleSplit.test.ts` (5 guardas estáticas de imports, `testRunner` restrito a `DEV`, ausência de limite elevado e grupos de `manualChunks`).
+  - Validação: 76 arquivos e **426 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados. Smoke no bundle de produção (`NODE_ENV=production`, porta 40111): tela inicial baixou somente os quatro chunks estáticos; chunk do Replay bloqueado exibiu o erro esperado e recuperou com **Tentar novamente**; Construtor, Showdown e Resumo carregaram apenas ao abrir; importação Showdown real (Pikachu @ Leftovers) concluiu; batalha 1v1 até a vitória com “Dano Total 163”; replay exportado (`engineRevision 4.1.3`, seed 581881) reproduziu até `Turno: 1 / 1` sem divergência; zero chamadas `/api/`, zero erros de console na recarga limpa e porta liberada.
+  - Próximo item: 4.6.
 - [ ] **4.6 — Ampliar a cobertura de habilidades, itens e integrações.**
   - Pendentes comprovados na auditoria de 4.1.3 (handlers sem importadores no caminho de golpes de status/atributos): `wonder_skin`, `queenly_majesty`, `magician` e `toxic_chain`.
 
 ## Registro resumido da baseline
 
-- Última suíte integral informada: **74 arquivos, 415 testes aprovados e 0 `it.todo`**; o item 4.4 separou animações e estatísticas da interpretação de strings de logs por meio de metadados semânticos com fallback legado, sem alterar motor, PRNG, replay ou hashes.
-- Próximo item do roadmap: **4.5 — dividir o bundle e remover o aviso informativo de chunk acima de 500 kB**.
+- Última suíte integral informada: **76 arquivos, 426 testes aprovados e 0 `it.todo`**; o item 4.5 dividiu o bundle (`index` 221,24 kB, `react-vendor` 193,83 kB, `data` 208,20 kB, `engine` 290,05 kB) e carregou Replay, Construtor, Showdown e Resumo sob demanda, sem elevar o limite de chunk.
+- Próximo item do roadmap: **4.6 — ampliar a cobertura de habilidades, itens e integrações**.
 - `npm run lint`, `npm run build` e `git diff --check`: aprovados.
 - Auditoria do item 0.5: **17 → 0** ocorrências no total e **6 → 0** em produção; instalação por `npm ci` reproduzida sem alterações nos manifestos.
 - SHA dos itens 1.1 a 1.7 e dos itens 2.1/2.2/2.3/2.4/2.5 informados somente nos respectivos resumos finais após o push; último SHA registrado no roadmap: `baae8a606c37495f30810e2c646dbb234c75ac86` (item 0.4).
-- Pendência não bloqueante: aviso de chunk acima de 500 kB, planejado no item 4.5.
+- Aviso de chunk acima de 500 kB resolvido no item 4.5 sem alterar o limite; o maior chunk do build atual é `engine` com 290,05 kB.

@@ -1,17 +1,22 @@
+/// <reference types="vite/client" />
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 
-// Carregamento de testes sob demanda para evitar dependências circulares na inicialização
-(window as any).loadAndRunTests = async () => {
-  console.log('⏳ Carregando módulo de testes...');
-  try {
-    const testModule = await import('./tests/testRunner');
-    testModule.runTests();
-  } catch (error) {
-    console.error('Falha ao carregar testes:', error);
-  }
-};
+// Ferramenta de desenvolvimento: o carregamento de testes é removido do bundle de produção.
+// A condição é substituída estaticamente pelo Vite, de modo que o import dinâmico e o
+// próprio `tests/testRunner` não entram no build publicado.
+if (import.meta.env.DEV) {
+  (window as any).loadAndRunTests = async () => {
+    console.log('⏳ Carregando módulo de testes...');
+    try {
+      const testModule = await import('./tests/testRunner');
+      testModule.runTests();
+    } catch (error) {
+      console.error('Falha ao carregar testes:', error);
+    }
+  };
+}
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
