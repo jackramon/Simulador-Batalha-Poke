@@ -56,6 +56,10 @@ import * as HyperDrill from './handlers/moves/hyperDrill';
 import * as ScreenBreak from './handlers/moves/screenBreak';
 import * as RedCard from './handlers/items/redCard';
 import * as EjectButton from './handlers/items/ejectButton';
+import * as FocusSash from './handlers/items/focusSash';
+import * as WeaknessPolicy from './handlers/items/weaknessPolicy';
+import * as AirBalloon from './handlers/items/airBalloon';
+import * as SafetyGoggles from './handlers/items/safetyGoggles';
 import * as FalseSwipe from './handlers/moves/falseSwipe';
 import * as SupercellSlam from './handlers/moves/supercellSlam';
 import * as Endure from './handlers/moves/endure';
@@ -309,6 +313,14 @@ export function executeStatusMoveStep(ctx: MovePipelineContext): void {
         return;
     }
 
+    // --- ÓCULOS DE PROTEÇÃO (SAFETY GOGGLES) ---
+    // Imunidade a movimentos de pó/esporo. É item, não habilidade: Mold Breaker não a ignora.
+    if (SafetyGoggles.isImmuneToPowderMove(defender, move, state)) {
+        log(logs, `${defender.name} está imune ao pó graças aos seus Óculos de Proteção!`, 'text-blue-500 italic font-bold');
+        attacker.lastMoveFailed = true;
+        return;
+    }
+
     // Quick Guard Check (Moves with priority)
     if (defender.statusEffects['quick-guard']) {
         let p = move.priority || 0;
@@ -491,6 +503,13 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
             : defender.types;
         const defenderStatus = { ...defender.statusEffects, isTerastallized: defender.isTerastallized };
         const eff = calculateTypeEffectiveness(effectiveType, defenderTypes, defender.ability, attacker.ability, move.name, defenderStatus);
+
+        // Balão de Ar: imunidade aos golpes de Terra enquanto intacto.
+        if (AirBalloon.blocksGroundMove(defender, effectiveType, move.name, state)) {
+            eff.multiplier = 0;
+            eff.message = `${defender.name} está imune graças ao seu Balão de Ar!`;
+            eff.color = 'text-blue-500 italic';
+        }
       
         if (WonderGuard.isImmune(defender, eff.multiplier, { ...move, type: effectiveType }, ignoresAbilities, state)) {
             if (i === 0) log(logs, BATTLE_MESSAGES.WONDER_GUARD_IMMUNE(defender.name), 'text-gray-500 italic');
@@ -583,17 +602,25 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
         damage = Sturdy.applySturdy(defender, damage, ignoresAbilities, logs, state);
         damage = Endure.applyEndure(defender, damage, logs);
 
+        const hasSubstitute = !!defender.statusEffects['substitute'];
+        const isSoundMove = SOUND_MOVES.includes(move.name);
+        const bypassesSubstitute = Infiltrator.canInfiltrate(attacker, state) || isSoundMove;
+        // O Substituto absorve o golpe: nada que dependa de atingir o Pokémon deve ativar.
+        const hitLandsOnPokemon = !hasSubstitute || bypassesSubstitute;
+
+        // --- FOCUS SASH ---
+        // Por acerto: só ativa no golpe que encontra o PV cheio (regra oficial de multi-hit).
+        if (hitLandsOnPokemon) {
+            damage = FocusSash.applyFocusSash(defender, damage, logs, state);
+        }
+
         if (move.name === 'false-swipe') {
             damage = FalseSwipe.limitDamage(damage, defender.hp);
         }
 
-        const hasSubstitute = !!defender.statusEffects['substitute'];
-        const isSoundMove = SOUND_MOVES.includes(move.name);
-        const bypassesSubstitute = Infiltrator.canInfiltrate(attacker, state) || isSoundMove;
-
         let appliedDamage = 0;
 
-        if (hasSubstitute && !bypassesSubstitute) {
+        if (!hitLandsOnPokemon) {
             hitSubstituteOnLastHit = true;
             let subHP = defender.statusEffects['substitute'].hp || 0;
             appliedDamage = Math.min(subHP, damage);
@@ -611,6 +638,14 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
             const prevHp = defender.hp;
             defender.hp = Math.max(0, defender.hp - damage);
             appliedDamage = prevHp - defender.hp;
+        }
+
+        // --- WEAKNESS POLICY ---
+        // Só conta como acerto no Pokémon (Substituto absorvido não ativa) e exige dano real.
+        if (hitLandsOnPokemon) {
+            WeaknessPolicy.handleWeaknessPolicy(defender, finalMultiplier, appliedDamage, logs, state);
+            // O balão estoura ao ser atingido por um movimento de dano aplicável.
+            if (appliedDamage > 0) AirBalloon.handleAirBalloonPop(defender, logs);
         }
 
         // --- SFX HOOK ---

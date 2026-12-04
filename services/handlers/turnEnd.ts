@@ -113,7 +113,7 @@ export const processTurnEndEffects = (pokemonList: (Pokemon | null)[], weather: 
             }
 
             if (weatherEnabled && effectiveWeather === 'sun' && p.ability === 'dry-skin' && !gasSuppressed) p.hp = Math.max(0, p.hp - (Math.floor(p.maxHP / 8) || 1));
-            if (weatherEnabled) WeatherDamage.handleWeatherDamage(p, effectiveWeather, logs as any);
+            if (weatherEnabled) WeatherDamage.handleWeatherDamage(p, effectiveWeather, logs as any, state);
             
             const itemsSuppressed = Klutz.isItemSuppressed(p, state);
             if (p.heldItem === 'leftovers' && p.hp < p.maxHP && !itemsSuppressed) {

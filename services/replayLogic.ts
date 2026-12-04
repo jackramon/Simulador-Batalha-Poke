@@ -19,10 +19,14 @@ export const REPLAY_FORMAT_VERSION = 1;
 // e Corrente Tóxica (Toxic Chain) consome exatamente um draw por golpe que atinge o alvo para
 // 30% de tóxico. A 4.6.2 corrigiu a ativação dos itens de troca: Botão de Ejeção e Cartão
 // Vermelho deixam de consumir/agir quando o portador desmaia com o golpe e o Cartão Vermelho
-// passa a respeitar a supressão única de Klutz/Sala Mágica/Embargo. Replays gravados em revisões
+// passa a respeitar a supressão única de Klutz/Sala Mágica/Embargo. A 4.6.3.1 implementou os
+// itens de sobrevivência e proteção: Faixa de Foco (sobrevive com 1 PV ao golpe fatal com PV
+// cheio, por acerto em multi-hit), Seguro Fraqueza (+2 Atq/+2 Atq. Esp. ao sofrer golpe super
+// efetivo), Balão de Ar (imunidade ao solo enquanto intacto e estouro ao ser atingido) e Óculos
+// de Proteção (imunidade a pó e ao dano residual de clima). Replays gravados em revisões
 // anteriores foram produzidos com as regras antigas e podem divergir na reprodução: a divergência
 // é real e continua sendo reportada, sem tolerância que a esconda.
-export const REPLAY_ENGINE_REVISION = '4.6.2';
+export const REPLAY_ENGINE_REVISION = '4.6.3.1';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.

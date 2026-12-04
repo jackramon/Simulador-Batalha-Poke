@@ -76,4 +76,12 @@ describe('4.6.2 wiring dos handlers de itens', () => {
     expect(consumables).toMatch(/Klutz\.isItemSuppressed\(pokemon, state\)/);
     expect(priority).toMatch(/Klutz\.isItemSuppressed\(pokemon, state\)/);
   });
+
+  it('itens de sobrevivência e proteção usam a regra única de supressão', () => {
+    ['focusSash', 'weaknessPolicy', 'airBalloon', 'safetyGoggles'].forEach(handler => {
+      const source = readFileSync(join(ITEMS_HANDLER_DIR, `${handler}.ts`), 'utf8');
+
+      expect(source, handler).toMatch(/Klutz\.isItemSuppressed\(/);
+    });
+  });
 });

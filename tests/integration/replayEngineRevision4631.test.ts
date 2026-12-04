@@ -13,11 +13,12 @@ import { createBattlePRNGState } from '../../utils/prng';
 import { createBattleState, createMove, createPokemon } from '../factories';
 import { createBattleConfig, runCoordinatorTurn } from './coordinator.helpers';
 
-// 4.6.2 — Botão de Ejeção e Cartão Vermelho foram corrigidos no wiring de ativação: o item
-// não é mais consumido quando o portador desmaia com o golpe e o Cartão Vermelho respeita
-// Klutz/Sala Mágica/Embargo pela regra única de supressão. A revisão semântica do motor
-// registra a mudança para que replays antigos sejam reconhecidos como gravados por regras
-// anteriores, sem criar tolerância que esconda divergências reais.
+// 4.6.3.1 — Quatro itens passaram a alterar o resultado da batalha: a Faixa de Foco evita o
+// KO com PV cheio (inclusive em multi-hit, por acerto), o Seguro Fraqueza sobe +2 Atq/+2 Atq.
+// Esp. ao sofrer golpe super efetivo, o Balão de Ar concede imunidade ao solo e estoura ao ser
+// atingido, e os Óculos de Proteção bloqueiam pó e o dano residual de clima. A revisão
+// semântica do motor registra a mudança para que replays antigos sejam reconhecidos como
+// gravados por regras anteriores, sem criar tolerância que esconda divergências reais.
 // formatVersion permanece 1: o formato do arquivo não mudou.
 
 const SEED = 4116;
@@ -70,9 +71,9 @@ const buildTeams = () => {
   return { rockMove, tackle, bombirdier, target };
 };
 
-describe('4.6.2 revisão semântica do replay', () => {
+describe('4.6.3.1 revisão semântica do replay', () => {
   it('avança a revisão do motor sem mudar o formato', () => {
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.2');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.3.1');
     expect(REPLAY_FORMAT_VERSION).toBe(1);
   });
 
@@ -83,7 +84,7 @@ describe('4.6.2 revisão semântica do replay', () => {
       prngState: createBattlePRNGState(SEED),
     });
     const replay = createBattleReplay(liveState, CONFIG, SEED);
-    expect(replay.engineRevision).toBe('4.6.2');
+    expect(replay.engineRevision).toBe('4.6.3.1');
 
     const liveActions = {
       p1Action: { type: 'move', data: rockMove, user: bombirdier, playerNum: 1 } as Action,
@@ -152,5 +153,54 @@ describe('4.6.2 revisão semântica do replay', () => {
 
     expect(() => assertReplayCheckpoint(withCheckpoint, 1, tampered))
       .toThrow(/Divergência de replay no turno 1/);
+  });
+
+  it('reproduz a Faixa de Foco consumida com o mesmo hash e cursor', () => {
+    const smash = createMove({
+      name: 'tackle',
+      displayName: 'Investida',
+      type: 'normal',
+      power: 250,
+      accuracy: 100,
+      uses: 10,
+      maxUses: 10,
+    });
+    const attacker = createPokemon({ id: 31, name: 'Atacante', hp: 300, maxHP: 300, speedStat: 120, moves: [smash] });
+    const holder = createPokemon({
+      id: 32, name: 'Portador', hp: 100, maxHP: 100, speedStat: 50,
+      heldItem: 'focus-sash', hadItem: true,
+    });
+    const seed = 463101;
+    const config = createBattleConfig({ forceAccuracyOutcome: 'hit', fixedRoll: 92.5 });
+
+    const liveState = createBattleState([attacker], [holder], { prngState: createBattlePRNGState(seed) });
+    const replay = createBattleReplay(liveState, config, seed);
+    const live = runCoordinatorTurn({
+      seed,
+      initialState: liveState,
+      p1Action: { type: 'move', data: smash, user: attacker, playerNum: 1 } as Action,
+      config,
+    });
+
+    expect(live.finalState.team2[0].hp).toBe(1);
+    expect(live.finalState.team2[0].consumedItem).toBe('focus-sash');
+
+    const withCheckpoint = appendReplayCheckpoint(replay, 1, live.finalState);
+    expect(() => assertReplayCheckpoint(withCheckpoint, 1, live.finalState)).not.toThrow();
+
+    const replayState = createBattleState([attacker], [holder], { prngState: createBattlePRNGState(seed) });
+    const event: BattleReplayEvent = {
+      turn: 1,
+      actionType: 'move',
+      actorId: 1,
+      actorInstanceId: attacker.instanceId,
+      moveId: 'tackle',
+    };
+    const action = buildReplayTurnAction(replayState, event, 1, 1);
+    const replayed = runCoordinatorTurn({ seed, initialState: replayState, p1Action: action, config });
+
+    const checkpoint = withCheckpoint.checkpoints!.find(entry => entry.turn === 1)!;
+    expect(hashBattleReplayState(replayed.finalState)).toBe(checkpoint.stateHash);
+    expect(replayed.randomDraws).toBe(checkpoint.prngState.cursor);
   });
 });

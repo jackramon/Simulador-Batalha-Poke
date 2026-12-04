@@ -623,5 +623,97 @@ export function runTests() {
   );
   console.groupEnd();
 
+  // --- TESTE: ITENS 4.6.3.1 (FAIXA DE FOCO, SEGURO FRAQUEZA, BALÃO DE AR E ÓCULOS DE PROTEÇÃO) ---
+  console.group('%c🎒 Teste: Itens 4.6.3.1', 'color: #7c3aed;');
+  const buildItemState = (p1: any, p2: any, seed: number) =>
+    createBattleState([p1], [p2], { prngState: { seed, state: seed, cursor: 0 } });
+  const itemConfig = { ...smokeConfig, itemsEnabled: true } as any;
+  const smokeSmash: Move = {
+    name: 'tackle', displayName: 'Investida', type: 'normal', power: 250, accuracy: 100,
+    isStatus: false, damageClass: 'physical',
+  } as Move;
+  const smokeFlame: Move = {
+    name: 'flamethrower', displayName: 'Lança-Chamas', type: 'fire', power: 60, accuracy: 100,
+    isStatus: false, damageClass: 'special',
+  } as Move;
+  const smokeQuake: Move = {
+    name: 'earthquake', displayName: 'Terremoto', type: 'ground', power: 100, accuracy: 100,
+    isStatus: false, damageClass: 'physical',
+  } as Move;
+  const smokePowder: Move = {
+    name: 'sleep-powder', displayName: 'Pó do Sono', type: 'grass', power: 0, accuracy: 100,
+    isStatus: true, damageClass: 'status', effect: { status: 'sleep', chance: 100 },
+  } as Move;
+
+  const sashState = buildItemState(
+    createDummy({ id: 951, name: 'Atacante Faixa', types: ['normal'], attackStat: 120, speedStat: 120 }),
+    createDummy({ id: 952, name: 'Portador Faixa', types: ['normal'], hp: 100, maxHP: 100, defenseStat: 100, speedStat: 60, heldItem: 'focus-sash', hadItem: true }),
+    4631,
+  );
+  const sash = executeMove(sashState, sashState.currentPokemon1!, sashState.currentPokemon2!, smokeSmash, itemConfig);
+  console.log(
+    sash.newState.currentPokemon2!.hp === 1 && sash.newState.currentPokemon2!.heldItem === null
+      ? '✅ 4.6.3.1 Faixa de Foco evita o KO com PV cheio e é consumida'
+      : '❌ 4.6.3.1 Faixa de Foco divergiu',
+  );
+
+  const policyState = buildItemState(
+    createDummy({ id: 953, name: 'Atacante Seguro', types: ['fire'], spAttackStat: 120, speedStat: 120 }),
+    createDummy({ id: 954, name: 'Portador Seguro', types: ['grass'], hp: 300, maxHP: 300, speedStat: 60, heldItem: 'weakness-policy', hadItem: true }),
+    4632,
+  );
+  const policy = executeMove(policyState, policyState.currentPokemon1!, policyState.currentPokemon2!, smokeFlame, itemConfig);
+  console.log(
+    policy.newState.currentPokemon2!.statStages.attack === 2
+    && policy.newState.currentPokemon2!.statStages.spAttack === 2
+    && policy.newState.currentPokemon2!.heldItem === null
+      ? '✅ 4.6.3.1 Seguro Fraqueza sobe +2 Atq/+2 Atq. Esp. e é consumido no golpe super efetivo'
+      : '❌ 4.6.3.1 Seguro Fraqueza divergiu',
+  );
+
+  const balloonImmuneState = buildItemState(
+    createDummy({ id: 955, name: 'Atacante Balão', types: ['normal'], attackStat: 120, speedStat: 120 }),
+    createDummy({ id: 956, name: 'Portador Balão', types: ['normal'], hp: 300, maxHP: 300, speedStat: 60, heldItem: 'air-balloon', hadItem: true }),
+    4633,
+  );
+  const balloonImmune = executeMove(balloonImmuneState, balloonImmuneState.currentPokemon1!, balloonImmuneState.currentPokemon2!, smokeQuake, itemConfig);
+  const balloonPopState = buildItemState(
+    createDummy({ id: 955, name: 'Atacante Balão', types: ['normal'], attackStat: 120, speedStat: 120 }),
+    createDummy({ id: 956, name: 'Portador Balão', types: ['normal'], hp: 300, maxHP: 300, speedStat: 60, heldItem: 'air-balloon', hadItem: true }),
+    4634,
+  );
+  const balloonPop = executeMove(balloonPopState, balloonPopState.currentPokemon1!, balloonPopState.currentPokemon2!, smokeTackle, itemConfig);
+  console.log(
+    balloonImmune.newState.currentPokemon2!.hp === 300
+    && balloonImmune.newState.currentPokemon2!.heldItem === 'air-balloon'
+    && balloonPop.newState.currentPokemon2!.heldItem === null
+      ? '✅ 4.6.3.1 Balão de Ar dá imunidade ao solo e estoura ao ser atingido'
+      : '❌ 4.6.3.1 Balão de Ar divergiu',
+  );
+
+  const gogglesState = buildItemState(
+    createDummy({ id: 957, name: 'Atacante Pó', types: ['normal'], speedStat: 120 }),
+    createDummy({ id: 958, name: 'Portador Pó', types: ['normal'], hp: 300, maxHP: 300, speedStat: 60, heldItem: 'safety-goggles', hadItem: true }),
+    4635,
+  );
+  const goggles = executeMove(gogglesState, gogglesState.currentPokemon1!, gogglesState.currentPokemon2!, smokePowder, itemConfig);
+  const bareState = buildItemState(
+    createDummy({ id: 957, name: 'Atacante Pó', types: ['normal'], speedStat: 120 }),
+    createDummy({ id: 958, name: 'Portador Pó', types: ['normal'], hp: 300, maxHP: 300, speedStat: 60 }),
+    4635,
+  );
+  const bare = executeMove(bareState, bareState.currentPokemon1!, bareState.currentPokemon2!, smokePowder, itemConfig);
+  const gogglesWeather = createDummy({ id: 959, name: 'Portador Clima', hp: 300, maxHP: 300, heldItem: 'safety-goggles' });
+  handleWeatherDamage(gogglesWeather, 'sand', [] as LogEntry[]);
+  const bareWeather = createDummy({ id: 960, name: 'Portador Clima', hp: 300, maxHP: 300 });
+  handleWeatherDamage(bareWeather, 'sand', [] as LogEntry[]);
+  console.log(
+    goggles.newState.currentPokemon2!.statusEffects.sleep === undefined
+    && bare.newState.currentPokemon2!.statusEffects.sleep !== undefined
+    && gogglesWeather.hp === 300 && bareWeather.hp === 282
+      ? '✅ 4.6.3.1 Óculos de Proteção bloqueiam pó e dano residual de clima, preservando o controle'
+      : '❌ 4.6.3.1 Óculos de Proteção divergiu',
+  );
+  console.groupEnd();
   console.groupEnd();
 }

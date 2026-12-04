@@ -2,6 +2,7 @@
 import { Pokemon, BattleState } from '../../../../types';
 import { log } from '../../utils';
 import * as Overcoat from '../abilities/overcoat';
+import * as SafetyGoggles from '../items/safetyGoggles';
 
 /**
  * Processa o dano causado por climas (Areia e Granizo) ao fim do turno.
@@ -10,12 +11,16 @@ import * as Overcoat from '../abilities/overcoat';
 export function handleWeatherDamage(
     pokemon: Pokemon, 
     weather: BattleState['weather'], 
-    logs: { message: string, color: string }[]
+    logs: { message: string, color: string }[],
+    state?: BattleState
 ): void {
     if (pokemon.isFainted || weather === 'none') return;
 
-    // Magic Guard e Sobretudo protegem contra danos climáticos
+    // Magic Guard, Sobretudo e Óculos de Proteção protegem contra danos climáticos
     if (pokemon.ability === 'magic-guard' || Overcoat.isImmuneToWeather(pokemon)) {
+        return;
+    }
+    if (SafetyGoggles.isImmuneToWeatherDamage(pokemon, state)) {
         return;
     }
 

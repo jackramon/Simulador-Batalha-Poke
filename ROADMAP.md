@@ -8,7 +8,7 @@
 - Mantenha `PROJECT_CONTEXT.md` atualizado a cada alteração.
 - Para economizar tokens: inspecione somente os arquivos da tarefa e suas dependências diretas, reutilize a baseline registrada, use testes focados durante a iteração e rode a suíte completa na validação final. Não refaça auditorias globais já concluídas.
 
-**Próximo item:** 4.6.3 — Fechar a matriz de integração e cobertura final.
+**Próximo item:** 4.6.3.2 — Completar berries, Room Service e metadados de itens.
 
 ## Etapa 0 — Restaurar uma baseline confiável
 
@@ -288,7 +288,7 @@
   - Nenhuma regra, PRNG, IA, replay, log ou `REPLAY_ENGINE_REVISION = '4.1.3'` foi alterado.
   - Cobertura: `tests/accessibility/lazyLoading.test.tsx` (6 testes de fallback, erro de chunk, recuperação, nova tentativa automática, sobreposição e `lazyWithRetry`) e `tests/integration/lazyBundleSplit.test.ts` (5 guardas estáticas de imports, `testRunner` restrito a `DEV`, ausência de limite elevado e grupos de `manualChunks`).
   - Validação: 76 arquivos e **426 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados. Smoke no bundle de produção (`NODE_ENV=production`, porta 40111): tela inicial baixou somente os quatro chunks estáticos; chunk do Replay bloqueado exibiu o erro esperado e recuperou com **Tentar novamente**; Construtor, Showdown e Resumo carregaram apenas ao abrir; importação Showdown real (Pikachu @ Leftovers) concluiu; batalha 1v1 até a vitória com “Dano Total 163”; replay exportado (`engineRevision 4.1.3`, seed 581881) reproduziu até `Turno: 1 / 1` sem divergência; zero chamadas `/api/`, zero erros de console na recarga limpa e porta liberada.
-  - Próximo item: 4.6.
+  - Próximo item: 4.6.1.
 - [x] **4.6.1 — Conectar as quatro habilidades órfãs comprovadas.**
   - `wonder_skin`, `queenly_majesty`, `magician` e `toxic_chain` passaram a ter importadores reais no caminho do turno: Pele Milagrosa é aplicada por `movePipeline.checkAccuracyStep` (50% para golpes de status que miram o portador, com a regra única no handler e sem alterar dano, movimentos próprios/campo ou precisão infinita), Majestade Real é consultada no gate de prioridade de `steps/preMoveValidation.ts` e no pós-processamento do Dançarino delegando a `dazzling.ts`, Mágico é chamado pelo pipeline de dano com as restrições oficiais de roubo já modeladas, e Corrente Tóxica consome exatamente um draw por golpe que atinge o alvo para 30% de tóxico.
   - Cobertura: `wonderSkinAccuracy`, `queenlyMajestyPriority`, `magicianItemSteal`, `toxicChainOnHit` e `abilityWiring461` (5 arquivos, 33 testes) pelo `BattleCoordinator.runTurn`, com RED comprovado (15 falhas antes do wiring), supressões por Gás Neutralizante/Ácido Gástrico, Mold Breaker, Viscosidade, Safeguard/terreno, limites de ativação, cursor do PRNG e espelho com `instanceId`; a guarda de importadores impede nova orfandade.
@@ -304,13 +304,22 @@
   - **Tema escuro**: `components/PokemonCard.tsx` passou a usar `dark:text-slate-100` no valor padrão, `dark:text-green-300`/`dark:text-red-300` nos estados positivos/negativos e `dark:text-slate-300` no rótulo de 10 px, mantendo as classes do tema claro e sem alterar layout/tamanhos. `tests/accessibility/pokemonCardDarkContrast.test.ts` cobre as classes e o contraste calculado (8 testes).
   - **Validação**: 84 arquivos e **510 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados. **Smoke no bundle de produção** (`NODE_ENV=production`, porta 41262, `assets/index-DEJ15724.js` sem `@vite/client`): tema escuro com contraste computado mínimo de **5,94:1** nos valores/seta negativa, **7,59:1** nos rótulos e **10,28:1** no valor padrão sobre `dark:bg-slate-700/80`; replay real `replay-3.2.2-recharge.json` carregado até `Turno: 8 / 33` com “Você usou Reviver em Armarouge!”, zero `[role=alert]`, zero requisições `/api/`, zero erros de console e porta liberada.
   - Próximo item: 4.6.3. Commit: informado no resumo final após o push verificado em `origin/main`.
-- [ ] **4.6.3 — Fechar a matriz de integração e cobertura final.**
+- [x] **4.6.3.1 — Completar itens de sobrevivência e proteção.**
+  - `focus-sash`, `weakness-policy`, `air-balloon` e `safety-goggles` passaram a alterar o resultado pelo caminho público. A **Faixa de Foco** sobrevive com 1 PV ao golpe de dano fatal com PV cheio; a checagem é por acerto, então em multi-hit o item só é consumido no acerto que encontra o PV cheio e os seguintes derrubam o portador (regra oficial). O **Seguro Fraqueza** sobe +2 Ataque e +2 Ataque Especial ao sofrer golpe super efetivo e é consumido. O **Balão de Ar** concede imunidade aos golpes de Terra enquanto intacto (Ataque de Areia continua acertando; Gravidade/Derrubada/Bola de Ferro anulam a proteção) e estoura/é consumido ao ser atingido por movimento de dano. Os **Óculos de Proteção** bloqueiam movimentos de pó e o dano residual de Areia/Granizo, preservando os demais efeitos climáticos (ex.: Cura de Chuva).
+  - Nenhum dos quatro ativa fora das condições oficiais: PV não cheio, golpe não fatal, golpe de status, dano neutro/resistido, Substituto que absorveu o golpe, portador desmaiado, item removido (Derrubada) ou já consumido. Todos usam a regra única `Klutz.isItemSuppressed` (Klutz, Sala Mágica e Embargo; Gás Neutralizante anula o Klutz e devolve o item) e nenhum consome sorteio do PRNG. `heldItem`, `consumedItem` e `hadItem` são atualizados no lado e alvo corretos, inclusive em batalha espelho.
+  - `REPLAY_ENGINE_REVISION = '4.6.3.1'` com `formatVersion = 1` e a mudança semântica documentada em `replayLogic.ts`, sem tolerância nova; `replayEngineRevision462.test.ts` foi renomeado para `replayEngineRevision4631.test.ts` e a asserção de `logEvents` atualizada.
+  - Cobertura: `tests/integration/itemHandlers4631.test.ts` (52 testes pelo `BattleCoordinator.runTurn`, um grupo RED→GREEN por item, incluindo multi-hit da Faixa de Foco, remoção por Derrubada e paridade de cursor), a guarda de supressão em `itemWiring462` e a paridade de hash/cursor da Faixa de Foco consumida em `replayEngineRevision4631`. Validação: suíte completa com 85 arquivos e **564 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados.
+  - Smoke no playground de regras (`npm run dev`, porta 40231, `loadAndRunTests` disponível só em DEV desde 4.5): as quatro linhas de 4.6.3.1 exibiram ✅ em 58 linhas, zero ❌, zero `console.error`, zero requisições `fetch`/XHR e porta liberada.
+  - Próximo item: 4.6.3.2. Commit: informado no resumo final após o push verificado em `origin/main`.
+- [ ] **4.6.3.2 — Completar berries, Room Service e metadados de itens.**
+  - Implementar `room-service`, `custap-berry`, `lansat-berry`, `leppa-berry` e `starf-berry`; avaliar `honey` como metadado sem efeito de batalha e completar `ITEMS_DATA` para itens com lógica ativa.
+- [ ] **4.6.3.3 — Fechar a matriz de integração e cobertura final.**
   - Smoke ampliado entre modos manual/IA/LLM mockado, Showdown/JSON/builder, replay e resumo, corrigindo lacunas comprovadas sem varredura indiscriminada.
 
 ## Registro resumido da baseline
 
-- Última suíte integral informada: **84 arquivos, 510 testes aprovados e 0 `it.todo`**; o item 4.6.1 conectou as quatro habilidades órfãs ao pipeline; o item 4.6.2 auditou o caminho de itens por importadores, corrigiu a ativação de Botão de Ejeção/Cartão Vermelho, subiu a revisão semântica do motor para `4.6.2` e corrigiu o contraste dos atributos no tema escuro.
-- Próximo item do roadmap: **4.6.3 — fechar a matriz de integração e cobertura final**.
+- Última suíte integral informada: **85 arquivos, 564 testes aprovados e 0 `it.todo`**; o item 4.6.3.1 implementou Faixa de Foco, Seguro Fraqueza, Balão de Ar e Óculos de Proteção pelo caminho público, com consumo, supressões e `REPLAY_ENGINE_REVISION = '4.6.3.1'`.
+- Próximo item do roadmap: **4.6.3.2 — completar berries, Room Service e metadados de itens**.
 - `npm run lint`, `npm run build` e `git diff --check`: aprovados.
 - Auditoria do item 0.5: **17 → 0** ocorrências no total e **6 → 0** em produção; instalação por `npm ci` reproduzida sem alterações nos manifestos.
 - SHA dos itens 1.1 a 1.7 e dos itens 2.1/2.2/2.3/2.4/2.5 informados somente nos respectivos resumos finais após o push; último SHA registrado no roadmap: `baae8a606c37495f30810e2c646dbb234c75ac86` (item 0.4).
