@@ -23,10 +23,15 @@ export const REPLAY_FORMAT_VERSION = 1;
 // itens de sobrevivência e proteção: Faixa de Foco (sobrevive com 1 PV ao golpe fatal com PV
 // cheio, por acerto em multi-hit), Seguro Fraqueza (+2 Atq/+2 Atq. Esp. ao sofrer golpe super
 // efetivo), Balão de Ar (imunidade ao solo enquanto intacto e estouro ao ser atingido) e Óculos
-// de Proteção (imunidade a pó e ao dano residual de clima). Replays gravados em revisões
-// anteriores foram produzidos com as regras antigas e podem divergir na reprodução: a divergência
-// é real e continua sendo reportada, sem tolerância que a esconda.
-export const REPLAY_ENGINE_REVISION = '4.6.3.1';
+// de Proteção (imunidade a pó e ao dano residual de clima). A 4.6.3.2 completou as berries e
+// o Serviço de Quarto: Custap Berry (prioridade fracionária e consumo único com PV <= 25%),
+// Lansat Berry (Foco de Energia +2 ao usar o mecanismo de crítico existente), Leppa Berry
+// (restaura 10 PP quando o uso zera o PP, inclusive no erro de precisão), Starf Berry (+2 em
+// um atributo aleatório com exatamente um draw do PRNG) e Room Service (-1 Velocidade e
+// consumo quando a Sala Mágica é ativada). Replays gravados em revisões anteriores foram
+// produzidos com as regras antigas e podem divergir na reprodução: a divergência é real e
+// continua sendo reportada, sem tolerância que a esconda.
+export const REPLAY_ENGINE_REVISION = '4.6.3.2';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.

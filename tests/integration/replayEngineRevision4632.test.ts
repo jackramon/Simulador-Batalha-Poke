@@ -13,13 +13,10 @@ import { createBattlePRNGState } from '../../utils/prng';
 import { createBattleState, createMove, createPokemon } from '../factories';
 import { createBattleConfig, runCoordinatorTurn } from './coordinator.helpers';
 
-// 4.6.3.1 — Quatro itens passaram a alterar o resultado da batalha: a Faixa de Foco evita o
-// KO com PV cheio (inclusive em multi-hit, por acerto), o Seguro Fraqueza sobe +2 Atq/+2 Atq.
-// Esp. ao sofrer golpe super efetivo, o Balão de Ar concede imunidade ao solo e estoura ao ser
-// atingido, e os Óculos de Proteção bloqueiam pó e o dano residual de clima. A revisão
-// semântica do motor registra a mudança para que replays antigos sejam reconhecidos como
-// gravados por regras anteriores, sem criar tolerância que esconda divergências reais.
-// formatVersion permanece 1: o formato do arquivo não mudou.
+// 4.6.3.2 — Custap, Lansat, Leppa, Starf e Serviço de Quarto passaram a alterar o resultado
+// da batalha pelo caminho público. A revisão semântica do motor registra a mudança para que
+// replays antigos sejam reconhecidos como gravados por regras anteriores, sem criar tolerância
+// que esconda divergências reais. formatVersion permanece 1: o formato do arquivo não mudou.
 
 const SEED = 4116;
 
@@ -71,9 +68,9 @@ const buildTeams = () => {
   return { rockMove, tackle, bombirdier, target };
 };
 
-describe('4.6.3.1 revisão semântica do replay', () => {
+describe('4.6.3.2 revisão semântica do replay', () => {
   it('avança a revisão do motor sem mudar o formato', () => {
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.3.1');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.3.2');
     expect(REPLAY_FORMAT_VERSION).toBe(1);
   });
 
@@ -84,7 +81,7 @@ describe('4.6.3.1 revisão semântica do replay', () => {
       prngState: createBattlePRNGState(SEED),
     });
     const replay = createBattleReplay(liveState, CONFIG, SEED);
-    expect(replay.engineRevision).toBe('4.6.3.1');
+    expect(replay.engineRevision).toBe('4.6.3.2');
 
     const liveActions = {
       p1Action: { type: 'move', data: rockMove, user: bombirdier, playerNum: 1 } as Action,
@@ -195,6 +192,56 @@ describe('4.6.3.1 revisão semântica do replay', () => {
       actorId: 1,
       actorInstanceId: attacker.instanceId,
       moveId: 'tackle',
+    };
+    const action = buildReplayTurnAction(replayState, event, 1, 1);
+    const replayed = runCoordinatorTurn({ seed, initialState: replayState, p1Action: action, config });
+
+    const checkpoint = withCheckpoint.checkpoints!.find(entry => entry.turn === 1)!;
+    expect(hashBattleReplayState(replayed.finalState)).toBe(checkpoint.stateHash);
+    expect(replayed.randomDraws).toBe(checkpoint.prngState.cursor);
+  });
+
+  it('reproduz a Fruta Starf consumida com o mesmo hash e cursor', () => {
+    const statusMove = createMove({
+      name: 'thunder-wave',
+      displayName: 'Onda de Choque',
+      type: 'electric',
+      power: 0,
+      damageClass: 'status',
+      isStatus: true,
+      accuracy: 100,
+      uses: 10,
+      maxUses: 10,
+      effect: { status: 'paralysis', chance: 100 },
+    });
+    const attacker = createPokemon({ id: 41, name: 'Atacante', speedStat: 120, moves: [statusMove] });
+    const holder = createPokemon({
+      id: 42, name: 'Portador', hp: 25, maxHP: 100, speedStat: 50,
+      heldItem: 'starf-berry', hadItem: true, moves: [statusMove],
+    });
+    const seed = 463201;
+    const config = createBattleConfig({ forceAccuracyOutcome: 'hit', fixedRoll: 100 });
+
+    const liveState = createBattleState([attacker], [holder], { prngState: createBattlePRNGState(seed) });
+    const replay = createBattleReplay(liveState, config, seed);
+    const live = runCoordinatorTurn({
+      seed,
+      initialState: liveState,
+      p1Action: { type: 'move', data: statusMove, user: attacker, playerNum: 1 } as Action,
+      config,
+    });
+
+    expect(live.finalState.team2[0].consumedItem).toBe('starf-berry');
+    const withCheckpoint = appendReplayCheckpoint(replay, 1, live.finalState);
+    expect(() => assertReplayCheckpoint(withCheckpoint, 1, live.finalState)).not.toThrow();
+
+    const replayState = createBattleState([attacker], [holder], { prngState: createBattlePRNGState(seed) });
+    const event: BattleReplayEvent = {
+      turn: 1,
+      actionType: 'move',
+      actorId: 1,
+      actorInstanceId: attacker.instanceId,
+      moveId: 'thunder-wave',
     };
     const action = buildReplayTurnAction(replayState, event, 1, 1);
     const replayed = runCoordinatorTurn({ seed, initialState: replayState, p1Action: action, config });

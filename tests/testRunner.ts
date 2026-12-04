@@ -30,6 +30,8 @@ import { BattlePRNG } from '../utils/prng';
 import { processTurnEnd } from '../services/engine/turnEnd';
 import { checkRestriction } from '../services/engine/handlers/moves/restrictions';
 import { isGrounded } from '../services/engine/handlers/terrain';
+import { ITEMS_DATA } from '../data/items';
+import { getItemPriorityMod } from '../services/engine/handlers/items/priority';
 
 export function runTests() {
   console.clear();
@@ -627,7 +629,7 @@ export function runTests() {
   console.group('%c🎒 Teste: Itens 4.6.3.1', 'color: #7c3aed;');
   const buildItemState = (p1: any, p2: any, seed: number) =>
     createBattleState([p1], [p2], { prngState: { seed, state: seed, cursor: 0 } });
-  const itemConfig = { ...smokeConfig, itemsEnabled: true } as any;
+  const itemConfig = { ...smokeConfig, itemsEnabled: true, moveLimitEnabled: true } as any;
   const smokeSmash: Move = {
     name: 'tackle', displayName: 'Investida', type: 'normal', power: 250, accuracy: 100,
     isStatus: false, damageClass: 'physical',
@@ -713,6 +715,97 @@ export function runTests() {
     && gogglesWeather.hp === 300 && bareWeather.hp === 282
       ? '✅ 4.6.3.1 Óculos de Proteção bloqueiam pó e dano residual de clima, preservando o controle'
       : '❌ 4.6.3.1 Óculos de Proteção divergiu',
+  );
+  console.groupEnd();
+
+  // --- TESTE: ITENS 4.6.3.2 (ROOM SERVICE, CUSTAP, LANSAT, LEPPA, STARF E METADADOS) ---
+  console.group('%c🎒 Teste: Itens 4.6.3.2', 'color: #7c3aed;');
+  const smokeTrickRoom: Move = {
+    name: 'trick-room', displayName: 'Sala Mágica', type: 'psychic', power: 0, accuracy: 100,
+    isStatus: true, damageClass: 'status', effect: { status: 'trick-room', chance: 100 },
+  } as Move;
+  const roomP1 = createDummy({ id: 971, name: 'Sala P1', speedStat: 80, heldItem: 'room-service', hadItem: true, moves: [smokeTrickRoom] });
+  const roomP2 = createDummy({ id: 972, name: 'Sala P2', speedStat: 80, heldItem: 'room-service', hadItem: true });
+  const roomState = buildItemState(roomP1, roomP2, 46321);
+  const room = executeMove(roomState, roomState.currentPokemon1!, roomState.currentPokemon2!, smokeTrickRoom, itemConfig);
+  console.log(
+    room.newState.trickRoomActive
+    && room.newState.currentPokemon1!.statStages.speed === -1
+    && room.newState.currentPokemon2!.statStages.speed === -1
+    && room.newState.currentPokemon1!.consumedItem === 'room-service'
+    && room.newState.currentPokemon2!.consumedItem === 'room-service'
+      ? '✅ 4.6.3.2 Serviço de Quarto reduz a Velocidade e é consumido nos dois lados'
+      : '❌ 4.6.3.2 Serviço de Quarto divergiu',
+  );
+
+  const custapHolder = createDummy({ id: 973, name: 'Custap', hp: 25, maxHP: 100, heldItem: 'custap-berry', hadItem: true });
+  const custapState = buildItemState(custapHolder, createDummy({ id: 974, name: 'Alvo Custap' }), 46322);
+  const custapPriority = getItemPriorityMod(custapState.currentPokemon1!, custapState, [] as LogEntry[]);
+  console.log(
+    custapPriority === 0.1
+    && custapState.currentPokemon1!.heldItem === null
+    && custapState.currentPokemon1!.consumedItem === 'custap-berry'
+      ? '✅ 4.6.3.2 Fruta Custap dá prioridade no limiar e é consumida'
+      : '❌ 4.6.3.2 Fruta Custap divergiu',
+  );
+
+  const lansatState = buildItemState(
+    createDummy({ id: 975, name: 'Atacante Lansat', speedStat: 120 }),
+    createDummy({ id: 976, name: 'Lansat', hp: 25, maxHP: 100, heldItem: 'lansat-berry', hadItem: true }),
+    46323,
+  );
+  const lansat = executeMove(lansatState, lansatState.currentPokemon1!, lansatState.currentPokemon2!, smokePowder, itemConfig);
+  console.log(
+    lansat.newState.currentPokemon2!.statusEffects['focus-energy'] !== undefined
+    && lansat.newState.currentPokemon2!.consumedItem === 'lansat-berry'
+      ? '✅ 4.6.3.2 Fruta Lansat usa Foco de Energia e é consumida'
+      : '❌ 4.6.3.2 Fruta Lansat divergiu',
+  );
+
+  const leppaMove: Move = { ...smokeSmash, uses: 1, maxUses: 20 } as Move;
+  const leppaState = buildItemState(
+    createDummy({ id: 977, name: 'Atacante Leppa', speedStat: 120, heldItem: 'leppa-berry', hadItem: true, moves: [leppaMove] }),
+    createDummy({ id: 978, name: 'Alvo Leppa', hp: 400, maxHP: 400 }),
+    46324,
+  );
+  const leppa = executeMove(leppaState, leppaState.currentPokemon1!, leppaState.currentPokemon2!, leppaMove, itemConfig);
+  console.log(
+    leppa.newState.currentPokemon1!.moves[0].uses === 10
+    && leppa.newState.currentPokemon1!.consumedItem === 'leppa-berry'
+      ? '✅ 4.6.3.2 Fruta Leppa restaura 10 PP ao zerar e é consumida'
+      : '❌ 4.6.3.2 Fruta Leppa divergiu',
+  );
+
+  const starfState = buildItemState(
+    createDummy({ id: 979, name: 'Atacante Starf', speedStat: 120 }),
+    createDummy({ id: 980, name: 'Starf', hp: 25, maxHP: 100, heldItem: 'starf-berry', hadItem: true }),
+    46325,
+  );
+  const starfControlState = buildItemState(
+    createDummy({ id: 979, name: 'Atacante Starf', speedStat: 120 }),
+    createDummy({ id: 980, name: 'Starf', hp: 25, maxHP: 100 }),
+    46325,
+  );
+  const starf = executeMove(starfState, starfState.currentPokemon1!, starfState.currentPokemon2!, smokePowder, itemConfig);
+  const starfControl = executeMove(starfControlState, starfControlState.currentPokemon1!, starfControlState.currentPokemon2!, smokePowder, itemConfig);
+  const starfStages = Object.values(starf.newState.currentPokemon2!.statStages);
+  console.log(
+    starfStages.filter(stage => stage === 2).length === 1
+    && starf.newState.currentPokemon2!.consumedItem === 'starf-berry'
+    && (starf.newState.prngState?.cursor ?? 0) === (starfControl.newState.prngState?.cursor ?? 0) + 1
+      ? '✅ 4.6.3.2 Fruta Starf sobe +2 em um atributo e consome exatamente um draw'
+      : '❌ 4.6.3.2 Fruta Starf divergiu',
+  );
+
+  const metadataIds = ['white-herb', 'mental-herb', 'quick-claw', 'lagging-tail', 'full-incense'];
+  const metadataComplete = metadataIds.every(itemId => {
+    const item = ITEMS_DATA[itemId];
+    return !!item && item.category === 'held' && item.name.length > 0 && item.desc.length > 10;
+  });
+  console.log(
+    metadataComplete && ITEMS_DATA.honey?.desc.includes('fora de batalha')
+      ? '✅ 4.6.3.2 Metadados completos e Mel tratado como efeito fora de batalha'
+      : '❌ 4.6.3.2 Metadados de itens divergiram',
   );
   console.groupEnd();
   console.groupEnd();

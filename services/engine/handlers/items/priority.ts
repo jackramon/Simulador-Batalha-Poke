@@ -3,6 +3,8 @@ import { Pokemon, BattleState, LogEntry } from '../../../../types';
 import { BattlePRNG, nextBattleRandom } from '../../../../utils/prng';
 import { log } from '../../utils';
 import * as Klutz from '../abilities/klutz';
+import * as Unnerve from '../abilities/unnerve';
+import { consumeHeldItem } from './consumeHeldItem';
 import { ITEMS_DATA } from '../../../../data/items';
 
 /**
@@ -26,13 +28,13 @@ export function getItemPriorityMod(pokemon: Pokemon, state: BattleState, logs: L
         }
     }
 
-    // 2. Custap Berry (Fruta Pinha)
-    // Ativa se HP <= 25%, garante prioridade na próxima ação
+    // 2. Custap Berry (Fruta Custap)
+    // Ativa se HP <= 25%, garante prioridade na próxima ação e é consumida imediatamente.
     if (item === 'custap-berry') {
-        if (pokemon.hp <= pokemon.maxHP / 4) {
+        if (pokemon.hp > 0 && pokemon.hp <= pokemon.maxHP / 4 && !Unnerve.isOpponentUnnerved(pokemon, state)) {
             const itemName = ITEMS_DATA[item]?.name || item;
+            consumeHeldItem(pokemon, logs, state);
             log(logs, `${pokemon.name} se preparou com a ${itemName}!`, 'text-green-600 font-bold italic');
-            // Nota: O consumo real do item deve ser tratado na execução do movimento para respeitar a imutabilidade da ordenação.
             return 0.1;
         }
     }

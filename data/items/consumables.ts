@@ -16,8 +16,8 @@ export const MEDICINE_ITEMS: Record<string, ItemData & { targetType?: 'pokemon' 
   'awakening': { name: 'Despertar', desc: 'Acorda o Pokémon.', category: 'medicine' },
   'paralyze-heal': { name: 'Cura Paralisia', desc: 'Cura paralisia.', category: 'medicine' },
   'full-heal': { name: 'Cura Total', desc: 'Cura qualquer condição de status.', category: 'medicine' },
-  // Outros (Mel é tecnicamente medicine no sistema atual)
-  'honey': { name: 'Mel', desc: 'Um item doce que recupera um pouco de HP ao ser consumido.', category: 'medicine' },
+  // Mel é um item de coleta fora de batalha; não tem efeito de combate neste simulador.
+  'honey': { name: 'Mel', desc: 'Mel coletado fora de batalha; não tem efeito de combate neste simulador.', category: 'medicine' },
   
   // Itens de PP
   'ether': { name: 'Éter', desc: 'Recupera 10 PP de um movimento selecionado.', category: 'medicine', targetType: 'move', effectValue: 10 },

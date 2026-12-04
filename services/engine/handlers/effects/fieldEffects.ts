@@ -6,6 +6,7 @@ import { BATTLE_MESSAGES } from '../../../../data/battleMessages';
 import { isSnowyWeather } from '../../mechanics/weather';
 import * as Forecast from '../abilities/forecast';
 import * as DesolateLand from '../abilities/desolate_land';
+import * as RoomService from '../../../engine/handlers/items/roomService';
 
 export function handleFieldMove(state: BattleState, move: Move, logs: LogEntry[]) {
     // Determine target weather based on move name
@@ -57,11 +58,17 @@ export function handleFieldMove(state: BattleState, move: Move, logs: LogEntry[]
 
     // Handle Trick Room
     if (move.name === 'trick-room' || move.effect?.status === 'trick-room') {
+       const wasActive = state.trickRoomActive;
        state.trickRoomActive = !state.trickRoomActive;
        state.trickRoomTurns = 5;
        
        const msg = state.trickRoomActive ? BATTLE_MESSAGES.TRICK_ROOM_START() : BATTLE_MESSAGES.TRICK_ROOM_END();
        log(logs, msg, 'text-purple-600 font-bold');
+
+       // Serviço de Quarto só ativa na transição desativada -> ativada.
+       if (!wasActive && state.trickRoomActive) {
+           RoomService.activateRoomService(state, logs);
+       }
     }
 }
 

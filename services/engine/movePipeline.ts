@@ -660,7 +660,7 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
         }
         // ----------------
 
-        Effects.checkConsumableItems(defender, logs, state);
+        Effects.checkConsumableItems(defender, logs, state, ctx.prng);
 
         hitsLanded++;
         totalDamage += appliedDamage;

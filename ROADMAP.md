@@ -8,7 +8,7 @@
 - Mantenha `PROJECT_CONTEXT.md` atualizado a cada alteração.
 - Para economizar tokens: inspecione somente os arquivos da tarefa e suas dependências diretas, reutilize a baseline registrada, use testes focados durante a iteração e rode a suíte completa na validação final. Não refaça auditorias globais já concluídas.
 
-**Próximo item:** 4.6.3.2 — Completar berries, Room Service e metadados de itens.
+**Próximo item:** 4.6.3.3 — Fechar a matriz de integração e cobertura final.
 
 ## Etapa 0 — Restaurar uma baseline confiável
 
@@ -311,15 +311,19 @@
   - Cobertura: `tests/integration/itemHandlers4631.test.ts` (52 testes pelo `BattleCoordinator.runTurn`, um grupo RED→GREEN por item, incluindo multi-hit da Faixa de Foco, remoção por Derrubada e paridade de cursor), a guarda de supressão em `itemWiring462` e a paridade de hash/cursor da Faixa de Foco consumida em `replayEngineRevision4631`. Validação: suíte completa com 85 arquivos e **564 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados.
   - Smoke no playground de regras (`npm run dev`, porta 40231, `loadAndRunTests` disponível só em DEV desde 4.5): as quatro linhas de 4.6.3.1 exibiram ✅ em 58 linhas, zero ❌, zero `console.error`, zero requisições `fetch`/XHR e porta liberada.
   - Próximo item: 4.6.3.2. Commit: informado no resumo final após o push verificado em `origin/main`.
-- [ ] **4.6.3.2 — Completar berries, Room Service e metadados de itens.**
-  - Implementar `room-service`, `custap-berry`, `lansat-berry`, `leppa-berry` e `starf-berry`; avaliar `honey` como metadado sem efeito de batalha e completar `ITEMS_DATA` para itens com lógica ativa.
+- [x] **4.6.3.2 — Completar berries, Room Service e metadados de itens.**
+  - **Serviço de Quarto** (`roomService.ts`) reduz em um estágio a Velocidade e consome o item apenas na transição desativada → ativada da Sala Mágica, nos portadores ativos e não suprimidos; desativar a Sala Mágica não consome e a redução não atravessa a troca. **Fruta Custap** (`priority.ts`) aplica +0,1 de prioridade e é consumida uma única vez com PV ≤ 25%, sem manter o bônus no turno seguinte. **Fruta Lansat** usa o `focus-energy` existente (+2 estágios de crítico) e não empilha quando já concentrada. **Fruta Leppa** restaura até 10 PP após o uso zerar o PP, inclusive no erro de precisão, sem ativar com PP inicial zero e sem ultrapassar `maxUses`. **Fruta Starf** aplica +2 em um dos cinco atributos elegíveis com exatamente um draw do PRNG; com todos em +6 não consome nem sorteia. Os cinco usam `consumeHeldItem` (`heldItem`/`consumedItem`/`hadItem` e gatilhos de consumo) e a regra única `Klutz.isItemSuppressed`, incluindo Gás Neutralizante anulando Klutz; ativação única e espelho são cobertos.
+  - **Metadados**: `ITEMS_DATA` recebeu `white-herb`, `mental-herb`, `quick-claw`, `lagging-tail` e `full-incense` com nomes/descrições em português; `honey` foi documentado como item fora de batalha, sem efeito de combate inventado.
+  - **Replay**: `REPLAY_ENGINE_REVISION = '4.6.3.2'` com `formatVersion = 1`, mudança semântica documentada em `replayLogic.ts`, sem tolerância nova; `replayEngineRevision4631.test.ts` foi renomeado para `replayEngineRevision4632.test.ts`, a asserção de `logEvents` foi atualizada e a paridade de hash/cursor da Starf foi coberta.
+  - Cobertura: `tests/integration/itemHandlers4632.test.ts` com 46 testes (um grupo RED→GREEN por item: limiares 25%/26%, consumo, propriedades, supressões, espelho, cursor do PRNG, crítico e PP) e um teste novo na revisão do replay. Validação: suíte completa com 86 arquivos e **611 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados. Smoke do playground em DEV com os seis casos de 4.6.3.2 em ✅ (64 linhas), zero ❌, zero `console.error`, zero requisições e porta liberada; desde 4.5 o runner não entra no bundle de produção.
+  - Próximo item: 4.6.3.3.
 - [ ] **4.6.3.3 — Fechar a matriz de integração e cobertura final.**
   - Smoke ampliado entre modos manual/IA/LLM mockado, Showdown/JSON/builder, replay e resumo, corrigindo lacunas comprovadas sem varredura indiscriminada.
 
 ## Registro resumido da baseline
 
-- Última suíte integral informada: **85 arquivos, 564 testes aprovados e 0 `it.todo`**; o item 4.6.3.1 implementou Faixa de Foco, Seguro Fraqueza, Balão de Ar e Óculos de Proteção pelo caminho público, com consumo, supressões e `REPLAY_ENGINE_REVISION = '4.6.3.1'`.
-- Próximo item do roadmap: **4.6.3.2 — completar berries, Room Service e metadados de itens**.
+- Última suíte integral informada: **86 arquivos, 611 testes aprovados e 0 `it.todo`**; o item 4.6.3.2 implementou Serviço de Quarto, Custap, Lansat, Leppa e Starf pelo caminho público, completou os metadados e manteve `REPLAY_ENGINE_REVISION = '4.6.3.2'`.
+- Próximo item do roadmap: **4.6.3.3 — fechar a matriz de integração e cobertura final**.
 - `npm run lint`, `npm run build` e `git diff --check`: aprovados.
 - Auditoria do item 0.5: **17 → 0** ocorrências no total e **6 → 0** em produção; instalação por `npm ci` reproduzida sem alterações nos manifestos.
 - SHA dos itens 1.1 a 1.7 e dos itens 2.1/2.2/2.3/2.4/2.5 informados somente nos respectivos resumos finais após o push; último SHA registrado no roadmap: `baae8a606c37495f30810e2c646dbb234c75ac86` (item 0.4).

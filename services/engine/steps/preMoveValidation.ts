@@ -40,6 +40,7 @@ import * as PropellerTail from '../handlers/abilities/propeller_tail';
 import * as Poltergeist from '../handlers/moves/poltergeist';
 import * as Comatose from '../handlers/abilities/comatose';
 import * as PPManager from '../handlers/ppManager';
+import * as LeppaBerry from '../handlers/items/leppaBerry';
 import * as MeteorBeam from '../handlers/moves/meteorBeam';
 import * as ElectroShot from '../handlers/moves/electroShot';
 import * as GigatonHammer from '../handlers/moves/gigatonHammer';
@@ -480,7 +481,10 @@ export function validateMoveExecution(
 
     // Consome PP apenas se NÃO for o segundo turno de um movimento carregado E NÃO for chamado por Sleep Talk
     if (!activeChargingMove && !isSleepTalkTriggered) {
+        const ppBeforeUse = move.uses;
         PPManager.deductPP(attacker, defender, move, config);
+        // Fruta Leppa: o PP já foi consumido; vale inclusive se a precisão falhar depois.
+        LeppaBerry.restoreAfterPPUse(attacker, move, ppBeforeUse, logs, state);
     }
 
     // --- LÓGICA DE MOVIMENTOS DE DOIS TURNOS (CARREGAMENTO) ---

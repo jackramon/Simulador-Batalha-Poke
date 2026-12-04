@@ -3,6 +3,7 @@ import { Pokemon, BattleState, StatStages, LogEntry } from '../../types';
 import { ITEMS_DATA } from '../../data/items';
 import { STAT_NAMES_PT } from '../../data/pokemon';
 import { log } from '../engine/utils';
+import { nextBattleRandom, type BattlePRNG } from '../../utils/prng';
 import * as Klutz from '../engine/handlers/abilities/klutz';
 import * as Unnerve from '../engine/handlers/abilities/unnerve';
 import * as CheekPouch from '../engine/handlers/abilities/cheek_pouch';
@@ -11,6 +12,8 @@ import * as Unburden from '../engine/handlers/abilities/unburden';
 import * as Symbiosis from '../engine/handlers/abilities/symbiosis';
 import * as Gluttony from '../engine/handlers/abilities/gluttony';
 import * as Ripen from '../engine/handlers/abilities/ripen';
+import * as FocusEnergy from '../engine/handlers/moves/focusEnergy';
+import { consumeHeldItem } from '../engine/handlers/items/consumeHeldItem';
 
 // Mapa de Frutas de Estatística (Pinch Berries)
 const STAT_BERRIES: Record<string, keyof StatStages> = {
@@ -22,7 +25,7 @@ const STAT_BERRIES: Record<string, keyof StatStages> = {
   'micle-berry': 'accuracy'
 };
 
-export const checkConsumableItems = (pokemon: Pokemon, logs: LogEntry[], state?: BattleState): boolean => {
+export const checkConsumableItems = (pokemon: Pokemon, logs: LogEntry[], state?: BattleState, prng?: BattlePRNG): boolean => {
   if (pokemon.isFainted) return false;
   
   if (Klutz.isItemSuppressed(pokemon, state)) return false;
@@ -37,6 +40,41 @@ export const checkConsumableItems = (pokemon: Pokemon, logs: LogEntry[], state?:
 
   let consumed = false;
   const itemName = ITEMS_DATA[item]?.name || item;
+
+  // Lansat Berry (Fruta Lansat): usa o mesmo Foco de Energia do golpe, sem criar
+  // um segundo modelo de crítico. Já concentrado não empilha nem consome.
+  if (item === 'lansat-berry') {
+      const threshold = Gluttony.getActivationThreshold(pokemon, item, state);
+      if (pokemon.hp <= pokemon.maxHP * threshold) {
+          if (pokemon.statusEffects['focus-energy']) return false;
+          FocusEnergy.handleFocusEnergy(pokemon, logs);
+          consumeHeldItem(pokemon, logs, state);
+          log(logs, `${pokemon.name} comeu sua ${itemName} e aumentou sua taxa de crítico!`, 'text-green-600 font-bold');
+          return true;
+      }
+      return false;
+  }
+
+  // Starf Berry (Fruta Starf): um único draw escolhe um dos cinco atributos elegíveis
+  // e o aumenta em +2. Com todos em +6, não há atributo elegível: a fruta não é
+  // consumida e nenhum draw é gasto (mesmo critério das demais pinch berries).
+  if (item === 'starf-berry') {
+      const threshold = Gluttony.getActivationThreshold(pokemon, item, state);
+      if (pokemon.hp > pokemon.maxHP * threshold) return false;
+
+      const eligibleStats = (['attack', 'defense', 'spAttack', 'spDefense', 'speed'] as (keyof StatStages)[])
+          .filter(stat => pokemon.statStages[stat] < 6);
+      if (eligibleStats.length === 0) return false;
+
+      const draw = nextBattleRandom(state, prng);
+      const stat = eligibleStats[Math.min(eligibleStats.length - 1, Math.floor(draw * eligibleStats.length))];
+      pokemon.statStages[stat] = Math.min(6, pokemon.statStages[stat] + 2);
+
+      const statName = STAT_NAMES_PT[stat];
+      consumeHeldItem(pokemon, logs, state);
+      log(logs, `${pokemon.name} comeu sua ${itemName} e aumentou seu ${statName}!`, 'text-green-600 font-bold');
+      return true;
+  }
 
   // Sitrus Berry
   if (item === 'sitrus-berry') {

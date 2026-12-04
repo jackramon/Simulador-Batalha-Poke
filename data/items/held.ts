@@ -26,4 +26,9 @@ export const HELD_ITEMS: Record<string, ItemData> = {
   'room-service': { name: 'Serviço de Quarto', desc: 'Reduz Velocidade em Trick Room.', category: 'held' },
   'red-card': { name: 'Cartão Vermelho', desc: 'Força oponente a trocar ao ser atingido.', category: 'held' },
   'eject-button': { name: 'Botão de Ejeção', desc: 'Troca ao ser atingido.', category: 'held' },
+  'white-herb': { name: 'Erva Branca', desc: 'Restaura os atributos reduzidos do portador uma vez.', category: 'held' },
+  'mental-herb': { name: 'Erva Mental', desc: 'Cura efeitos mentais do portador uma vez.', category: 'held' },
+  'quick-claw': { name: 'Garra Rápida', desc: 'Chance de agir primeiro dentro da mesma prioridade.', category: 'held' },
+  'lagging-tail': { name: 'Cauda Pesada', desc: 'Faz o portador agir por último dentro da mesma prioridade.', category: 'held' },
+  'full-incense': { name: 'Incenso Cheio', desc: 'Faz o portador agir por último dentro da mesma prioridade.', category: 'held' },
 };
