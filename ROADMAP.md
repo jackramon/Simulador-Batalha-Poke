@@ -8,7 +8,7 @@
 - Mantenha `PROJECT_CONTEXT.md` atualizado a cada alteração.
 - Para economizar tokens: inspecione somente os arquivos da tarefa e suas dependências diretas, reutilize a baseline registrada, use testes focados durante a iteração e rode a suíte completa na validação final. Não refaça auditorias globais já concluídas.
 
-**Próximo item:** 4.6.3.3 — Fechar a matriz de integração e cobertura final.
+**Próximo item:** roadmap concluído; novas correções entram como hotfix.
 
 ## Etapa 0 — Restaurar uma baseline confiável
 
@@ -225,7 +225,7 @@
   - Smoke no bundle de produção (`NODE_ENV=production`, porta 38617): P1 manual × P2 IA com Explosão Lunar causando 56 de dano somente no P2 (134→78), PP 6→5 e P1 intacto em 180/180; depois IA × IA por 19 turnos, com um único `Início do Turno` por turno, Hidro Bomba de 152 e 181 derrubando Toxicroak/Excadrill com trocas pós-KO resolvidas, clima Areia/Granizo tiquando uma vez, zero erros de console, zero `role=alert`/`role=status` e zero chamadas `/api/` do app; porta liberada.
   - Próximo item: 4.1. Commit: informado no resumo final após o push verificado em `origin/main`.
 
-## Etapa 4 — Endurecimento e expansão
+## Etapa 4 — Endurecimento e expansão — **Concluída**
 
 - [x] **4.1.1 — Corrigir regras de dano, tipo e velocidade.**
   - **Tera Stellar defensivo**: `movePipeline` só substitui os tipos defensivos quando o `teraType` é um tipo real; com `stellar` mantém `defender.types`. O tipo Estelar segue ofensivo (Tera Blast/Tera Starstorm, 2x contra alvos Terastalizados). Antes a defesa virava `['stellar']`, que não tem tabela defensiva, e todo golpe ficava neutro.
@@ -317,13 +317,18 @@
   - **Replay**: `REPLAY_ENGINE_REVISION = '4.6.3.2'` com `formatVersion = 1`, mudança semântica documentada em `replayLogic.ts`, sem tolerância nova; `replayEngineRevision4631.test.ts` foi renomeado para `replayEngineRevision4632.test.ts`, a asserção de `logEvents` foi atualizada e a paridade de hash/cursor da Starf foi coberta.
   - Cobertura: `tests/integration/itemHandlers4632.test.ts` com 46 testes (um grupo RED→GREEN por item: limiares 25%/26%, consumo, propriedades, supressões, espelho, cursor do PRNG, crítico e PP) e um teste novo na revisão do replay. Validação: suíte completa com 86 arquivos e **611 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados. Smoke do playground em DEV com os seis casos de 4.6.3.2 em ✅ (64 linhas), zero ❌, zero `console.error`, zero requisições e porta liberada; desde 4.5 o runner não entra no bundle de produção.
   - Próximo item: 4.6.3.3.
-- [ ] **4.6.3.3 — Fechar a matriz de integração e cobertura final.**
-  - Smoke ampliado entre modos manual/IA/LLM mockado, Showdown/JSON/builder, replay e resumo, corrigindo lacunas comprovadas sem varredura indiscriminada.
+- [x] **4.6.3.3 — Fechar a matriz de integração e cobertura final.**
+  - **Matriz executada sem novas mecânicas**, em ambiente controlado e sem internet real: `tests/integration/finalIntegrationMatrix.test.ts` (13 fluxos representativos, todos aprovados) sobre `tests/integration/matrixHarness.ts`. Cinco fluxos cobertos: (1) P1 manual × P2 IA local com equipe aleatória determinística; (2) P1 IA × P2 IA local; (3) P1 manual × P2 IA com importação Showdown; (4) importação/exportação JSON e Team Builder preservados; (5) IA via LLM mockado, sem provedor externo real. Em cada fluxo aplicável foram verificados: turno completo, turno com troca/desmaio e substituição, uso de item com consumo de inventário, status e hazard de entrada, clima residual com tick único, Tera/Mega com exclusividade mantida, resumo coerente com os logs e replay exportado/reproduzido com os mesmos checkpoints, hash e cursor do PRNG.
+  - **Guarda de matriz**: `tests/integration/finalMatrixCoverageGuard.test.ts` (11 testes) fixa cada fluxo essencial, cada verificação transversal, a proibição de rede e de erros de console, o harness sem acesso a IA na reprodução, as telas sob demanda, acessibilidade/contraste, ciclo de vida do turno, a revisão do replay inalterada e o `testRunner` fora do bundle de produção.
+  - **Defeitos reais corrigidos com RED→GREEN**, todos nas camadas de teste/adaptação, sem alterar regra do jogo: (a) `matrixHarness` não gravava os eventos das ações principais — o replay reproduzido ficava vazia e a divergência de hash/cursor aparecia em todos os fluxos; (b) o harness não aplicava as habilidades de entrada na mesma ordem de `useBattleState.startBattle`/`ReplayPlayer`, provocando dois draws de divergência de PRNG entre ao vivo e reproduzido; (c) as ações de teste definiam `tieBreaker` manualmente, ao contrário de `handlePlayerAction`, o que fazia o coordenador sortear menos no ao vivo do que no replay — os construtores `matrixMoveAction`/`matrixSwitchAction`/`matrixItemAction` passaram a seguir o caminho real; (d) logs do passo `faint-switch` vinham vazios, então o checkpoint canônico agora carrega os logs do passo anterior e das trocas externas (hazard de entrada). Também foi ajustada a asserção de Tera/Mega ao valor real do campo (`undefined`, não `false`) e a busca pela mensagem canônica do Stealth Rock na entrada.
+  - **Nenhuma lacuna fora do escopo foi inventada nem encoberta**: a montagem de equipe aleatória depende da PokeAPI real (chamadas legítimas e esperadas do cliente, não uso de provedor de IA), e o fluxo 5 (LLM) permanece inteiramente mockado. `REPLAY_ENGINE_REVISION` continua `'4.6.3.2'` com `formatVersion = 1`.
+  - **Validação**: suíte completa com **88 arquivos e 635 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados. **Smoke do bundle de produção** (`NODE_ENV=production`, porta 50224, `assets/index-YtXIGPcI.js` sem `@vite/client`): batalha aleatória real executada por um turno completo (Turno 1 → 2, dano de 74, Paralisia e recuo aplicados, PP consumido, logs de 3 para 11), persistência/retomada via `localStorage` preservando identidade do ativo (`p1-slot-0`), nova batalha iniciada limpa (turno volta a 1, 3 logs iniciais), dark mode com contraste mínimo medido de 4,83:1 fora do cartão e 10,25:1/16,3:1 nos stats, carregamento sob demanda comprovado (`ReplayPlayer`, `TeamBuilderModal` e `ShowdownImportPanel` só entraram ao abrir as telas), `loadAndRunTests` ausente, **zero erros de console e zero chamadas externas fora da PokeAPI**, porta liberada.
+  - Próximo item: **roadmap concluído; novas correções entram como hotfix**. Commit: informado no resumo final após o push verificado em `origin/main`.
 
 ## Registro resumido da baseline
 
-- Última suíte integral informada: **86 arquivos, 611 testes aprovados e 0 `it.todo`**; o item 4.6.3.2 implementou Serviço de Quarto, Custap, Lansat, Leppa e Starf pelo caminho público, completou os metadados e manteve `REPLAY_ENGINE_REVISION = '4.6.3.2'`.
-- Próximo item do roadmap: **4.6.3.3 — fechar a matriz de integração e cobertura final**.
+- Última suíte integral informada: **88 arquivos, 635 testes aprovados e 0 `it.todo`**; o item 4.6.3.3 fechou a matriz final de integração e cobertura sem acrescentar mecânicas, corrigiu quatro defeitos reais de reprodução/hidratação no harness de teste e manteve `REPLAY_ENGINE_REVISION = '4.6.3.2'`.
+- **Roadmap concluído**; novas correções entram como hotfix.
 - `npm run lint`, `npm run build` e `git diff --check`: aprovados.
 - Auditoria do item 0.5: **17 → 0** ocorrências no total e **6 → 0** em produção; instalação por `npm ci` reproduzida sem alterações nos manifestos.
 - SHA dos itens 1.1 a 1.7 e dos itens 2.1/2.2/2.3/2.4/2.5 informados somente nos respectivos resumos finais após o push; último SHA registrado no roadmap: `baae8a606c37495f30810e2c646dbb234c75ac86` (item 0.4).

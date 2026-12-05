@@ -73,12 +73,27 @@ goto wait_server
 :server_ready
 echo Simulador disponivel em http://127.0.0.1:%PORT%/
 if /i "%SIMULATOR_NO_BROWSER%"=="1" goto finished
-start "" "http://127.0.0.1:%PORT%/"
+call :open_browser "http://127.0.0.1:%PORT%/"
 goto finished
+
+:open_browser
+set "SIMULATOR_URL=%~1"
+set "BROWSER="
+if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" set "BROWSER=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
+if not defined BROWSER if exist "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" set "BROWSER=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"
+if not defined BROWSER if exist "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe" set "BROWSER=%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"
+if defined BROWSER (
+    start "" "%BROWSER%" --new-window "%SIMULATOR_URL%"
+) else (
+    start "" "%SIMULATOR_URL%"
+)
+set "SIMULATOR_URL="
+set "BROWSER="
+exit /b 0
 
 :open_existing
 echo Reutilizando o simulador que ja estava aberto.
-if /i not "%SIMULATOR_NO_BROWSER%"=="1" start "" "http://127.0.0.1:3000/"
+if /i not "%SIMULATOR_NO_BROWSER%"=="1" call :open_browser "http://127.0.0.1:3000/"
 exit /b 0
 
 :finished
