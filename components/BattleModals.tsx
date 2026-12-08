@@ -9,6 +9,7 @@ import { ITEMS_DATA } from '../data/items';
 import { ABILITY_EFFECTS } from '../data/abilities';
 import { isSamePokemonInstance } from '../utils/pokemonIdentity';
 import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
+import { OpponentInfoPanel } from './OpponentInfoPanel';
 
 interface SwitchModalProps {
   player: 1 | 2;
@@ -43,7 +44,8 @@ export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentA
           Escolha um Pokémon ({player === 1 ? 'Jogador 1' : 'Jogador 2'})
           {aiHighlightId && <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded border border-amber-300 animate-pulse">IA escolhendo...</span>}
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="flex flex-col lg:flex-row gap-4 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:flex-1 min-w-0">
           {team.map((p, index) => {
             if (!p) return null;
             const isCurrent = isSamePokemonInstance(currentActive, p);
@@ -102,6 +104,8 @@ export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentA
               </button>
             );
           })}
+        </div>
+        <OpponentInfoPanel opponent={opponent} weather={weather} opponentAbility={currentActive?.ability} />
         </div>
         {canCancel && !aiHighlightId && (
           <button className="mt-6 w-full bg-gray-500 text-white font-bold py-3 rounded-lg hover:bg-gray-600" onClick={onCancel}>Cancelar</button>

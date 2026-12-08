@@ -325,9 +325,20 @@
   - **Validação**: suíte completa com **88 arquivos e 635 testes aprovados, 0 `it.todo`**; `npm run lint`, `npm run build` e `git diff --check` aprovados. **Smoke do bundle de produção** (`NODE_ENV=production`, porta 50224, `assets/index-YtXIGPcI.js` sem `@vite/client`): batalha aleatória real executada por um turno completo (Turno 1 → 2, dano de 74, Paralisia e recuo aplicados, PP consumido, logs de 3 para 11), persistência/retomada via `localStorage` preservando identidade do ativo (`p1-slot-0`), nova batalha iniciada limpa (turno volta a 1, 3 logs iniciais), dark mode com contraste mínimo medido de 4,83:1 fora do cartão e 10,25:1/16,3:1 nos stats, carregamento sob demanda comprovado (`ReplayPlayer`, `TeamBuilderModal` e `ShowdownImportPanel` só entraram ao abrir as telas), `loadAndRunTests` ausente, **zero erros de console e zero chamadas externas fora da PokeAPI**, porta liberada.
   - Próximo item: **roadmap concluído; novas correções entram como hotfix**. Commit: informado no resumo final após o push verificado em `origin/main`.
 
+## Hotfix pós-roadmap
+
+- [x] **UX-01 — Exibir dados e atributos do adversário no modal de troca.**
+  - `components/OpponentInfoPanel.tsx` (novo, auxiliar e sem estado) é renderizado por `SwitchModal` dentro do mesmo diálogo: `<aside role="complementary">` com `aria-label="Informações do adversário"`, sprite, nome, nível, tipos, PV atual/máximo, habilidade, item, Tipo Tera, status principal e ATK/DEF/SPA/SPD/VEL, com setas de estágio e equivalentes textuais.
+  - Reaproveita a prop `opponent` já recebida pelo modal, além de `weather` e `currentActive?.ability` para as regras da Ruína; nenhuma fonte de estado nova, nenhum golpe exibido, nenhum segundo diálogo e nenhum elemento interativo no painel.
+  - Atributos e listas usam as fontes já existentes (`getRawStat`, `HIDDEN_STATUSES` exportado de `PokemonCard`, `TYPE_NAMES_PT`, `ABILITY_EFFECTS`, `ITEMS_DATA` e `STATUS_TRANSLATIONS`); layout desktop com painel compacto ao lado e mobile abaixo da lista, preservando `max-h-[90vh]`/`overflow-y-auto`, foco inicial, focus trap, Escape, `canCancel` e seleção de substituto.
+  - Nenhuma alteração em motor, IA, replay, PRNG, logs ou regras; `REPLAY_ENGINE_REVISION` segue `'4.6.3.2'` e `formatVersion` permanece `1`.
+  - Cobertura: `tests/accessibility/switchModalOpponentPanel.test.tsx` (6 testes) para adversário completo, estágios/status, Mega/Tera, `opponent=null`, atualização ao trocar de adversário, foco/Escape e ausência de elementos interativos.
+  - Validação: 6/6 focados; suíte completa com 89 arquivos, 641 testes aprovados e 0 `it.todo`; `npm run lint`, `npm run build` e `git diff --check` aprovados.
+  - Smoke no bundle de produção (porta 63231, `assets/index-BZxzPoyt.js` sem `@vite/client`): troca voluntária e troca pós-desmaio abertas com o painel coincidindo com o card do adversário (Rapidash, 106/130, Fogo, Fugitivo, Tera Venenoso, ATK 135/DEF 82/SPA 80/SPD 109/VEL 147), escolhas de Deino e Chansey concluídas, layout desktop com o painel ao lado e mobile abaixo da lista sem overflow horizontal, contraste escuro medido acima de 11:1 e zero `[role=alert]`; porta liberada.
+
 ## Registro resumido da baseline
 
-- Última suíte integral informada: **88 arquivos, 635 testes aprovados e 0 `it.todo`**; o item 4.6.3.3 fechou a matriz final de integração e cobertura sem acrescentar mecânicas, corrigiu quatro defeitos reais de reprodução/hidratação no harness de teste e manteve `REPLAY_ENGINE_REVISION = '4.6.3.2'`.
+- Última suíte integral informada: **89 arquivos, 641 testes aprovados e 0 `it.todo`**; o hotfix UX-01 adicionou o painel do adversário no `SwitchModal` sem alterar mecânicas e manteve `REPLAY_ENGINE_REVISION = '4.6.3.2'`; o item 4.6.3.3 fechou a matriz final de integração e cobertura sem acrescentar mecânicas, corrigiu quatro defeitos reais de reprodução/hidratação no harness de teste e manteve a mesma revisão.
 - **Roadmap concluído**; novas correções entram como hotfix.
 - `npm run lint`, `npm run build` e `git diff --check`: aprovados.
 - Auditoria do item 0.5: **17 → 0** ocorrências no total e **6 → 0** em produção; instalação por `npm ci` reproduzida sem alterações nos manifestos.

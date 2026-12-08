@@ -20,7 +20,7 @@ interface PokemonCardProps {
 }
 
 // Lista de status internos que NÃO devem ser renderizados como badges na UI
-const HIDDEN_STATUSES = [
+export const HIDDEN_STATUSES = [
     // --- Relatados pelo Usuário / Visíveis Indevidamente ---
     'flinch',                 // Recuo (Efeito instantâneo)
     'heal',                   // Cura (Efeito instantâneo)
