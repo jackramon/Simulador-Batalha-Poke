@@ -89,7 +89,7 @@ export const OpponentInfoPanel: React.FC<OpponentInfoPanelProps> = ({ opponent, 
       role="complementary"
       aria-label="Informações do adversário"
       data-testid="opponent-info-panel"
-      className="w-full lg:w-60 shrink-0 bg-red-50 dark:bg-red-950/60 border-2 border-red-200 dark:border-red-900 rounded-xl p-3"
+      className="w-full sm:w-80 lg:w-[19rem] lg:shrink-0 lg:sticky lg:top-0 bg-red-50 dark:bg-red-950/60 border-2 border-red-200 dark:border-red-900 rounded-xl p-3"
     >
       <h4 className="text-xs font-black text-red-700 dark:text-red-300 uppercase tracking-wide mb-2">
         Adversário
@@ -103,7 +103,7 @@ export const OpponentInfoPanel: React.FC<OpponentInfoPanelProps> = ({ opponent, 
           onError={(e) => { if (opponent?.fallbackUrls?.[0]) e.currentTarget.src = opponent.fallbackUrls[0]; }}
         />
         <div className="min-w-0">
-          <div className="font-bold text-sm text-gray-800 dark:text-slate-100 truncate" title={opponent?.name ?? 'Pokémon'}>
+          <div className="font-bold text-sm text-gray-800 dark:text-slate-100 break-words" title={opponent?.name ?? 'Pokémon'}>
             {opponent?.name ?? 'Pokémon'}
           </div>
           <div className="text-[11px] text-gray-600 dark:text-slate-300">Nv. {opponent?.level || 50}</div>
@@ -126,13 +126,13 @@ export const OpponentInfoPanel: React.FC<OpponentInfoPanelProps> = ({ opponent, 
       </div>
 
       {opponent?.ability && (
-        <div className="text-[11px] text-purple-700 dark:text-purple-300 font-medium truncate" title={ABILITY_EFFECTS[opponent.ability]?.desc || ''}>
+        <div className="text-[11px] text-purple-700 dark:text-purple-300 font-medium break-words" title={ABILITY_EFFECTS[opponent.ability]?.desc || ''}>
           Hab: {ABILITY_EFFECTS[opponent.ability]?.name || opponent.ability}
         </div>
       )}
 
       {opponent?.heldItem && (
-        <div className="text-[11px] text-amber-700 dark:text-amber-300 font-medium truncate" title={ITEMS_DATA[opponent.heldItem]?.desc || ''}>
+        <div className="text-[11px] text-amber-700 dark:text-amber-300 font-medium break-words" title={ITEMS_DATA[opponent.heldItem]?.desc || ''}>
           Item: {ITEMS_DATA[opponent.heldItem]?.name || opponent.heldItem}
         </div>
       )}

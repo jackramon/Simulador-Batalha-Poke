@@ -30,6 +30,23 @@ export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentA
     onCancel,
   });
 
+  // O diálogo é a camada ativa: o fundo da batalha não deve rolar
+  // horizontalmente enquanto a escolha de substituto está aberta.
+  React.useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const body = document.body;
+    const root = document.documentElement;
+    if (!body || !root || !body.style || !root.style) return;
+    const previousBodyOverflowX = body.style.overflowX;
+    const previousRootOverflowX = root.style.overflowX;
+    body.style.overflowX = 'hidden';
+    root.style.overflowX = 'hidden';
+    return () => {
+      body.style.overflowX = previousBodyOverflowX;
+      root.style.overflowX = previousRootOverflowX;
+    };
+  }, []);
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
       <div
@@ -38,14 +55,14 @@ export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentA
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border-4 border-indigo-200"
+        className="bg-white p-4 sm:p-6 rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-y-auto border-4 border-indigo-200"
       >
         <h3 id={titleId} className="text-2xl font-bold mb-4 text-gray-800 flex items-center gap-2">
           Escolha um Pokémon ({player === 1 ? 'Jogador 1' : 'Jogador 2'})
           {aiHighlightId && <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded border border-amber-300 animate-pulse">IA escolhendo...</span>}
         </h3>
         <div className="flex flex-col lg:flex-row gap-4 items-start">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:flex-1 min-w-0">
+        <div className="grid grid-cols-1 md:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-4 w-full lg:w-auto lg:flex-1 lg:min-w-0">
           {team.map((p, index) => {
             if (!p) return null;
             const isCurrent = isSamePokemonInstance(currentActive, p);
@@ -75,24 +92,24 @@ export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentA
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-start">
-                    <div className="font-bold text-gray-800 truncate">
+                    <div className="font-bold text-gray-800 break-words">
                         {p.name ?? 'Pokémon'}
                         <span className="text-sm text-gray-500 font-normal ml-1">Lv. {p.level || 50}</span>
                     </div>
-                    {matchup && <span className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${matchup.class}`}>{matchup.text}</span>}
+                    {matchup && <span className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ${matchup.class}`}>{matchup.text}</span>}
                   </div>
                   <div className="text-sm text-gray-600">PV: {p.hp ?? 0}/{p.maxHP ?? 0} | Vel: {getRawStat(p, 'speed', weather)}</div>
                   
                   {/* Item Display */}
                   {p.heldItem && (
-                    <div className="text-xs text-amber-600 font-medium truncate">
+                    <div className="text-xs text-amber-600 font-medium break-words">
                       Item: {ITEMS_DATA[p.heldItem]?.name || p.heldItem}
                     </div>
                   )}
 
                   {/* Ability Display */}
                   {p.ability && (
-                    <div className="text-xs text-purple-600 font-medium truncate" title={ABILITY_EFFECTS[p.ability]?.desc || ''}>
+                    <div className="text-xs text-purple-600 font-medium break-words" title={ABILITY_EFFECTS[p.ability]?.desc || ''}>
                       Hab: {ABILITY_EFFECTS[p.ability]?.name || p.ability}
                     </div>
                   )}
