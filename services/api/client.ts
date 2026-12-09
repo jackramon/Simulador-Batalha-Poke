@@ -126,7 +126,7 @@ export async function fetchRawPokemonData(identifier: string | number): Promise<
 }
 
 export async function fetchMoveDetails(moveUrl: string): Promise<Move | null> {
-  const cacheKey = `move_details_${moveUrl}`;
+  const cacheKey = `move_details_v2_${moveUrl}`;
   const cachedMove = await getFromCache<Move>(cacheKey);
   if (cachedMove && cachedMove.name) {
       // Force update translations from current dictionary to fix cached untranslated moves

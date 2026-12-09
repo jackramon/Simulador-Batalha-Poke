@@ -28,10 +28,12 @@ export const REPLAY_FORMAT_VERSION = 1;
 // Lansat Berry (Foco de Energia +2 ao usar o mecanismo de crítico existente), Leppa Berry
 // (restaura 10 PP quando o uso zera o PP, inclusive no erro de precisão), Starf Berry (+2 em
 // um atributo aleatório com exatamente um draw do PRNG) e Room Service (-1 Velocidade e
-// consumo quando a Sala Mágica é ativada). Replays gravados em revisões anteriores foram
-// produzidos com as regras antigas e podem divergir na reprodução: a divergência é real e
-// continua sendo reportada, sem tolerância que a esconda.
-export const REPLAY_ENGINE_REVISION = '4.6.3.2';
+// consumo quando a Sala Mágica é ativada). A 4.6.4 implementou o recuo de Light of Ruin
+// (metade do dano aplicado no alvo, respeitando Magic Guard/Rock Head e Reckless) pelo
+// mesmo caminho genérico de recuo já usado pelos demais golpes. Replays gravados em revisões
+// anteriores foram produzidos com as regras antigas e podem divergir na reprodução: a
+// divergência é real e continua sendo reportada, sem tolerância que a esconda.
+export const REPLAY_ENGINE_REVISION = '4.6.4';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.

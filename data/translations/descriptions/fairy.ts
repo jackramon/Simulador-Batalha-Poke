@@ -20,5 +20,6 @@ export const fairyDescriptions: Record<string, string> = {
   'aromatic-mist': 'Aumenta a Defesa Especial de um aliado (ou do usuário em 1v1) com um aroma misterioso.',
   'crafty-shield': 'Protege o usuário e aliados de movimentos de status. A chance de sucesso cai se usado em sucessão.',
   'strange-steam': 'O usuário lança um vapor estranho que pode confundir o alvo.',
-  'springtide-storm': 'O usuário ataca com ventos fortes. Pode reduzir o Ataque do alvo. Se usado por Enamorus Therian, a redução é garantida.'
+  'springtide-storm': 'O usuário ataca com ventos fortes. Pode reduzir o Ataque do alvo. Se usado por Enamorus Therian, a redução é garantida.',
+  'light-of-ruin': 'O usuário libera uma luz arrasadora, mas sofre dano igual à metade do dano causado no alvo.'
 };

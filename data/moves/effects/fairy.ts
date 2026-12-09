@@ -14,4 +14,5 @@ export const fairyEffects = {
   'strange-steam': { status: 'strange-steam-effect', chance: 20 },
   'draining-kiss': { status: 'drain', chance: 100 },
   'springtide-storm': { status: 'springtide-storm', chance: 30 },
+  'light-of-ruin': { status: 'recoil', chance: 100 },
 };

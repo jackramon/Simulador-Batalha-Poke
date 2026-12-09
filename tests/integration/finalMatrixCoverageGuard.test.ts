@@ -102,8 +102,8 @@ describe('guarda da matriz final de integração', () => {
 
   it('não altera a revisão do replay nesta rodada sem mudança semântica', () => {
     const source = read('services/replayLogic.ts');
-    // A matriz não acrescenta mecânica: a revisão permanece a da 4.6.3.2.
-    expect(source).toMatch(/REPLAY_ENGINE_REVISION = '4\.6\.3\.2'/);
+    // A matriz não acrescenta mecânica: a revisão segue a última mudança semântica.
+    expect(source).toMatch(/REPLAY_ENGINE_REVISION = '4\.6\.4'/);
     expect(source).toMatch(/REPLAY_FORMAT_VERSION = 1/);
   });
 

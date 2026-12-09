@@ -113,7 +113,7 @@ export const GRASSY_REDUCED_MOVES = [
 export const DAMAGE_RECOIL_MOVES: Record<string, number> = {
     'take-down': 0.25, 'double-edge': 0.33, 'submission': 0.25, 'volt-tackle': 0.33,
     'flare-blitz': 0.33, 'brave-bird': 0.33, 'wood-hammer': 0.33, 'head-smash': 0.5,
-    'wild-charge': 0.25, 'head-charge': 0.25, 'wave-crash': 0.33
+    'wild-charge': 0.25, 'head-charge': 0.25, 'wave-crash': 0.33, 'light-of-ruin': 0.5
 };
 
 export const HP_RECOIL_MOVES: Record<string, number> = {
