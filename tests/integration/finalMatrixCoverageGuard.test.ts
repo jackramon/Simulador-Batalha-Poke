@@ -104,7 +104,7 @@ describe('guarda da matriz final de integração', () => {
       const source = read('services/replayLogic.ts');
       // A matriz não acrescenta mecânica; esta guarda acompanha a última revisão
       // semântica definida por um hotfix e deve ser atualizada quando o motor mudar.
-      expect(source).toMatch(/REPLAY_ENGINE_REVISION = '4\.6\.6'/);
+      expect(source).toMatch(/REPLAY_ENGINE_REVISION = '4\.6\.7'/);
       expect(source).toMatch(/REPLAY_FORMAT_VERSION = 1/);
     });
 

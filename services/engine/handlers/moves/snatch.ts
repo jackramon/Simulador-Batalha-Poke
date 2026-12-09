@@ -13,7 +13,7 @@ const SNATCHABLE_MOVES = [
     'barrier', 'light-screen', 'reflect', 'mist', 'safeguard', 'magnet-rise', 
     'substitute', 'shell-smash', 'coil', 'bulk-up', 'calm-mind', 'nasty-plot', 
     'dragon-dance', 'rock-polish', 'hone-claws', 'quiver-dance', 'work-up', 
-    'belly-drum', 'amnesia', 'acid-armor', 'iron-defense', 'cosmic-power', 
+    'belly-drum', 'amnesia', 'acid-armor', 'iron-defense', 'shelter', 'cosmic-power',
     'autotomize', 'shift-gear', 'stockpile', 'ingrain', 'aqua-ring', 'lucky-chant',
     'purify', 'shore-up', 'strengthen', 'stuff-cheeks', 'clangorous-soul', 'no-retreat',
     'victory-dance', 'take-heart', 'tidy-up', 'spicy-extract', 'fillet-away',

@@ -241,7 +241,7 @@ describe('Frenesi (Berserk)', () => {
         const checkpoint = withCheckpoint.checkpoints!.find(entry => entry.turn === 1)!;
         expect(hashBattleReplayState(replayed.finalState)).toBe(checkpoint.stateHash);
         expect(replayed.randomDraws).toBe(checkpoint.prngState.cursor);
-        expect(REPLAY_ENGINE_REVISION).toBe('4.6.6');
+        expect(REPLAY_ENGINE_REVISION).toBe('4.6.7');
     });
 
     it('respeita o teto de +6 no Atq. Especial', () => {

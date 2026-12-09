@@ -8,5 +8,5 @@ export const steelMoves: Record<string, string> = {
   'anchor-shot': 'Tiro de Âncora', 'metal-burst': 'Explosão Metálica', 'double-iron-bash': 'Pancada Dupla de Aço',
   'autotomize': 'Autotomizar', 'doom-desire': 'Desejo Fatal', 'magnet-bomb': 'Bomba Magnética',
   'gigaton-hammer': 'Martelo Gigaton', 'hard-press': 'Prensa Dura', 'shift-gear': 'Engrenagem',
-  'gear-grind': 'Engrenagem Moedora'
+  'gear-grind': 'Engrenagem Moedora', 'shelter': 'Abrigo'
 };

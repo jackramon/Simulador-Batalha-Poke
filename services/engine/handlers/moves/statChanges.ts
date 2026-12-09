@@ -142,7 +142,7 @@ export function applyMoveStatChange(
                 'acid-spray', 'screech', 'minimize', 'swagger', 'charm', 'feather-dance',
                 'overheat', 'draco-meteor', 'leaf-storm', 'fleur-cannon', 'psycho-boost',
                 'captivate', 'sweet-scent', 'stuff-cheeks', 'eerie-impulse', 'acupressure',
-                'seed-flare', 'spin-out'
+                'seed-flare', 'spin-out', 'shelter'
             ];
             const plusThreeMoves = ['cotton-guard', 'tail-glow'];
             

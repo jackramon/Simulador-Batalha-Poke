@@ -27,5 +27,6 @@ export const steelDescriptions: Record<string, string> = {
   'gigaton-hammer': 'O usuário ataca com um martelo gigante. Não pode ser usado duas vezes seguidas.',
   'hard-press': 'O usuário esmaga o alvo com seu corpo. Quanto mais HP o alvo tiver, maior o dano.',
   'shift-gear': 'O usuário gira suas engrenagens. Aumenta o Ataque e aumenta muito a Velocidade.',
-  'gear-grind': 'O usuário ataca lançando duas engrenagens de aço no alvo.'
+  'gear-grind': 'O usuário ataca lançando duas engrenagens de aço no alvo.',
+  'shelter': 'O usuário torna sua pele tão dura quanto um escudo de ferro, aumentando drasticamente a Defesa.'
 };

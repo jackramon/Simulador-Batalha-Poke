@@ -13,13 +13,14 @@ import { createBattlePRNGState } from '../../utils/prng';
 import { createBattleState, createMove, createPokemon } from '../factories';
 import { createBattleConfig, runCoordinatorTurn } from './coordinator.helpers';
 
-// 4.6.6 — Frenesi (Berserk) passou a alterar o resultado pelo pipeline público: golpe de dano
-// que reduz o HP do portador a metade ou menos aumenta o Atq. Especial em um estágio.
+// 4.6.7 — Shelter passou a alterar o resultado pelo caminho público de status: o golpe
+// eleva a Defesa do usuário em 2 estágios (magnitude da lista de statChanges), então o
+// dano recebido depois muda e os checkpoints de batalhas com Shelter são diferentes.
 // A revisão semântica registra a mudança de regra; replays antigos podem divergir e a
 // divergência continua sendo reportada como real.
 // formatVersion permanece 1: o formato do arquivo não mudou.
 
-const SEED = 466131;
+const SEED = 467001;
 
 const CONFIG = createBattleConfig({
   forceAccuracyOutcome: 'hit',
@@ -28,78 +29,79 @@ const CONFIG = createBattleConfig({
 });
 
 const buildTeams = () => {
-  const lightOfRuin = createMove({
-    name: 'light-of-ruin',
-    displayName: 'Luz da Ruína',
-    type: 'fairy',
-    power: 140,
+  const shelter = createMove({
+    name: 'shelter',
+    displayName: 'Abrigo',
+    type: 'steel',
+    power: 0,
     accuracy: 100,
-    isStatus: false,
-    damageClass: 'special',
-    uses: 5,
-    maxUses: 5,
-    pp: 5,
-    recoilType: 'damage',
-    recoilValue: 0.5,
-    effect: { status: 'recoil', chance: 100 },
+    isStatus: true,
+    damageClass: 'status',
+    priority: 0,
+    uses: 10,
+    maxUses: 10,
+    pp: 10,
+    effect: { status: 'defense-up', chance: 100 },
   });
   const control = createMove({
     name: 'golpe-de-controle',
     displayName: 'Golpe de Controle',
-    type: 'normal',
-    power: 40,
+    type: 'fighting',
+    power: 100,
     accuracy: 100,
+    isStatus: false,
     damageClass: 'physical',
     uses: 10,
     maxUses: 10,
   });
   const attacker = createPokemon({
-    id: 669,
-    name: 'Floette Eterna',
+    id: 705,
+    name: 'Goodra de Hisui',
     ability: 'synchronize',
-    types: ['fairy'],
+    types: ['dragon', 'steel'],
     hp: 400,
     maxHP: 400,
-    spAttackStat: 150,
-    spDefenseStat: 80,
-    defenseStat: 80,
-    speedStat: 120,
-    moves: [lightOfRuin],
+    attackStat: 80,
+    defenseStat: 100,
+    spAttackStat: 110,
+    spDefenseStat: 110,
+    speedStat: 60,
+    moves: [shelter],
   });
   const target = createPokemon({
-    id: 670,
-    name: 'Alvo',
+    id: 212,
+    name: 'Atacante',
     ability: 'synchronize',
-    types: ['grass'],
-    hp: 500,
-    maxHP: 500,
-    attackStat: 80,
+    types: ['fighting'],
+    hp: 300,
+    maxHP: 300,
+    attackStat: 200,
     defenseStat: 80,
     spDefenseStat: 80,
-    speedStat: 60,
+    speedStat: 100,
     moves: [control],
   });
 
-  return { lightOfRuin, control, attacker, target };
+  return { shelter, control, attacker, target };
 };
 
-describe('4.6.6 revisão semântica do replay', () => {
+describe('4.6.7 revisão semântica do replay', () => {
   it('avança a revisão do motor sem mudar o formato', () => {
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.6');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.7');
     expect(REPLAY_FORMAT_VERSION).toBe(1);
   });
 
-  it('reproduz estado final, hash e cursores idênticos com Light of Ruin', () => {
-    const { lightOfRuin, control, attacker, target } = buildTeams();
+  it('reproduz estado final, hash e cursores idênticos com Shelter', () => {
+    const { shelter, control, attacker, target } = buildTeams();
 
     const liveState = createBattleState([attacker], [target], {
       prngState: createBattlePRNGState(SEED),
     });
     const replay = createBattleReplay(liveState, CONFIG, SEED);
-    expect(replay.engineRevision).toBe('4.6.6');
+    expect(replay.engineRevision).toBe('4.6.7');
 
     const liveActions = {
-      p1Action: { type: 'move', data: lightOfRuin, user: attacker, playerNum: 1 } as Action,
+      p1Action: { type: 'move', data: shelter, user: attacker, playerNum: 1 } as Action,
       p2Action: { type: 'move', data: control, user: target, playerNum: 2 } as Action,
     };
     const live = runCoordinatorTurn({
@@ -109,7 +111,7 @@ describe('4.6.6 revisão semântica do replay', () => {
       config: CONFIG,
     });
 
-    expect(live.finalState.currentPokemon2!.hp).toBeLessThan(500);
+    expect(live.finalState.currentPokemon1!.statStages.defense).toBe(2);
     expect(live.finalState.currentPokemon1!.hp).toBeLessThan(400);
 
     const withCheckpoint = appendReplayCheckpoint(replay, 1, live.finalState);
@@ -123,7 +125,7 @@ describe('4.6.6 revisão semântica do replay', () => {
       actionType: 'move',
       actorId: 1,
       actorInstanceId: attacker.instanceId,
-      moveId: 'light-of-ruin',
+      moveId: 'shelter',
     };
     const p2Event: BattleReplayEvent = {
       turn: 1,
@@ -148,10 +150,11 @@ describe('4.6.6 revisão semântica do replay', () => {
     const checkpoint = withCheckpoint.checkpoints!.find(entry => entry.turn === 1)!;
     expect(hashBattleReplayState(replayed.finalState)).toBe(checkpoint.stateHash);
     expect(replayed.randomDraws).toBe(checkpoint.prngState.cursor);
+    expect(replayed.finalState.currentPokemon1!.statStages.defense).toBe(2);
   });
 
   it('a nova revisão não tolera divergência real', () => {
-    const { lightOfRuin, control, attacker, target } = buildTeams();
+    const { shelter, control, attacker, target } = buildTeams();
     const liveState = createBattleState([attacker], [target], {
       prngState: createBattlePRNGState(SEED),
     });
@@ -159,7 +162,7 @@ describe('4.6.6 revisão semântica do replay', () => {
     const live = runCoordinatorTurn({
       seed: SEED,
       initialState: liveState,
-      p1Action: { type: 'move', data: lightOfRuin, user: attacker, playerNum: 1 } as Action,
+      p1Action: { type: 'move', data: shelter, user: attacker, playerNum: 1 } as Action,
       p2Action: { type: 'move', data: control, user: target, playerNum: 2 } as Action,
       config: CONFIG,
     });

@@ -33,10 +33,13 @@ export const REPLAY_FORMAT_VERSION = 1;
 // mesmo caminho genérico de recuo já usado pelos demais golpes. A 4.6.6 implementou Frenesi
 // (Berserk): o golpe de dano que reduz o HP do portador a metade ou menos aumenta o Atq.
 // Especial em um estágio, com o HP medido imediatamente após o dano, antes de restauração de
-// itens, sem dano indireto e respeitando supressões. Replays gravados em revisões
+// itens, sem dano indireto e respeitando supressões. A 4.6.7 implementou Shelter pelo caminho
+// genérico de status: o golpe eleva a Defesa do usuário em 2 estágios (magnitude da lista de
+// `applyMoveStatChange`), é roubável pelo Snatch e sofre inversão do Do Contra, mudando o dano
+// recebido depois do uso. Replays gravados em revisões
 // anteriores foram produzidos com as regras antigas e podem divergir na reprodução: a
 // divergência é real e continua sendo reportada, sem tolerância que a esconda.
-export const REPLAY_ENGINE_REVISION = '4.6.6';
+export const REPLAY_ENGINE_REVISION = '4.6.7';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.

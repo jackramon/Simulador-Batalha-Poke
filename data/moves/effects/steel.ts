@@ -17,4 +17,5 @@ export const steelEffects = {
   'doom-desire': { status: 'doom-desire', chance: 100 },
   'magnet-bomb': { status: 'always-hit', chance: 100 },
   'shift-gear': { status: 'shift-gear', chance: 100 },
+  'shelter': { status: 'defense-up', chance: 100 },
 };
