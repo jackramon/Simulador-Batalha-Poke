@@ -136,6 +136,13 @@ export async function fetchMoveDetails(moveUrl: string): Promise<Move | null> {
       if (MOVE_DESCRIPTIONS[cachedMove.name]) {
           cachedMove.description = MOVE_DESCRIPTIONS[cachedMove.name];
       }
+      // Atualiza também o efeito local a partir do dicionário atual: um registro antigo,
+      // gravado sem o rótulo visual do golpe, passa a exibi-lo sem novo fetch. As traduções,
+      // o PP da PokeAPI e os demais campos já existentes são preservados.
+      const currentEffect = MOVE_EFFECTS[cachedMove.name];
+      if (currentEffect) {
+          cachedMove.effect = currentEffect;
+      }
       return cachedMove;
   }
 

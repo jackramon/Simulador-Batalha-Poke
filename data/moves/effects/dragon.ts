@@ -13,4 +13,5 @@ export const dragonEffects = {
   'eternabeam': { status: 'recharge', chance: 100 },
   'dragon-hammer': { status: 'none', chance: 0 },
   'dragon-cheer': { status: 'dragon-cheer', chance: 100 },
+  'spacial-rend': { status: 'high-crit', chance: 100 },
 };

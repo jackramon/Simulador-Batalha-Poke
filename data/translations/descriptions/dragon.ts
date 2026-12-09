@@ -22,5 +22,6 @@ export const dragonDescriptions: Record<string, string> = {
   'core-enforcer': 'Se o usuário atacar depois do alvo, a habilidade do alvo é anulada.',
   'dragon-energy': 'Converte força vital em poder. Quanto menos HP o usuário tiver, menor o poder.',
   'dragon-hammer': 'O usuário usa seu corpo como um martelo para atacar o alvo.',
-  'dragon-cheer': 'O usuário solta um grito que aumenta a chance de acerto crítico dos aliados. Dragões recebem um bônus maior.'
+  'dragon-cheer': 'O usuário solta um grito que aumenta a chance de acerto crítico dos aliados. Dragões recebem um bônus maior.',
+  'spacial-rend': 'O usuário rasga o oponente junto do espaço ao redor dele. Tem alta chance de acerto crítico.'
 };
