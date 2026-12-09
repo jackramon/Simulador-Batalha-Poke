@@ -100,12 +100,13 @@ describe('guarda da matriz final de integração', () => {
     }
   });
 
-  it('não altera a revisão do replay nesta rodada sem mudança semântica', () => {
-    const source = read('services/replayLogic.ts');
-    // A matriz não acrescenta mecânica: a revisão segue a última mudança semântica.
-    expect(source).toMatch(/REPLAY_ENGINE_REVISION = '4\.6\.4'/);
-    expect(source).toMatch(/REPLAY_FORMAT_VERSION = 1/);
-  });
+  it('mantém a revisão semântica atual do replay rastreada', () => {
+      const source = read('services/replayLogic.ts');
+      // A matriz não acrescenta mecânica; esta guarda acompanha a última revisão
+      // semântica definida por um hotfix e deve ser atualizada quando o motor mudar.
+      expect(source).toMatch(/REPLAY_ENGINE_REVISION = '4\.6\.6'/);
+      expect(source).toMatch(/REPLAY_FORMAT_VERSION = 1/);
+    });
 
   it('mantém o testRunner fora do bundle de produção', () => {
     const entry = read('index.tsx');

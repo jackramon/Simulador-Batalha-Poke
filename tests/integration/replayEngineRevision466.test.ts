@@ -13,12 +13,13 @@ import { createBattlePRNGState } from '../../utils/prng';
 import { createBattleState, createMove, createPokemon } from '../factories';
 import { createBattleConfig, runCoordinatorTurn } from './coordinator.helpers';
 
-// 4.6.4 — Light of Ruin passou a alterar o resultado pelo caminho público (recuo de dano
-// pela metade do dano aplicado). A revisão semântica registra a mudança de regra; replays
-// antigos podem divergir e a divergência continua sendo reportada como real.
+// 4.6.6 — Frenesi (Berserk) passou a alterar o resultado pelo pipeline público: golpe de dano
+// que reduz o HP do portador a metade ou menos aumenta o Atq. Especial em um estágio.
+// A revisão semântica registra a mudança de regra; replays antigos podem divergir e a
+// divergência continua sendo reportada como real.
 // formatVersion permanece 1: o formato do arquivo não mudou.
 
-const SEED = 464131;
+const SEED = 466131;
 
 const CONFIG = createBattleConfig({
   forceAccuracyOutcome: 'hit',
@@ -82,9 +83,9 @@ const buildTeams = () => {
   return { lightOfRuin, control, attacker, target };
 };
 
-describe('4.6.4 revisão semântica do replay', () => {
+describe('4.6.6 revisão semântica do replay', () => {
   it('avança a revisão do motor sem mudar o formato', () => {
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.4');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.6');
     expect(REPLAY_FORMAT_VERSION).toBe(1);
   });
 
@@ -95,7 +96,7 @@ describe('4.6.4 revisão semântica do replay', () => {
       prngState: createBattlePRNGState(SEED),
     });
     const replay = createBattleReplay(liveState, CONFIG, SEED);
-    expect(replay.engineRevision).toBe('4.6.4');
+    expect(replay.engineRevision).toBe('4.6.6');
 
     const liveActions = {
       p1Action: { type: 'move', data: lightOfRuin, user: attacker, playerNum: 1 } as Action,

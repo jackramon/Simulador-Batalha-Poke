@@ -15,6 +15,7 @@ export const GROUP_A_C: Record<string, any> = {
   'bad-dreams': { name: 'Pesadelos', type: 'passive', desc: 'Reduz o HP dos oponentes adormecidos ao final do turno.' },
   'ball-fetch': { name: 'Busca-Bola', type: 'passive', desc: 'Se não tiver item, pode recuperar uma Pokébola falha.' },
   'battery': { name: 'Bateria', type: 'passive', desc: 'Aumenta o poder dos movimentos especiais dos aliados.' },
+  'berserk': { name: 'Frenesi', type: 'onHit', desc: 'Aumenta o Atq. Especial quando um golpe reduz o HP do portador à metade ou menos.' },
   'battle-armor': { name: 'Armadura de Batalha', type: 'immunity', value: 'critical', desc: 'Protege contra acertos críticos.' },
   'battle-bond': { name: 'Laço de Batalha', type: 'passive', desc: 'Aumenta Atk, Atq. Esp. e Vel. ao nocautear um oponente (uma vez por batalha).' },
   'beads-of-ruin': { name: 'Contas da Ruína', type: 'passive', desc: 'Reduz a Defesa Especial de todos os outros Pokémon em 25%.' },

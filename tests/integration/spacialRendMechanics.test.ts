@@ -253,6 +253,6 @@ describe('Spacial Rend', () => {
 
     expect(hashWithEnglishLabels).toBe(hashWithPortugueseLabels);
     expect(REPLAY_FORMAT_VERSION).toBe(1);
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.4');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.6');
   });
 });

@@ -35,6 +35,7 @@ import * as GoodAsGold from './handlers/abilities/good_as_gold';
 import * as WonderSkin from './handlers/abilities/wonder_skin';
 import * as Magician from './handlers/abilities/magician';
 import * as ToxicChain from './handlers/abilities/toxic_chain';
+import * as Berserk from './handlers/abilities/berserk';
 import * as Refrigerate from './handlers/abilities/refrigerate';
 import * as Pixilate from './handlers/abilities/pixilate';
 import * as LiquidVoice from './handlers/abilities/liquid_voice';
@@ -619,6 +620,8 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
         }
 
         let appliedDamage = 0;
+        // Captura o HP antes de aplicar o dano para habilidades ativadas no acerto.
+        const hpBeforeHit = defender.hp;
 
         if (!hitLandsOnPokemon) {
             hitSubstituteOnLastHit = true;
@@ -635,9 +638,8 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
             }
         } else {
             hitSubstituteOnLastHit = false;
-            const prevHp = defender.hp;
             defender.hp = Math.max(0, defender.hp - damage);
-            appliedDamage = prevHp - defender.hp;
+            appliedDamage = hpBeforeHit - defender.hp;
         }
 
         // --- WEAKNESS POLICY ---
@@ -646,6 +648,8 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
             WeaknessPolicy.handleWeaknessPolicy(defender, finalMultiplier, appliedDamage, logs, state);
             // O balão estoura ao ser atingido por um movimento de dano aplicável.
             if (appliedDamage > 0) AirBalloon.handleAirBalloonPop(defender, logs);
+            // Berserk precisa do HP exatamente após o dano, antes de restauração de itens.
+            if (appliedDamage > 0) Berserk.handleBerserk(defender, attacker, move, hpBeforeHit, logs, state);
         }
 
         // --- SFX HOOK ---
