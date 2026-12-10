@@ -99,7 +99,7 @@ export const OpponentInfoPanel: React.FC<OpponentInfoPanelProps> = ({ opponent, 
         <img
           src={opponent?.spriteUrl ?? ''}
           alt={opponent?.name ?? 'Pokémon'}
-          className="w-12 h-12 bg-white rounded-full object-contain border border-red-200 dark:border-red-800 p-0.5"
+          className="w-12 h-12 bg-white dark:bg-slate-800 rounded-full object-contain border border-red-200 dark:border-red-800 p-0.5"
           onError={(e) => { if (opponent?.fallbackUrls?.[0]) e.currentTarget.src = opponent.fallbackUrls[0]; }}
         />
         <div className="min-w-0">

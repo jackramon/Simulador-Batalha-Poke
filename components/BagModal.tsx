@@ -155,14 +155,14 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
   };
 
   const renderTabs = () => (
-    <div className="flex justify-around mb-4 border-b pb-2" role="tablist" aria-label="Categorias da mochila">
+    <div className="flex justify-around mb-4 border-b border-gray-200 dark:border-slate-600 pb-2" role="tablist" aria-label="Categorias da mochila">
       {(['medicine', 'battle-item', 'berry', 'held'] as BagCategory[]).map(cat => (
         <button
           key={cat}
           type="button"
           role="tab"
           aria-selected={activeCategory === cat}
-          className={`px-3 py-1 font-bold rounded-t-lg transition-colors text-sm sm:text-base ${activeCategory === cat ? 'bg-indigo-600 text-white' : 'text-gray-500 hover:bg-gray-200'}`}
+          className={`px-3 py-1 font-bold rounded-t-lg transition-colors text-sm sm:text-base ${activeCategory === cat ? 'bg-indigo-600 text-white' : 'text-gray-500 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700'}`}
           onClick={() => { 
               if (aiSelection) return;
               setActiveCategory(cat); setView('list'); setSelectedItem(null); setSelectedTargetPokemon(null);
@@ -177,7 +177,7 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
   const renderList = () => (
     <div className="grid grid-cols-1 gap-2 max-h-[300px] overflow-y-auto">
       {filteredItems.length === 0 ? (
-        <p className="text-center text-gray-500 py-8">Nenhum item nesta categoria.</p>
+        <p className="text-center text-gray-500 dark:text-slate-300 py-8">Nenhum item nesta categoria.</p>
       ) : (
         filteredItems.map(item => {
             const isAiSelected = aiSelection?.itemId === item.id;
@@ -187,12 +187,12 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                 key={item.id}
                 disabled={!!aiSelection}
                 aria-label={`${ITEMS_DATA[item.id]?.name || item.id}, quantidade ${item.quantity}`}
-                className={`w-full text-left flex justify-between items-center p-3 border rounded-lg transition-colors group ${isAiSelected ? 'bg-yellow-100 border-yellow-400 ring-2 ring-yellow-400' : 'hover:bg-indigo-50 cursor-pointer'}`}
+                className={`w-full text-left flex justify-between items-center p-3 border rounded-lg transition-colors group dark:border-slate-600 ${isAiSelected ? 'bg-yellow-100 border-yellow-400 ring-2 ring-yellow-400 dark:bg-yellow-900/40 dark:border-yellow-500 dark:ring-yellow-500' : 'bg-white dark:bg-slate-700 hover:bg-indigo-50 dark:hover:bg-slate-600 cursor-pointer'}`}
                 onClick={() => handleItemClick(item)}
               >
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0 relative overflow-hidden border border-gray-200 group-hover:border-indigo-300">
-                        <span className="text-xs font-bold text-gray-400 absolute">{ITEMS_DATA[item.id]?.name.charAt(0)}</span>
+                    <div className="w-10 h-10 bg-gray-100 dark:bg-slate-600 rounded-full flex items-center justify-center flex-shrink-0 relative overflow-hidden border border-gray-200 dark:border-slate-500 group-hover:border-indigo-300 dark:group-hover:border-indigo-400">
+                        <span className="text-xs font-bold text-gray-400 dark:text-slate-300 absolute">{ITEMS_DATA[item.id]?.name.charAt(0)}</span>
                         <img
                             src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${item.id}.png`}
                             alt={ITEMS_DATA[item.id]?.name}
@@ -200,9 +200,9 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                             onError={(e) => { e.currentTarget.style.display = 'none'; }}
                         />
                     </div>
-                    <span className="font-bold text-gray-800">{ITEMS_DATA[item.id]?.name || item.id}</span>
+                    <span className="font-bold text-gray-800 dark:text-slate-100">{ITEMS_DATA[item.id]?.name || item.id}</span>
                 </div>
-                <span className="font-bold text-gray-600 bg-gray-100 px-2 py-1 rounded text-sm">x{item.quantity}</span>
+                <span className="font-bold text-gray-600 dark:text-slate-200 bg-gray-100 dark:bg-slate-600 px-2 py-1 rounded text-sm">x{item.quantity}</span>
               </button>
             );
         })
@@ -218,9 +218,9 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
     return (
       <div className="flex flex-col h-full justify-between">
         <div>
-            <div className="flex items-center gap-4 mb-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
-                <div className="w-16 h-16 bg-white rounded-lg border border-gray-200 shadow-sm flex items-center justify-center flex-shrink-0 relative overflow-hidden">
-                     <span className="text-2xl font-bold text-gray-300 absolute">{data.name.charAt(0)}</span>
+            <div className="flex items-center gap-4 mb-4 bg-gray-50 dark:bg-slate-700 p-4 rounded-xl border border-gray-100 dark:border-slate-600">
+                <div className="w-16 h-16 bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-600 shadow-sm flex items-center justify-center flex-shrink-0 relative overflow-hidden">
+                     <span className="text-2xl font-bold text-gray-300 dark:text-slate-400 absolute">{data.name.charAt(0)}</span>
                      <img
                         src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${selectedItem.id}.png`}
                         alt={data.name}
@@ -229,18 +229,18 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                      />
                 </div>
                 <div>
-                    <h3 className="text-xl font-black text-indigo-800 leading-tight">
+                    <h3 className="text-xl font-black text-indigo-800 dark:text-indigo-200 leading-tight">
                         {data.name} 
                     </h3>
                     <div className="mt-1">
-                        <span className="text-xs font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200">
+                        <span className="text-xs font-bold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-100 px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-700">
                             Quantidade: x{selectedItem.quantity}
                         </span>
                     </div>
                 </div>
             </div>
 
-            <p className="text-gray-700 italic mb-6 bg-yellow-50 p-4 rounded-lg border border-yellow-200 text-sm border-l-4 border-l-yellow-400">
+            <p className="text-gray-700 dark:text-slate-200 italic mb-6 bg-yellow-50 dark:bg-slate-700 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800 text-sm border-l-4 border-l-yellow-400 dark:border-l-yellow-500">
                 "{data.desc}"
             </p>
         </div>
@@ -248,7 +248,7 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
         <div className="flex flex-col gap-3">
             {canBeUsed && (
                 <button 
-                    className="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full bg-green-600 dark:bg-green-700 text-white font-bold py-3 rounded-lg hover:bg-green-700 dark:hover:bg-green-600 shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
                     onClick={() => handleActionClick('use')}
                     disabled={!!aiSelection}
                 >
@@ -256,14 +256,14 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                 </button>
             )}
             <button 
-                className="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full bg-blue-600 dark:bg-blue-700 text-white font-bold py-3 rounded-lg hover:bg-blue-700 dark:hover:bg-blue-600 shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
                 onClick={() => handleActionClick('give')}
                 disabled={!!aiSelection}
             >
                 <span>🎁</span> DAR AO POKÉMON
             </button>
             <button 
-                className="w-full bg-gray-500 text-white font-bold py-2 rounded-lg hover:bg-gray-600 disabled:opacity-50"
+                className="w-full bg-gray-500 dark:bg-slate-600 text-white font-bold py-2 rounded-lg hover:bg-gray-600 dark:hover:bg-slate-500 disabled:opacity-50"
                 onClick={() => setView('list')}
                 disabled={!!aiSelection}
             >
@@ -276,7 +276,7 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
 
   const renderTargetSelection = () => (
     <div className="flex flex-col h-full">
-        <h3 className="text-lg font-bold text-center mb-4 text-gray-800">
+        <h3 className="text-lg font-bold text-center mb-4 text-gray-800 dark:text-slate-100">
             {actionType === 'use' ? 'Usar em quem?' : 'Dar para quem?'}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto mb-4">
@@ -305,8 +305,8 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                     : aiSelection?.targetId === p?.id;
                 const isActive = currentActiveInstanceId ? p.instanceId === currentActiveInstanceId : p?.id === currentActiveId;
                 const highlightClass = isAiTarget 
-                    ? 'border-yellow-400 bg-yellow-50 ring-2 ring-yellow-400 scale-[1.02]' 
-                    : 'border-indigo-200 hover:bg-indigo-50 hover:border-indigo-400';
+                    ? 'border-yellow-400 bg-yellow-50 ring-2 ring-yellow-400 dark:border-yellow-500 dark:bg-yellow-900/40 dark:ring-yellow-500 scale-[1.02]'
+                    : 'border-indigo-200 bg-white hover:bg-indigo-50 hover:border-indigo-400 dark:border-slate-600 dark:bg-slate-700 dark:hover:bg-slate-600 dark:hover:border-indigo-500';
 
                 return (
                     <button
@@ -314,30 +314,30 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                         key={p?.instanceId ?? `${p?.id}-${index}`}
                         disabled={disabled || !!aiSelection}
                         aria-label={`${actionType === 'use' ? 'Usar' : 'Dar'} item em ${p?.name ?? 'Pokémon'}${reason ? ` (${reason})` : ''}`}
-                        className={`w-full text-left border-2 rounded-lg p-2 flex items-center gap-2 transition-all ${disabled ? 'opacity-50 border-gray-200 cursor-not-allowed bg-gray-100' : `cursor-pointer ${highlightClass}`}`}
+                        className={`w-full text-left border-2 rounded-lg p-2 flex items-center gap-2 transition-all ${disabled ? 'opacity-50 border-gray-200 dark:border-slate-600 cursor-not-allowed bg-gray-100 dark:bg-slate-900/60' : `cursor-pointer ${highlightClass}`}`}
                         onClick={() => handleTargetSelect(p)}
                     >
                         <div className="relative">
                             <img src={p?.spriteUrl} className="w-10 h-10" alt={p?.name ?? 'Pokémon'} />
                             {isActive && (
-                                <span className="absolute -top-1 -right-2 bg-indigo-600 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full shadow-sm z-10 border border-white">
+                                <span className="absolute -top-1 -right-2 bg-indigo-600 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full shadow-sm z-10 border border-white dark:border-slate-800">
                                     Ativo
                                 </span>
                             )}
                         </div>
                         <div className="flex-1 min-w-0">
-                            <div className="text-sm font-bold text-gray-800 truncate">{p?.name ?? 'Pokémon'}</div>
-                            <div className="text-xs text-gray-600">PV: {p?.hp ?? 0}/{p?.maxHP ?? 0}</div>
-                            {p?.heldItem && <div className="text-[10px] text-amber-600 truncate">Item: {ITEMS_DATA[p.heldItem]?.name}</div>}
+                            <div className="text-sm font-bold text-gray-800 dark:text-slate-100 truncate">{p?.name ?? 'Pokémon'}</div>
+                            <div className="text-xs text-gray-600 dark:text-slate-300">PV: {p?.hp ?? 0}/{p?.maxHP ?? 0}</div>
+                            {p?.heldItem && <div className="text-[10px] text-amber-600 dark:text-amber-300 truncate">Item: {ITEMS_DATA[p.heldItem]?.name}</div>}
                         </div>
-                        {reason && <span className="text-[10px] font-bold text-red-500 bg-white px-1 border rounded whitespace-nowrap flex-shrink-0">{reason}</span>}
-                        {isAiTarget && <span className="text-[10px] font-black text-yellow-600 bg-yellow-200 px-2 py-1 rounded animate-pulse whitespace-nowrap flex-shrink-0">ALVO</span>}
+                        {reason && <span className="text-[10px] font-bold text-red-500 dark:text-red-300 bg-white dark:bg-slate-800 px-1 border dark:border-slate-600 rounded whitespace-nowrap flex-shrink-0">{reason}</span>}
+                        {isAiTarget && <span className="text-[10px] font-black text-yellow-600 dark:text-yellow-950 bg-yellow-200 dark:bg-yellow-400 px-2 py-1 rounded animate-pulse whitespace-nowrap flex-shrink-0">ALVO</span>}
                     </button>
                 );
             })}
         </div>
         <button 
-            className="mt-auto w-full bg-gray-500 text-white font-bold py-2 rounded-lg hover:bg-gray-600 disabled:opacity-50"
+            className="mt-auto w-full bg-gray-500 dark:bg-slate-600 text-white font-bold py-2 rounded-lg hover:bg-gray-600 dark:hover:bg-slate-500 disabled:opacity-50"
             onClick={() => setView('details')}
             disabled={!!aiSelection}
         >
@@ -351,7 +351,7 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
 
       return (
         <div className="flex flex-col h-full">
-            <h3 className="text-lg font-bold text-center mb-4 text-gray-800">
+            <h3 className="text-lg font-bold text-center mb-4 text-gray-800 dark:text-slate-100">
                 Restaurar PP de qual golpe?
             </h3>
             <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto mb-4">
@@ -360,6 +360,11 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                     const isAiMove = aiSelection?.moveName === move?.name;
                     const ppPercent = (move.uses / move.maxUses) * 100;
                     const isFull = move.uses >= move.maxUses;
+                    const moveSurface = isFull
+                        ? 'bg-gray-100 opacity-60 border-gray-200 dark:bg-slate-900/60 dark:border-slate-600 cursor-pointer'
+                        : isAiMove
+                            ? 'bg-yellow-50 border-yellow-400 ring-2 ring-yellow-400 dark:bg-yellow-900/40 dark:border-yellow-500 dark:ring-yellow-500 cursor-pointer'
+                            : 'bg-white border-indigo-100 hover:bg-indigo-50 hover:border-indigo-400 dark:border-slate-600 dark:bg-slate-700 dark:hover:bg-slate-600 dark:hover:border-indigo-500 cursor-pointer';
                     
                     return (
                         <button
@@ -367,28 +372,28 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                             key={move?.name}
                             disabled={isFull || !!aiSelection}
                             aria-label={`Restaurar PP de ${move?.displayName ?? move?.name}, ${move.uses} de ${move.maxUses} PP`}
-                            className={`w-full text-left border-2 rounded-lg p-3 cursor-pointer transition-all ${isFull ? 'bg-gray-100 opacity-60' : 'hover:bg-indigo-50 hover:border-indigo-400'} ${isAiMove ? 'border-yellow-400 bg-yellow-50 ring-2 ring-yellow-400' : 'border-indigo-100'}`}
+                            className={`w-full text-left border-2 rounded-lg p-3 transition-all ${moveSurface}`}
                             onClick={() => handleMoveSelect(move?.name)}
                         >
                             <div className="flex justify-between items-center mb-1">
-                                <span className="font-bold text-gray-800">{move?.displayName ?? move?.name}</span>
-                                <span className={`text-xs font-bold ${isFull ? 'text-gray-500' : move.uses === 0 ? 'text-red-500' : 'text-indigo-600'}`}>
+                                <span className="font-bold text-gray-800 dark:text-slate-100">{move?.displayName ?? move?.name}</span>
+                                <span className={`text-xs font-bold ${isFull ? 'text-gray-500 dark:text-slate-300' : move.uses === 0 ? 'text-red-500 dark:text-red-300' : 'text-indigo-600 dark:text-indigo-300'}`}>
                                     {move.uses} / {move.maxUses} PP
                                 </span>
                             </div>
-                            <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div className="w-full bg-gray-200 dark:bg-slate-600 rounded-full h-2">
                                 <div 
                                     className={`h-2 rounded-full transition-all duration-500 ${move.uses === 0 ? 'bg-transparent' : ppPercent < 30 ? 'bg-red-500' : ppPercent < 60 ? 'bg-yellow-500' : 'bg-green-500'}`} 
                                     style={{ width: `${ppPercent}%` }}
                                 ></div>
                             </div>
-                            {isAiMove && <span className="text-[10px] font-black text-yellow-600 animate-pulse block mt-1 text-center">ESCOLHIDO PELA IA</span>}
+                            {isAiMove && <span className="text-[10px] font-black text-yellow-600 dark:text-yellow-300 animate-pulse block mt-1 text-center">ESCOLHIDO PELA IA</span>}
                         </button>
                     );
                 })}
             </div>
             <button 
-                className="mt-auto w-full bg-gray-500 text-white font-bold py-2 rounded-lg hover:bg-gray-600 disabled:opacity-50"
+                className="mt-auto w-full bg-gray-500 dark:bg-slate-600 text-white font-bold py-2 rounded-lg hover:bg-gray-600 dark:hover:bg-slate-500 disabled:opacity-50"
                 onClick={() => setView('target')}
                 disabled={!!aiSelection}
             >
@@ -406,7 +411,7 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`bg-white p-6 rounded-xl shadow-2xl w-full max-w-lg min-h-[450px] flex flex-col border-4 relative transition-colors duration-500 ${aiSelection ? 'border-indigo-500' : 'border-yellow-400'}`}
+        className={`bg-white dark:bg-slate-800 dark:text-slate-100 p-6 rounded-xl shadow-2xl w-full max-w-lg min-h-[450px] flex flex-col border-4 relative transition-colors duration-500 ${aiSelection ? 'border-indigo-500 dark:border-indigo-400' : 'border-yellow-400 dark:border-amber-500'}`}
       >
         
         {/* Faixa de aviso da IA */}
@@ -418,10 +423,10 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
 
         {/* Header */}
         <div className="flex justify-between items-center mb-4 mt-2">
-            <h2 id={titleId} className="text-2xl font-black text-gray-800 flex items-center gap-2">
+            <h2 id={titleId} className="text-2xl font-black text-gray-800 dark:text-slate-100 flex items-center gap-2">
                 <span className="text-3xl" aria-hidden="true">🎒</span> Mochila
             </h2>
-            <button type="button" onClick={onCancel} aria-label="Fechar mochila" className="text-gray-400 hover:text-gray-600 font-bold text-xl disabled:opacity-0" disabled={!!aiSelection}>✕</button>
+            <button type="button" onClick={onCancel} aria-label="Fechar mochila" className="text-gray-400 hover:text-gray-600 dark:text-slate-400 dark:hover:text-slate-200 font-bold text-xl disabled:opacity-0" disabled={!!aiSelection}>✕</button>
         </div>
 
         {view === 'list' && renderTabs()}
