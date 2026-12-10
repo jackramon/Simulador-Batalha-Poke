@@ -159,8 +159,8 @@ export default function App() {
 
         {!state.isBattleInProgress && !state.winner ? (
             <div className="bg-white p-6 rounded-xl shadow-2xl border-4 border-indigo-200 dark:bg-slate-800 dark:border-indigo-900 flex flex-col gap-6 relative">
-                {/* Volume Control in Setup */}
-                <div className="w-full flex justify-end gap-2 mb-2 flex-wrap">
+                {/* Volume Control in Setup — linha própria, rótulos BGM/SFX sempre visíveis */}
+                <div data-audio-controls-row="" className="w-full flex items-end justify-end gap-1 md:gap-2 mb-2 flex-wrap">
                     <button
                       type="button"
                       onClick={toggleDark}

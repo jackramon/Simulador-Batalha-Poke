@@ -77,9 +77,14 @@ export const BattleHeader: React.FC<BattleHeaderProps> = ({
   };
 
   return (
-    <div className="flex flex-col items-center mb-4 mt-6 w-full max-w-4xl mx-auto relative">
-      {/* Controles de Volume no canto superior */}
-      <div className="absolute top-0 right-0 z-50 hidden md:flex flex-row gap-2 items-start">
+    <div className="flex flex-col items-center mb-4 mt-6 w-full max-w-4xl mx-auto">
+      {/* Linha própria e reservada dos controles de áudio (hotfix UX-03.1).
+          Desktop e mobile usam o MESMO bloco: nada de sobreposição absoluta
+          sobre turno, clima, terreno, salas, campo ou hazards. */}
+      <div
+        data-audio-controls-row=""
+        className="w-full flex items-end justify-center md:justify-end gap-1 md:gap-2 flex-wrap mb-3"
+      >
           {onToggleDark && (
             <button
               type="button"
@@ -96,7 +101,7 @@ export const BattleHeader: React.FC<BattleHeaderProps> = ({
       </div>
 
       {/* Linha Principal: Turno, Clima, Terreno */}
-      <div className="flex justify-center items-center space-x-4 mb-2 flex-wrap gap-y-2 mt-20 md:mt-0">
+      <div data-field-indicators="main" className="flex justify-center items-center space-x-4 mb-2 flex-wrap gap-y-2">
         <div className="bg-white dark:bg-slate-700 dark:text-indigo-300 dark:border-indigo-800 px-6 py-2 rounded-full shadow-md border-2 border-indigo-100 font-bold text-indigo-800 text-lg">
             Turno: {turn}
         </div>
@@ -149,26 +154,10 @@ export const BattleHeader: React.FC<BattleHeaderProps> = ({
             </button>
         )}
         
-        {/* Controle de Volume Mobile */}
-        <div className="flex md:hidden gap-2 w-full justify-center">
-            {onToggleDark && (
-              <button
-                type="button"
-                onClick={onToggleDark}
-                aria-label={isDark ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-white/90 dark:bg-slate-700 backdrop-blur-sm border border-gray-200 dark:border-slate-600 shadow-sm hover:scale-110 transition-transform text-lg"
-                title={isDark ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro'}
-              >
-                {isDark ? '☀️' : '🌙'}
-              </button>
-            )}
-            <VolumeControl type="music" />
-            <VolumeControl type="master" />
-        </div>
       </div>
 
       {/* Linha Secundária: Hazards e Efeitos de Campo (Dividido por Lado) */}
-      <div className="grid grid-cols-2 w-full gap-4 px-4">
+      <div data-field-indicators="hazards" className="grid grid-cols-2 w-full gap-4 px-4">
           {/* Lado P1 (Esquerda) */}
           <div className="flex flex-col items-start">
               <span className="text-[10px] uppercase font-bold text-green-700 mb-1 ml-1">Campo Aliado (P1)</span>
