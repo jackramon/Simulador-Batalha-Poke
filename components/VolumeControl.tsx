@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import AudioManager from '../services/audio/AudioManager';
 
@@ -60,31 +59,29 @@ export const VolumeControl: React.FC<VolumeControlProps> = ({ type = 'master', l
         };
     }, [isExpanded]);
 
-    const getIcon = () => {
-        if (volume === 0) return isMusic ? '🔕' : '🔇';
-        if (volume < 50) return isMusic ? '🎵' : '🔉';
-        return isMusic ? '🎶' : '🔊';
-    };
-
-    const getMuteIcon = () => {
-        if (isMuted) return isMusic ? '🔕' : '🔇';
-        return isMusic ? '🎵' : '🔊';
-    };
+    // Identidade visual (hotfix UX-03.1): o mudo é uma AÇÃO DE ESTADO com texto
+    // (MUDO/ATIVAR) e cor própria quando silenciado; o botão do slider é um
+    // IDENTIFICADOR NEUTRO de volume (🎚 VOL + percentual). Nenhum dos dois depende
+    // apenas de emoji: os textos permanecem distintos com qualquer renderização de fonte.
+    const classeMudo = isMuted
+        ? 'bg-rose-700 text-white border-rose-700 hover:bg-rose-800 dark:bg-rose-900 dark:text-rose-100 dark:border-rose-600 dark:hover:bg-rose-800'
+        : 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200 dark:bg-amber-900/40 dark:text-amber-100 dark:border-amber-600/70 dark:hover:bg-amber-900/60';
 
     return (
         <div
             ref={containerRef}
-            className={`flex items-center bg-white/90 backdrop-blur-sm border border-gray-200 shadow-sm transition-all duration-300 ease-out z-50 ${isExpanded ? 'w-auto px-3 py-2 gap-2 rounded-2xl' : 'w-auto h-10 px-1 gap-1 rounded-full hover:scale-105'}`}
+            className={`relative flex items-center bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm border border-gray-200 dark:border-slate-600 shadow-sm transition-all duration-300 ease-out z-50 ${isExpanded ? 'w-auto h-10 px-1 gap-1 rounded-2xl' : 'w-auto h-10 px-1 gap-1 rounded-full hover:scale-105'}`}
         >
             <button
                 type="button"
                 aria-label={isMuted ? rotuloReativar : rotuloSilenciar}
                 aria-pressed={isMuted}
                 title={isMuted ? rotuloReativar : rotuloSilenciar}
-                className="text-lg leading-none select-none focus:outline-none flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100"
+                className={`h-8 px-1 rounded-full border flex items-center justify-center gap-0.5 text-[9px] font-black uppercase leading-none select-none focus:outline-none transition-colors ${classeMudo}`}
                 onClick={handleToggleMute}
             >
-                <span aria-hidden="true">{getMuteIcon()}</span>
+                <span aria-hidden="true" className="text-xs">{isMuted ? '🔇' : '⛔'}</span>
+                <span>{isMuted ? 'ATIVAR' : 'MUDO'}</span>
             </button>
 
             <button
@@ -92,26 +89,28 @@ export const VolumeControl: React.FC<VolumeControlProps> = ({ type = 'master', l
                 aria-label={isMusic ? 'Controle de volume da música' : 'Controle de volume dos efeitos sonoros'}
                 aria-expanded={isExpanded}
                 title={nomeCanal}
-                className="text-lg leading-none select-none focus:outline-none flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100"
+                className="h-8 px-1 rounded-full border bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:border-slate-500 dark:text-slate-100 dark:hover:bg-slate-600 flex items-center justify-center gap-0.5 text-[9px] font-black uppercase leading-none select-none focus:outline-none transition-colors"
                 onClick={() => setIsExpanded(prev => !prev)}
             >
-                <span aria-hidden="true">{getIcon()}</span>
+                <span aria-hidden="true" className="text-xs">🎚</span>
+                <span>VOL</span>
+                <span className="tabular-nums">{volume}%</span>
             </button>
-            
+
             {isExpanded && (
-                <div className="flex flex-col w-32 animate-fade-in origin-left whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                    {label && <span className="text-[8px] font-black text-gray-500 uppercase leading-none mb-1 ml-1">{label}</span>}
+                <div className="absolute right-0 top-full mt-2 z-50 flex flex-col w-32 animate-fade-in origin-right whitespace-nowrap rounded-xl border border-gray-200 dark:border-slate-600 bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm shadow-sm px-2 py-1.5" onClick={(e) => e.stopPropagation()}>
+                    {label && <span className="text-[8px] font-black text-gray-600 dark:text-slate-300 uppercase leading-none mb-1 ml-1">{label}</span>}
                     <div className="flex items-center gap-2">
-                        <input 
-                            type="range" 
-                            min="0" 
-                            max="100" 
-                            value={volume} 
+                        <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            value={volume}
                             aria-label={type === 'music' ? 'Volume da música' : 'Volume dos efeitos sonoros'}
                             onChange={handleChange}
-                            className="flex-1 min-w-0 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                            className="flex-1 min-w-0 h-1.5 bg-gray-200 dark:bg-slate-600 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                         />
-                        <span className="text-xs font-mono font-bold text-gray-600 w-6 text-right">{volume}%</span>
+                        <span className="text-xs font-mono font-bold text-gray-600 dark:text-slate-300 w-6 text-right">{volume}%</span>
                     </div>
                 </div>
             )}
