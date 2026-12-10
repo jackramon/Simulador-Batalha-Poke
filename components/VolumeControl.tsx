@@ -8,20 +8,40 @@ interface VolumeControlProps {
 }
 
 export const VolumeControl: React.FC<VolumeControlProps> = ({ type = 'master', label }) => {
+    const isMusic = type === 'music';
+    const nomeCanal = label || (isMusic ? 'Música' : 'Efeitos Sonoros');
+    const rotuloSilenciar = isMusic ? 'Silenciar música' : 'Silenciar efeitos sonoros';
+    const rotuloReativar = isMusic ? 'Reativar música' : 'Reativar efeitos sonoros';
+
+    // Estado inicial sempre espelhado no AudioManager (fonte única, já persistido).
     const [volume, setVolume] = useState(
-        type === 'master' ? AudioManager.getMasterVolume() : AudioManager.getMusicVolume()
+        isMusic ? AudioManager.getMusicVolume() : AudioManager.getMasterVolume()
     );
+    const [isMuted, setIsMuted] = useState(volume === 0);
     const [isExpanded, setIsExpanded] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newVol = parseInt(e.target.value);
-        setVolume(newVol);
-        if (type === 'master') {
-            AudioManager.setMasterVolume(newVol);
+    /** Aplica um volume arbitrário vindo do slider: 0 silencia, acima de 0 reativa. */
+    const aplicarVolume = (novo: number) => {
+        const valor = Number.isFinite(novo) ? Math.max(0, Math.min(100, Math.round(novo))) : 0;
+        setVolume(valor);
+        setIsMuted(valor === 0);
+        if (isMusic) {
+            AudioManager.setMusicVolume(valor);
         } else {
-            AudioManager.setMusicVolume(newVol);
+            AudioManager.setMasterVolume(valor);
         }
+    };
+
+    /** Um clique silencia; o segundo restaura o último volume não zero do canal. */
+    const handleToggleMute = () => {
+        const novo = isMusic ? AudioManager.alternarMudoMusic() : AudioManager.alternarMudoMaster();
+        setVolume(novo);
+        setIsMuted(novo === 0);
+    };
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        aplicarVolume(parseInt(e.target.value, 10));
     };
 
     // Fecha o controle ao clicar fora dele
@@ -41,25 +61,41 @@ export const VolumeControl: React.FC<VolumeControlProps> = ({ type = 'master', l
     }, [isExpanded]);
 
     const getIcon = () => {
-        if (volume === 0) return type === 'music' ? '🔕' : '🔇';
-        if (volume < 50) return type === 'music' ? '🎵' : '🔉';
-        return type === 'music' ? '🎶' : '🔊';
+        if (volume === 0) return isMusic ? '🔕' : '🔇';
+        if (volume < 50) return isMusic ? '🎵' : '🔉';
+        return isMusic ? '🎶' : '🔊';
+    };
+
+    const getMuteIcon = () => {
+        if (isMuted) return isMusic ? '🔕' : '🔇';
+        return isMusic ? '🎵' : '🔊';
     };
 
     return (
-        <div 
+        <div
             ref={containerRef}
-            className={`flex items-center bg-white/90 backdrop-blur-sm border border-gray-200 shadow-sm transition-all duration-300 ease-out z-50 ${isExpanded ? 'w-auto px-4 py-2 gap-3 rounded-2xl' : 'w-10 h-10 justify-center rounded-full hover:scale-110'}`}
-            title={label || (type === 'master' ? "Efeitos Sonoros" : "Música")}
+            className={`flex items-center bg-white/90 backdrop-blur-sm border border-gray-200 shadow-sm transition-all duration-300 ease-out z-50 ${isExpanded ? 'w-auto px-3 py-2 gap-2 rounded-2xl' : 'w-auto h-10 px-1 gap-1 rounded-full hover:scale-105'}`}
         >
-            <button 
+            <button
                 type="button"
-                aria-label={type === 'music' ? 'Controle de volume da música' : 'Controle de volume dos efeitos sonoros'}
+                aria-label={isMuted ? rotuloReativar : rotuloSilenciar}
+                aria-pressed={isMuted}
+                title={isMuted ? rotuloReativar : rotuloSilenciar}
+                className="text-lg leading-none select-none focus:outline-none flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100"
+                onClick={handleToggleMute}
+            >
+                <span aria-hidden="true">{getMuteIcon()}</span>
+            </button>
+
+            <button
+                type="button"
+                aria-label={isMusic ? 'Controle de volume da música' : 'Controle de volume dos efeitos sonoros'}
                 aria-expanded={isExpanded}
-                className="text-lg leading-none select-none focus:outline-none flex items-center justify-center w-full h-full"
+                title={nomeCanal}
+                className="text-lg leading-none select-none focus:outline-none flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100"
                 onClick={() => setIsExpanded(prev => !prev)}
             >
-                {getIcon()}
+                <span aria-hidden="true">{getIcon()}</span>
             </button>
             
             {isExpanded && (
