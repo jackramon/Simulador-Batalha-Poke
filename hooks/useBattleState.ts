@@ -2,7 +2,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { BattleState, BattleConfig, Pokemon, PlayerInventory, BattleReplay, BattleReplayEvent } from '../types';
 import { fetchTeam, clearApiCache, fetchRawPokemonData } from '../services/api';
-import { ITEMS_DATA, POKEMON_TO_MEGA_STONES, MEGA_STONES } from '../data/items';
+import { ITEMS_DATA } from '../data/items';
+import { getMegaStonesForPokemon } from '../data/items/megaStones';
+import { buildMegaProfile, resolveMegaTarget } from '../services/megaProfile';
 import * as Effects from '../services/effectHandlers';
 import { createBattlePRNGState } from '../utils/prng';
 import { removerItem } from '../utils/safeStorage';
@@ -170,74 +172,27 @@ export const useBattleState = () => {
 
       allPokemon.forEach(p => {
           const hydrationKey = p.instanceId || `${p.id}:${p.heldItem || 'null'}`;
-          const stoneSuffix = p.heldItem ? MEGA_STONES[p.heldItem] : null;
+          // Endpoint e pedra resolvidos pela MESMA função da fábrica e do Construtor.
+          const megaTarget = resolveMegaTarget(p);
           const isTransformed = p.statusEffects?.['transformed'] || p.statusEffects?.['imposter'];
           const alreadyMega = p.isMega;
 
-          // Se tem pedra, não é mega, não está transformado e NÃO tem perfil, busca em background
-          if (stoneSuffix && !p.megaProfile && !alreadyMega && !isTransformed) {
+          // Se tem pedra compatível, não é mega, não está transformado e NÃO tem perfil, busca em background
+          if (megaTarget && !p.megaProfile && !alreadyMega && !isTransformed) {
               if (!fetchingIds.current.has(hydrationKey)) {
                   fetchingIds.current.add(hydrationKey);
-                  
-                  // Normalização do nome para API
-                  // FIX AGRESSIVO: Remover sufixos de gênero antes e depois de normalizar
-                  let baseName = (p.speciesId || p.name).toLowerCase().trim();
-                  
-                  // Remove símbolos de gênero
-                  baseName = baseName.replace(/♀/g, '').replace(/♂/g, '');
-                  
-                  // Remove sufixos explícitos antes de substituir espaços (caso já venha como 'gyarados-m')
-                  baseName = baseName.replace(/-m$/, '').replace(/-f$/, '');
-                  
-                  // Substitui espaços e caracteres especiais por hífens
-                  baseName = baseName.replace(/[ .']/g, '-');
-                  
-                  // Remove sufixos de gênero textuais que podem ter sido gerados
-                  baseName = baseName.replace(/-male$/, '').replace(/-female$/, '');
-                  
-                  // Limpeza final de hífens
-                  baseName = baseName.replace(/-+/g, '-').replace(/-$/, '');
-                  
-                  const megaApiName = `${baseName}${stoneSuffix}`;
+
+                  const megaApiName = megaTarget.apiName;
 
                   fetchRawPokemonData(megaApiName)
                       .then(megaData => {
                           if (!battleSession.isCurrent(sessionId)) return;
-                          const getStat = (name: string) => megaData.stats.find((s: any) => s.stat.name === name)?.base_stat || 50;
-                          
-                          let megaSpriteUrl = megaData.sprites.other?.['official-artwork']?.front_default || megaData.sprites.front_default;
-                          let megaBackSpriteUrl = megaData.sprites.back_default || megaData.sprites.front_default;
-                          let megaPixelSpriteUrl = megaData.sprites.front_default;
-
-                          if (p.isShiny) {
-                              if (megaData.sprites.other?.['official-artwork']?.front_shiny) {
-                                  megaSpriteUrl = megaData.sprites.other['official-artwork'].front_shiny;
-                              }
-                              if (megaData.sprites.back_shiny) megaBackSpriteUrl = megaData.sprites.back_shiny;
-                              if (megaData.sprites.front_shiny) megaPixelSpriteUrl = megaData.sprites.front_shiny;
-                          }
-                          
-                          let megaNameDisplay = `Mega ${p.name}`;
-                          if (stoneSuffix === '-mega-x') megaNameDisplay += ' X';
-                          if (stoneSuffix === '-mega-y') megaNameDisplay += ' Y';
-
-                          const realMegaProfile = {
-                              name: megaNameDisplay,
-                              stats: {
-                                  hp: getStat('hp'),
-                                  attack: getStat('attack'),
-                                  defense: getStat('defense'),
-                                  spAttack: getStat('special-attack'),
-                                  spDefense: getStat('special-defense'),
-                                  speed: getStat('speed'),
-                              },
-                              ability: megaData.abilities[0]?.ability?.name || 'unknown',
-                              types: megaData.types.map((t: any) => t.type.name),
-                              spriteUrl: megaSpriteUrl,
-                              backSpriteUrl: megaBackSpriteUrl,
-                              pixelSpriteUrl: megaPixelSpriteUrl,
-                              weight: megaData.weight || 500
-                          };
+                          const realMegaProfile = buildMegaProfile(megaData, {
+                              displayName: p.name,
+                              stoneId: megaTarget.stoneId,
+                              isShiny: p.isShiny,
+                              fallbackAbility: p.ability,
+                          });
 
                           // Atualiza o estado
                           setState(prev => {
@@ -271,8 +226,8 @@ export const useBattleState = () => {
                       });
               }
           }
-          // Limpeza: Perdeu a Pedra mas ainda tem Perfil (e não virou Mega)
-          else if (!stoneSuffix && p.megaProfile && !alreadyMega) {
+          // Limpeza: perdeu a pedra (ou ela não é compatível com a espécie) e ainda tem perfil
+          else if (!megaTarget && p.megaProfile && !alreadyMega) {
               setState(prev => {
                   const removeProfile = (target: Pokemon) => {
                       if (isSamePokemonInstance(target, p)) {
@@ -342,17 +297,13 @@ export const useBattleState = () => {
 
       if (megaEnabled) {
           team.forEach(p => {
-              const key = p.name.toLowerCase().replace(/ /g, '-');
-              const stones = POKEMON_TO_MEGA_STONES[key];
-              
-              if (stones) {
-                  stones.forEach(stoneId => {
-                      const existing = items.find(it => it.id === stoneId);
-                      if (!existing) {
-                          items.push({ id: stoneId, quantity: 1 });
-                      }
-                  });
-              }
+              // Pedras pela instância (speciesId primeiro); o nome exibido só é fallback.
+              getMegaStonesForPokemon(p).forEach(stoneId => {
+                  const existing = items.find(it => it.id === stoneId);
+                  if (!existing) {
+                      items.push({ id: stoneId, quantity: 1 });
+                  }
+              });
           });
       }
 

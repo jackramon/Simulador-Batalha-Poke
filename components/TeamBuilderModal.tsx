@@ -1,8 +1,9 @@
 
 import React, { useState, useId } from 'react';
 import { Pokemon, Move, PokemonStats } from '../types';
-import { ITEMS_DATA, MEGA_STONES } from '../data/items';
+import { ITEMS_DATA } from '../data/items';
 import { fetchTeam, fetchRawPokemonData } from '../services/api';
+import { buildMegaProfile, resolveMegaTarget } from '../services/megaProfile';
 import { POKEMON_LIST } from '../data/pokedex_list';
 import { TYPE_NAMES_PT } from '../data/types';
 import { NATURES } from '../data/natures';
@@ -323,54 +324,22 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
     // Atualiza o estado visual imediatamente
     updateSlot(index, { pokemon: newPokemon });
 
-    // Lógica Assíncrona para Mega Pedra
-    if (itemId && MEGA_STONES[itemId]) {
+    // Lógica Assíncrona para Mega Pedra — endpoint e perfil vêm do resolvedor único
+    const megaTarget = itemId
+        ? resolveMegaTarget({ speciesId: slot.pokemon.speciesId, name: slot.pokemon.name, heldItem: itemId })
+        : null;
+
+    if (megaTarget) {
         updateSlot(index, { isLoading: true });
 
         try {
-            const suffix = MEGA_STONES[itemId];
-            // Tenta construir o nome da API
-            const baseName = slot.pokemon.name.toLowerCase().replace(/ /g, '-');
-            const megaApiName = `${baseName}${suffix}`;
-            
-            const megaData = await fetchRawPokemonData(megaApiName);
-            const getStat = (source: any, name: string) => source.stats.find((s: any) => s.stat.name === name)?.base_stat || 50;
-            const formatName = (str: string) => str.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-
-            // Tratamento de Sprites (incluindo Shiny)
-            const isShiny = slot.pokemon.isShiny;
-            let spriteUrl = megaData.sprites.other?.['official-artwork']?.front_default || megaData.sprites.front_default;
-            let backSpriteUrl = megaData.sprites.back_default || megaData.sprites.front_default;
-            let pixelSpriteUrl = megaData.sprites.front_default;
-
-            if (isShiny) {
-                if (megaData.sprites.other?.['official-artwork']?.front_shiny) {
-                    spriteUrl = megaData.sprites.other['official-artwork'].front_shiny;
-                } else if (megaData.sprites.front_shiny) {
-                    spriteUrl = megaData.sprites.front_shiny;
-                }
-                
-                if (megaData.sprites.back_shiny) backSpriteUrl = megaData.sprites.back_shiny;
-                if (megaData.sprites.front_shiny) pixelSpriteUrl = megaData.sprites.front_shiny;
-            }
-
-            const megaProfile = {
-                name: formatName(megaData.name),
-                stats: {
-                    hp: getStat(megaData, 'hp'),
-                    attack: getStat(megaData, 'attack'),
-                    defense: getStat(megaData, 'defense'),
-                    spAttack: getStat(megaData, 'special-attack'),
-                    spDefense: getStat(megaData, 'special-defense'),
-                    speed: getStat(megaData, 'speed'),
-                },
-                ability: megaData.abilities[0]?.ability?.name || 'unknown',
-                types: megaData.types.map((t: any) => t.type.name),
-                spriteUrl: spriteUrl,
-                backSpriteUrl: backSpriteUrl,
-                pixelSpriteUrl: pixelSpriteUrl,
-                weight: megaData.weight || 500
-            };
+            const megaData = await fetchRawPokemonData(megaTarget.apiName);
+            const megaProfile = buildMegaProfile(megaData, {
+                displayName: slot.pokemon.name,
+                stoneId: megaTarget.stoneId,
+                isShiny: slot.pokemon.isShiny,
+                fallbackAbility: slot.pokemon.ability,
+            });
 
             // Atualiza novamente o slot com o perfil mega
             updateSlot(index, { 

@@ -3,7 +3,8 @@ import { Pokemon, Move, Action, PlayerInventory, BattleState, BattleConfig, LogE
 import { calculateTypeEffectiveness, getRawStat, isTrapped, getEffectiveSpeed } from './battleUtils';
 import { calculateHitChance } from './engine/mechanics/accuracy';
 import { TWO_TURN_MOVES } from '../data/moves';
-import { ITEMS_DATA, POKEMON_TO_MEGA_STONES } from '../data/items';
+import { ITEMS_DATA } from '../data/items';
+import { getMegaStonesForPokemon } from '../data/items/megaStones';
 import * as Psyshock from './engine/handlers/moves/psyshock';
 import * as TerrainPulse from './engine/handlers/moves/terrainPulse';
 import * as Comatose from './engine/handlers/abilities/comatose';
@@ -442,17 +443,8 @@ function evaluateItemGive(itemId: string, target: Pokemon, opponent: Pokemon): n
     let score = 40; // Base score para equipar algo
 
     // --- PRIORIDADE MEGA EVOLUÇÃO ---
-    // Normalização do nome para checar compatibilidade de Mega Pedra
-    const lowerName = target.name.toLowerCase();
-    
-    // Tenta encontrar pedras compatíveis no mapa
-    let validStones = POKEMON_TO_MEGA_STONES[lowerName];
-    
-    // Fallback: Se não encontrou pelo nome exato, tenta pela primeira palavra (ex: "Charizard" em "Charizard Shiny")
-    if (!validStones) {
-        const baseName = lowerName.split(' ')[0];
-        validStones = POKEMON_TO_MEGA_STONES[baseName];
-    }
+    // Pedras compatíveis vêm da fonte única, com speciesId como chave canônica.
+    const validStones = getMegaStonesForPokemon(target);
 
     // Se a pedra sendo avaliada é compatível com este Pokémon, prioridade máxima
     if (validStones && validStones.includes(itemId)) {

@@ -1,6 +1,8 @@
 
 import { Pokemon, Move, PokemonStats } from '../../types';
-import { ITEMS_DATA, MEGA_STONES, POKEMON_TO_MEGA_STONES } from '../../data/items';
+import { ITEMS_DATA } from '../../data/items';
+import { getMegaStonesForSpecies } from '../../data/items/megaStones';
+import { buildMegaProfile, resolveMegaTarget } from '../megaProfile';
 import { POKEMON_NAME_TRANSLATIONS, NAME_SUFFIX_TRANSLATIONS, ALWAYS_MALE, ALWAYS_FEMALE, ALWAYS_GENDERLESS } from '../../data/pokemon';
 import { NATURES } from '../../data/natures';
 import { calculateMaxHP } from '../engine/handlers/statCalculator';
@@ -67,8 +69,8 @@ export async function fetchPokemonData(
   // Smart Mega Stone Distribution
   // If Mega Evolution is enabled, prioritize giving the Pokémon its specific Mega Stone.
   if (megaEnabled) {
-      const lowerName = data.name.toLowerCase();
-      const potentialStones = POKEMON_TO_MEGA_STONES[lowerName];
+      // A espécie canônica (`data.name` é o speciesId da PokeAPI) decide a pedra.
+      const potentialStones = getMegaStonesForSpecies(data.name);
       
       if (potentialStones && potentialStones.length > 0) {
           // If items are enabled (Bag available), chance is lower (20%) to encourage scavenging/bag use.
@@ -138,58 +140,22 @@ export async function fetchPokemonData(
   }
 
   // --- MEGA EVOLUTION PRE-FETCH ---
+  // Endpoint e formato do perfil vêm de `services/megaProfile.ts`: pedra
+  // incompatível com a espécie não gera perfil (e não chama a PokeAPI).
   let megaProfile: Pokemon['megaProfile'] | undefined = undefined;
-  if (heldItem && MEGA_STONES[heldItem]) {
-      const suffix = MEGA_STONES[heldItem];
-      // Construct API Name: e.g. "charizard" + "-mega-x" -> "charizard-mega-x"
-      // Handle special cases if necessary (usually API names match this pattern)
-      const megaApiName = `${data.name}${suffix}`;
-      
+  const megaTarget = resolveMegaTarget({ speciesId: data.name, heldItem });
+
+  if (megaTarget) {
       try {
-          const megaData = await fetchRawPokemonData(megaApiName);
-          
-          let megaSpriteUrl = megaData.sprites.other?.['official-artwork']?.front_default || megaData.sprites.front_default;
-          let megaBackSpriteUrl = megaData.sprites.back_default;
-          let megaPixelSpriteUrl = megaData.sprites.front_default;
-
-          if (isShiny) {
-              if (megaData.sprites.other?.['official-artwork']?.front_shiny) {
-                  megaSpriteUrl = megaData.sprites.other['official-artwork'].front_shiny;
-              } else if (megaData.sprites.front_shiny) {
-                  megaSpriteUrl = megaData.sprites.front_shiny;
-              }
-              
-              if (megaData.sprites.back_shiny) megaBackSpriteUrl = megaData.sprites.back_shiny;
-              if (megaData.sprites.front_shiny) megaPixelSpriteUrl = megaData.sprites.front_shiny;
-          }
-
-          if (!megaBackSpriteUrl) megaBackSpriteUrl = megaPixelSpriteUrl;
-
-          // Mega Name Formatting: "Mega [Name] [Suffix]"
-          const baseNameFormatted = formatPokemonName(data.name);
-          let megaName = `Mega ${baseNameFormatted}`;
-          if (suffix === '-mega-x') megaName += ' X';
-          if (suffix === '-mega-y') megaName += ' Y';
-
-          megaProfile = {
-              name: megaName,
-              stats: {
-                  hp: getStat(megaData, 'hp'),
-                  attack: getStat(megaData, 'attack'),
-                  defense: getStat(megaData, 'defense'),
-                  spAttack: getStat(megaData, 'special-attack'),
-                  spDefense: getStat(megaData, 'special-defense'),
-                  speed: getStat(megaData, 'speed'),
-              },
-              ability: megaData.abilities[0]?.ability?.name || 'unknown',
-              types: megaData.types.map((t: any) => t.type.name),
-              spriteUrl: megaSpriteUrl,
-              backSpriteUrl: megaBackSpriteUrl,
-              pixelSpriteUrl: megaPixelSpriteUrl,
-              weight: megaData.weight || 500
-          };
+          const megaData = await fetchRawPokemonData(megaTarget.apiName);
+          megaProfile = buildMegaProfile(megaData, {
+              displayName: formatPokemonName(data.name),
+              stoneId: megaTarget.stoneId,
+              isShiny,
+              fallbackAbility: data.abilities?.[0]?.ability?.name,
+          });
       } catch (e) {
-          console.warn(`Failed to fetch Mega Data for ${megaApiName}`, e);
+          console.warn(`Failed to fetch Mega Data for ${megaTarget.apiName}`, e);
       }
   }
 

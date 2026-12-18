@@ -1,6 +1,7 @@
 
 import React, { useRef, useEffect, useState } from 'react';
-import { ITEMS_DATA, MEGA_STONES } from './data/items'; 
+import { ITEMS_DATA } from './data/items';
+import { canMegaEvolveForPokemon } from './services/megaProfile';
 import { useBattleController } from './hooks/useBattleController';
 import * as BattleEngine from './services/engine'; 
 import { createRechargeActionData } from './services/engine/temporaryActions';
@@ -806,7 +807,7 @@ export default function App() {
                                                     {config.megaEvolutionEnabled && (
                                                         (currentPlayer === 1 && !config.p1AutoMode && !state.p1MegaUsed) ||
                                                         (currentPlayer === 2 && config.opponentMode === 'manual' && !state.p2MegaUsed)
-                                                    ) && currentActive && currentActive.heldItem && MEGA_STONES[currentActive.heldItem] && !currentActive.isMega && !currentActive.isFainted && !currentActive.isTerastallized && (
+                                                    ) && currentActive && canMegaEvolveForPokemon(currentActive) && !currentActive.isMega && !currentActive.isFainted && !currentActive.isTerastallized && (
                                                         <button 
                                                             className={`px-4 py-1 rounded-full font-black text-xs uppercase tracking-wider border-2 transition-all shadow-md flex items-center gap-1 ${
                                                                 isMegaToggled
