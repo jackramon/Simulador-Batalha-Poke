@@ -214,6 +214,39 @@ describe('fábrica de equipes — pedras Z-A e DLC Mega Dimension', () => {
     expect(tatsugiri.megaProfile?.name).toContain('Mega Tatsugiri');
   });
 
+  it('carrega o perfil da Magearna Original Color pelo endpoint específico', async () => {
+    registerMega('magearna-original', 'magearna-original-mega', { types: ['steel', 'fairy'], abilities: ['soul-heart'], attack: 125, speed: 90 });
+
+    const pokemon = await load('magearna-original');
+
+    expect(pokemon.heldItem).toBe('magearnite');
+    expect(mockFetchRaw).toHaveBeenCalledWith('magearna-original-mega');
+    expect(pokemon.megaProfile?.name).toBe('Mega Magearna Original');
+    expect(pokemon.megaProfile?.ability).toBe('soul-heart');
+    expect(pokemon.megaProfile?.stats.attack).toBe(125);
+  });
+
+  ['pyroar', 'pyroar-male', 'pyroar-female'].forEach(speciesId => {
+    it(`carrega o perfil Mega de ${speciesId} com pyroarite`, async () => {
+      mockFetchRaw.mockImplementation(async (identifier: string | number) => {
+        const name = String(identifier);
+        if (name === 'pyroar-mega') {
+          return createRawPokemon({ name, types: ['fire', 'dark'], abilities: ['intimidate'], stats: { attack: 130 } });
+        }
+        return createRawPokemon({ name, types: ['fire', 'dark'], abilities: ['rivalry'] });
+      });
+
+      const pyroar = await load(speciesId);
+
+      expect(pyroar.heldItem).toBe('pyroarite');
+      expect(mockFetchRaw).toHaveBeenCalledWith('pyroar-mega');
+      expect(mockFetchRaw).not.toHaveBeenCalledWith('pyroar-female-mega');
+      expect(pyroar.megaProfile?.name).toContain('Mega Pyroar');
+      expect(pyroar.megaProfile?.ability).toBe('intimidate');
+      expect(pyroar.megaProfile?.stats.attack).toBe(130);
+    });
+  });
+
   it('não cria perfil para espécie sem Mega (Floette comum) mesmo com a pedra', async () => {
     mockFetchRaw.mockImplementation(async (identifier: string | number) => createRawPokemon({ name: String(identifier) }));
 

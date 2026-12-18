@@ -14,7 +14,12 @@ import { ItemData } from './types';
  *
  * Compatibilidade é por `speciesId`, nunca pelo nome exibido. As regras oficiais
  * de forma ficam explícitas na lista de espécies: Floette só na Eternal, Zygarde só
- * na Complete Forme, Pyroar só no macho, Meowstic nas duas formas e Tatsugiri nas três.
+ * na Complete Forme, Pyroar sem restrição de gênero (o endpoint oficial é único),
+ * Meowstic nas duas formas e Tatsugiri nas três.
+ *
+ * Leitura de ids antigos é por apelido (`sableyeite`, `mawileite`): nenhum alias
+ * entra em `MEGA_STONES`/catálogo canônico; só `getMegaApiName`, a validação e a
+ * hidratação reconhecem a grafia antiga sem reescrever `heldItem`.
  */
 export interface MegaStoneDefinition {
   /** Sufixo aplicado ao slug base (ex.: '-mega', '-mega-x', '-mega-z'). */
@@ -100,9 +105,10 @@ export const MEGA_STONE_DEFINITIONS: Record<string, MegaStoneDefinition> = {
   'greninjite': { suffix: '-mega', species: ['greninja'] },
   'pyroarite': {
     suffix: '-mega',
-    species: ['pyroar-male'],
+    species: ['pyroar', 'pyroar-male', 'pyroar-female'],
     base: 'pyroar',
-    apiBase: { 'pyroar-male': 'pyroar' },
+    // A PokeAPI tem um único perfil `pyroar-mega`; as formas apenas resolvem para ele.
+    apiBase: { 'pyroar': 'pyroar', 'pyroar-male': 'pyroar', 'pyroar-female': 'pyroar' },
   },
   // A pedra só funciona na Floette Eternal; a forma Mega da PokeAPI é `floette-mega`.
   'floettite': {
@@ -143,7 +149,7 @@ export const MEGA_STONE_DEFINITIONS: Record<string, MegaStoneDefinition> = {
   },
   'crabominite': { suffix: '-mega', species: ['crabominable'] },
   'golisopite': { suffix: '-mega', species: ['golisopod'] },
-  'magearnite': { suffix: '-mega', species: ['magearna'] },
+  'magearnite': { suffix: '-mega', species: ['magearna', 'magearna-original'] },
   'zeraorite': { suffix: '-mega', species: ['zeraora'] },
   'scovillainite': { suffix: '-mega', species: ['scovillain'] },
   'glimmoranite': { suffix: '-mega', species: ['glimmora'] },
@@ -217,6 +223,23 @@ export function toSpeciesSlug(value?: string | null): string {
     .replace(/^-|-$/g, '');
 }
 
+/**
+ * Apelios históricos de pedras Mega.
+ * Apenas para leitura de estados/equipes antigas: o catálogo canônico continua
+ * com os ids oficiais da PokeAPI (`sablenite`, `mawilite`).
+ */
+export const LEGACY_MEGA_STONE_ALIASES: Record<string, string> = {
+  sableyeite: 'sablenite',
+  mawileite: 'mawilite',
+};
+
+/** Resolve o id da pedra para o catálogo oficial quando ele é um apelio antigo. */
+export function resolveMegaStoneId(stoneId?: string | null): string {
+  const stone = toSpeciesSlug(stoneId);
+  if (!stone) return '';
+  return LEGACY_MEGA_STONE_ALIASES[stone] ?? stone;
+}
+
 /** Pedras compatíveis com um `speciesId` (lista vazia quando não há Mega). */
 export function getMegaStonesForSpecies(speciesId?: string | null): string[] {
   const slug = toSpeciesSlug(speciesId);
@@ -244,7 +267,7 @@ export function getMegaStonesForPokemon(pokemon: { speciesId?: string | null; na
 
 /** A pedra é compatível com a espécie? */
 export function canUseMegaStone(speciesId: string | null | undefined, stoneId: string | null | undefined): boolean {
-  const stone = toSpeciesSlug(stoneId);
+  const stone = resolveMegaStoneId(stoneId);
   const species = toSpeciesSlug(speciesId);
   if (!stone || !species) return false;
   const definition = MEGA_STONE_DEFINITIONS[stone];
@@ -257,7 +280,7 @@ export function canUseMegaStone(speciesId: string | null | undefined, stoneId: s
  * no fallback da espécie base.
  */
 export function getMegaApiName(speciesId: string | null | undefined, stoneId: string | null | undefined): string | null {
-  const stone = toSpeciesSlug(stoneId);
+  const stone = resolveMegaStoneId(stoneId);
   const species = toSpeciesSlug(speciesId);
   if (!stone || !species) return null;
   const definition = MEGA_STONE_DEFINITIONS[stone];
@@ -269,7 +292,7 @@ export function getMegaApiName(speciesId: string | null | undefined, stoneId: st
 
 /** Rótulo da variante da pedra: 'X', 'Y', 'Z' ou `null` para a Mega simples. */
 export function getMegaVariant(stoneId: string | null | undefined): 'X' | 'Y' | 'Z' | null {
-  const suffix = MEGA_STONES[toSpeciesSlug(stoneId)] ?? '';
+  const suffix = MEGA_STONES[resolveMegaStoneId(stoneId)] ?? '';
   if (suffix.endsWith('-x')) return 'X';
   if (suffix.endsWith('-y')) return 'Y';
   if (suffix.endsWith('-z')) return 'Z';

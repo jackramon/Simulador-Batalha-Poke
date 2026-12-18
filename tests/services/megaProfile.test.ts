@@ -80,6 +80,19 @@ describe('resolveMegaTarget', () => {
     expect(canMegaEvolveForPokemon({ speciesId: 'zygarde-10', name: 'Zygarde', heldItem: 'zygardite' })).toBe(false);
     expect(canMegaEvolveForPokemon({ speciesId: 'zygarde-complete', name: 'Zygarde', heldItem: 'zygardite' })).toBe(true);
   });
+
+  [
+    { species: 'sableye', name: 'Sableye', legacyId: 'sableyeite', canonicalId: 'sablenite', apiName: 'sableye-mega' },
+    { species: 'mawile', name: 'Mawile', legacyId: 'mawileite', canonicalId: 'mawilite', apiName: 'mawile-mega' },
+  ].forEach(({ species, name, legacyId, canonicalId, apiName }) => {
+    it(`reconhece ${legacyId} como apelio de ${canonicalId} sem reescrever o estado salvo`, () => {
+      const savedPokemon = { speciesId: species, name, heldItem: legacyId };
+
+      expect(resolveMegaTarget(savedPokemon)).toEqual({ stoneId: canonicalId, apiName });
+      expect(canMegaEvolveForPokemon(savedPokemon)).toBe(true);
+      expect(savedPokemon.heldItem).toBe(legacyId);
+    });
+  });
 });
 
 describe('buildMegaProfile', () => {

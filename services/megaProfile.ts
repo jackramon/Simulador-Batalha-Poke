@@ -1,5 +1,5 @@
 import type { Pokemon } from '../types';
-import { getMegaApiName, getMegaProfileName } from '../data/items/megaStones';
+import { getMegaApiName, getMegaProfileName, resolveMegaStoneId } from '../data/items/megaStones';
 
 /**
  * Construção única do perfil Mega.
@@ -35,7 +35,9 @@ export function resolveMegaTarget(pokemon: {
   name?: string | null;
   heldItem?: string | null;
 }): MegaTarget | null {
-  const stoneId = (pokemon.heldItem ?? '').toLowerCase().trim();
+  // Ids antigos (`sableyeite`, `mawileite`) são lidos como apelio sem alterar
+  // `heldItem` do estado salvo; apenas a resolução usa a pedra canônica.
+  const stoneId = resolveMegaStoneId(pokemon.heldItem);
   if (!stoneId) return null;
 
   const speciesId = pokemon.speciesId ?? pokemon.name ?? null;

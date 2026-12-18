@@ -86,6 +86,29 @@ describe('catálogo de pedras Mega contra a PokeAPI', () => {
 });
 
 describe('compatibilidade por speciesId', () => {
+  it('resolve Magearna comum e Original Color com a mesma pedra', () => {
+    expect(getMegaApiName('magearna', 'magearnite')).toBe('magearna-mega');
+    expect(getMegaApiName('magearna-original', 'magearnite')).toBe('magearna-original-mega');
+  });
+
+  it('aceita Pyroar sem restrição de gênero e usa o mesmo endpoint Mega', () => {
+    ['pyroar', 'pyroar-male', 'pyroar-female'].forEach(speciesId => {
+      expect(canUseMegaStone(speciesId, 'pyroarite')).toBe(true);
+      expect(getMegaApiName(speciesId, 'pyroarite')).toBe('pyroar-mega');
+    });
+  });
+
+  it('lê ids antigos como apelios sem adicioná-los ao catálogo canônico', () => {
+    expect(getMegaApiName('sableye', 'sableyeite')).toBe('sableye-mega');
+    expect(getMegaApiName('mawile', 'mawileite')).toBe('mawile-mega');
+    expect(canUseMegaStone('sableye', 'sableyeite')).toBe(true);
+    expect(canUseMegaStone('mawile', 'mawileite')).toBe(true);
+    expect(MEGA_STONES).not.toHaveProperty('sableyeite');
+    expect(MEGA_STONES).not.toHaveProperty('mawileite');
+    expect(MEGA_STONE_ITEMS).not.toHaveProperty('sableyeite');
+    expect(MEGA_STONE_ITEMS).not.toHaveProperty('mawileite');
+  });
+
   it('Floette Eternal é a única forma que Mega Evolui com floettite', () => {
     expect(getMegaApiName('floette-eternal', 'floettite')).toBe('floette-mega');
     expect(getMegaApiName('floette', 'floettite')).toBeNull();
