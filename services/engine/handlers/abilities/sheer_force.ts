@@ -1,4 +1,3 @@
-
 import { Pokemon, Move } from '../../../../types';
 
 /**
@@ -28,7 +27,8 @@ const NON_BOOSTED_EFFECTS = [
     'metal-burst',          // Metal Burst
     'comeuppance',          // Comeuppance
     'memento',              // Memento
-    'rapid-spin-effect'     // Correction: Rapid Spin IS boosted in Gen 5+. Keeping it out of this list means it IS boosted.
+    'rapid-spin-effect',    // Correction: Rapid Spin IS boosted in Gen 5+. Keeping it out of this list means it IS boosted.
+    'jaw-lock-trap'         // Trava de Mandíbula: aprisionamento mútuo é regra principal, não efeito secundário.
 ];
 
 /**

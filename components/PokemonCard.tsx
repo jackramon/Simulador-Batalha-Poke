@@ -325,7 +325,7 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
     window.dispatchEvent(new CustomEvent('show-toast', { detail: desc }));
   };
 
-  const isCurrentlyTrapped = ['bind', 'wrap', 'fire-spin', 'whirlpool', 'clamp', 'sand-tomb', 'magma-storm', 'infestation', 'snap-trap', 'thunder-cage']
+  const isCurrentlyTrapped = ['bind', 'wrap', 'fire-spin', 'whirlpool', 'clamp', 'sand-tomb', 'magma-storm', 'infestation', 'snap-trap', 'thunder-cage', 'cant-escape']
     .some(status => !!pokemon?.statusEffects?.[status]);
 
   const isTerastallized = pokemon?.isTerastallized;

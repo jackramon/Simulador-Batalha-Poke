@@ -10,17 +10,16 @@ import {
 } from '../../services/replayLogic';
 import type { Action, BattleReplayEvent } from '../../types';
 import { createBattlePRNGState } from '../../utils/prng';
-import { createBattleState, createMove, createPokemon } from '../factories';
+import { createBattleState, createMove, createPokemon, createStatStages } from '../factories';
 import { createBattleConfig, runCoordinatorTurn } from './coordinator.helpers';
 
-// 4.6.7 — Shelter passou a alterar o resultado pelo caminho público de status: o golpe
-// eleva a Defesa do usuário em 2 estágios (magnitude da lista de statChanges), então o
-// dano recebido depois muda e os checkpoints de batalhas com Shelter são diferentes.
-// A revisão semântica registra a mudança de regra; replays antigos podem divergir e a
-// divergência continua sendo reportada como real.
+// 4.6.8 — Trava de Mandíbula passou a prender o usuário e o alvo por `cant-escape`
+// depois de um golpe de dano que atinge o Pokémon. O estado pós-turno (e portanto o
+// hash/checkpoint) muda; a revisão semântica registra a mudança de regra.
+// Replays antigos afetados por jaw-lock podem divergir e a divergência continua real.
 // formatVersion permanece 1: o formato do arquivo não mudou.
 
-const SEED = 467001;
+const SEED = 468001;
 
 const CONFIG = createBattleConfig({
   forceAccuracyOutcome: 'hit',
@@ -28,26 +27,28 @@ const CONFIG = createBattleConfig({
   itemsEnabled: false,
 });
 
+const STAGES = createStatStages();
+
 const buildTeams = () => {
-  const shelter = createMove({
-    name: 'shelter',
-    displayName: 'Abrigo',
-    type: 'steel',
-    power: 0,
+  const jawLock = createMove({
+    name: 'jaw-lock',
+    displayName: 'Trava de Mandíbula',
+    type: 'dark',
+    power: 80,
     accuracy: 100,
-    isStatus: true,
-    damageClass: 'status',
+    isStatus: false,
+    damageClass: 'physical',
     priority: 0,
     uses: 10,
     maxUses: 10,
     pp: 10,
-    effect: { status: 'defense-up', chance: 100 },
+    effect: { status: 'jaw-lock-trap', chance: 100 },
   });
   const control = createMove({
     name: 'golpe-de-controle',
     displayName: 'Golpe de Controle',
-    type: 'fighting',
-    power: 100,
+    type: 'normal',
+    power: 40,
     accuracy: 100,
     isStatus: false,
     damageClass: 'physical',
@@ -55,53 +56,56 @@ const buildTeams = () => {
     maxUses: 10,
   });
   const attacker = createPokemon({
-    id: 705,
-    name: 'Goodra de Hisui',
+    id: 635,
+    name: 'Hydreigon',
     ability: 'synchronize',
-    types: ['dragon', 'steel'],
-    hp: 400,
-    maxHP: 400,
-    attackStat: 80,
-    defenseStat: 100,
-    spAttackStat: 110,
-    spDefenseStat: 110,
-    speedStat: 60,
-    moves: [shelter],
-  });
-  const target = createPokemon({
-    id: 212,
-    name: 'Atacante',
-    ability: 'synchronize',
-    types: ['fighting'],
+    types: ['dark', 'dragon'],
     hp: 300,
     maxHP: 300,
-    attackStat: 200,
-    defenseStat: 80,
-    spDefenseStat: 80,
-    speedStat: 100,
+    attackStat: 160,
+    defenseStat: 100,
+    spAttackStat: 140,
+    spDefenseStat: 100,
+    speedStat: 110,
+    moves: [jawLock],
+    statStages: { ...STAGES },
+  });
+  const target = createPokemon({
+    id: 700,
+    name: 'Sylveon',
+    ability: 'synchronize',
+    types: ['fairy'],
+    hp: 300,
+    maxHP: 300,
+    attackStat: 120,
+    defenseStat: 100,
+    spAttackStat: 100,
+    spDefenseStat: 100,
+    speedStat: 80,
     moves: [control],
+    statStages: { ...STAGES },
   });
 
-  return { shelter, control, attacker, target };
+  return { jawLock, control, attacker, target };
 };
 
-describe('4.6.7 revisão semântica do replay', () => {
+describe('4.6.8 revisão semântica do replay', () => {
   it('avança a revisão do motor sem mudar o formato', () => {
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.7');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.8');
     expect(REPLAY_FORMAT_VERSION).toBe(1);
   });
 
-  it('reproduz estado final, hash e cursores idênticos com Shelter', () => {
-    const { shelter, control, attacker, target } = buildTeams();
+  it('reproduz estado final, hash e cursores idênticos com Trava de Mandíbula', () => {
+    const { jawLock, control, attacker, target } = buildTeams();
 
     const liveState = createBattleState([attacker], [target], {
       prngState: createBattlePRNGState(SEED),
     });
     const replay = createBattleReplay(liveState, CONFIG, SEED);
-    expect(replay.engineRevision).toBe('4.6.7');
+    expect(replay.engineRevision).toBe('4.6.8');
 
     const liveActions = {
-      p1Action: { type: 'move', data: shelter, user: attacker, playerNum: 1 } as Action,
+      p1Action: { type: 'move', data: jawLock, user: attacker, playerNum: 1 } as Action,
       p2Action: { type: 'move', data: control, user: target, playerNum: 2 } as Action,
     };
     const live = runCoordinatorTurn({
@@ -111,8 +115,17 @@ describe('4.6.7 revisão semântica do replay', () => {
       config: CONFIG,
     });
 
-    expect(live.finalState.currentPokemon1!.statStages.defense).toBe(2);
-    expect(live.finalState.currentPokemon1!.hp).toBeLessThan(400);
+    expect(live.finalState.currentPokemon1!.statusEffects['cant-escape']).toMatchObject({
+      turns: -1,
+      isVolatile: true,
+      sourceMoveName: 'jaw-lock',
+    });
+    expect(live.finalState.currentPokemon2!.statusEffects['cant-escape']).toMatchObject({
+      turns: -1,
+      isVolatile: true,
+      sourceMoveName: 'jaw-lock',
+    });
+    expect(live.finalState.currentPokemon2!.hp).toBeLessThan(300);
 
     const withCheckpoint = appendReplayCheckpoint(replay, 1, live.finalState);
     expect(() => assertReplayCheckpoint(withCheckpoint, 1, live.finalState)).not.toThrow();
@@ -125,7 +138,7 @@ describe('4.6.7 revisão semântica do replay', () => {
       actionType: 'move',
       actorId: 1,
       actorInstanceId: attacker.instanceId,
-      moveId: 'shelter',
+      moveId: 'jaw-lock',
     };
     const p2Event: BattleReplayEvent = {
       turn: 1,
@@ -150,11 +163,13 @@ describe('4.6.7 revisão semântica do replay', () => {
     const checkpoint = withCheckpoint.checkpoints!.find(entry => entry.turn === 1)!;
     expect(hashBattleReplayState(replayed.finalState)).toBe(checkpoint.stateHash);
     expect(replayed.randomDraws).toBe(checkpoint.prngState.cursor);
-    expect(replayed.finalState.currentPokemon1!.statStages.defense).toBe(2);
+    expect(replayed.finalState.currentPokemon1!.statusEffects['cant-escape']).toMatchObject({
+      sourceMoveName: 'jaw-lock',
+    });
   });
 
   it('a nova revisão não tolera divergência real', () => {
-    const { shelter, control, attacker, target } = buildTeams();
+    const { jawLock, control, attacker, target } = buildTeams();
     const liveState = createBattleState([attacker], [target], {
       prngState: createBattlePRNGState(SEED),
     });
@@ -162,7 +177,7 @@ describe('4.6.7 revisão semântica do replay', () => {
     const live = runCoordinatorTurn({
       seed: SEED,
       initialState: liveState,
-      p1Action: { type: 'move', data: shelter, user: attacker, playerNum: 1 } as Action,
+      p1Action: { type: 'move', data: jawLock, user: attacker, playerNum: 1 } as Action,
       p2Action: { type: 'move', data: control, user: target, playerNum: 2 } as Action,
       config: CONFIG,
     });

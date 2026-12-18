@@ -4,6 +4,7 @@ import * as Effects from '../effectHandlers';
 import { log } from './utils';
 import * as NaturalCure from './handlers/abilities/natural_cure';
 import * as ZeroToHero from './handlers/abilities/zero_to_hero';
+import * as JawLock from './handlers/moves/jawLock';
 import * as Hazards from './handlers/hazards';
 import { acquireBattleDraft, rehydratePokemon, releaseBattleDraft } from './stateTransactions';
 import { isSnowyWeather } from './mechanics/weather';
@@ -42,11 +43,16 @@ function performSwitchDraft(
   let lastPokemonSnapshot: Pokemon | null = null;
   
   if (oldPokemon) {
-    // Captura um instantâneo do Pokémon antes de resetar os status temporários
-    lastPokemonSnapshot = { 
-        ...oldPokemon, 
-        statStages: { ...oldPokemon.statStages } 
-    };
+      // Trava de Mandíbula acabou para o parceiro: ninguém continua preso sozinho.
+      // A limpeza usa o `sourceId` guardado pelo handler; o `cant-escape` do Pokémon que
+      // sai é volátil e ainda será removido pela limpeza padrão abaixo.
+      JawLock.clearJawLockPartner(state, oldPokemon, logs);
+
+      // Captura um instantâneo do Pokémon antes de resetar os status temporários
+      lastPokemonSnapshot = {
+          ...oldPokemon,
+          statStages: { ...oldPokemon.statStages }
+      };
 
     // Gatilho Do Zero ao Herói ao sair
     ZeroToHero.handleSwitchOut(oldPokemon, logs);

@@ -27,4 +27,5 @@ export const darkEffects = {
   'obstruct': { status: 'protect', chance: 100 },
   'hone-claws': { status: 'hone-claws', chance: 100 },
   'payback': { status: 'payback-boost', chance: 100 },
+  'jaw-lock': { status: 'jaw-lock-trap', chance: 100 },
 };

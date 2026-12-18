@@ -104,6 +104,7 @@ import * as PlasmaFists from '../moves/plasmaFists';
 import * as SeedFlare from '../moves/seedFlare';
 import * as FleurCannon from '../moves/fleurCannon';
 import * as SandsearStorm from '../moves/sandsearStorm';
+import * as JawLock from '../moves/jawLock';
 
 import { PARTIAL_TRAPPING_MOVES } from '../../../../data/moves/categories';
 import { BattlePRNG, nextBattleRandom } from '../../../../utils/prng';
@@ -129,6 +130,18 @@ export function handleSecondaryEffects(
   // 1. Relic Song Form Change (Always happens if hit)
   if (move.name === 'relic-song') {
       RelicSong.handleFormChange(attacker, logs);
+  }
+
+  // Trava de Mandíbula tem regra própria de aprisionamento mútuo, roteada por função
+  // específica. A rota ocorre antes de Sheer Force/Overcoat/Shield Dust porque o
+  // aprisionamento não é efeito secundário, e retorna sem passar pelo sorteio genérico.
+  // O handler só é chamado quando o golpe realmente atingiu o Pokémon alvo: Substituto
+  // que absorveu (hitSubstituteOnLastHit) não prende ninguém.
+  if (move.name === 'jaw-lock') {
+      if (!hitSubstituteOnLastHit) {
+          JawLock.handleJawLock(attacker, defender, logs);
+      }
+      return {};
   }
 
   if (SheerForce.shouldBlockSecondaryEffects(attacker, move)) {

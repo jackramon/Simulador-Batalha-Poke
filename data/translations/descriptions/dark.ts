@@ -23,7 +23,7 @@ export const darkDescriptions: Record<string, string> = {
   'parting-shot': 'Reduz Ataque e Atq. Especial do alvo e troca de lugar.',
   'darkest-lariat': 'Um soco giratório que ignora as mudanças de atributos do alvo.',
   'fake-tears': 'O usuário finge chorar para reduzir drasticamente a Def. Especial do alvo.',
-  'jaw-lock': 'Morde e prende o alvo, impedindo que ambos fujam.',
+  'jaw-lock': 'O usuário morde o oponente com força e o prende, impedindo que os dois fogam ou troquem de Pokémon até que um deles saia de campo.',
   'assurance': 'Causa o dobro de dano se o alvo já tiver sofrido dano no turno.',
   'power-trip': 'O usuário se gaba de sua força. O poder aumenta com seus bônus de atributos.',
   'comeuppance': 'Retribui o dano recebido no turno com força muito maior.',
