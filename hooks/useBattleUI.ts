@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { Pokemon } from '../types';
+import { Pokemon, BattleAnimationState } from '../types';
 
 const KEY_P1_CUSTOM_TEAM = 'poke_sim_p1_team';
 const KEY_P2_CUSTOM_TEAM = 'poke_sim_p2_team';
@@ -23,7 +23,7 @@ export const useBattleUI = (
   const [isMegaToggled, setIsMegaToggled] = useState<boolean>(false); // New Mega State
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [animationState, setAnimationState] = useState<{id: number, type: 'attack' | 'damage' | 'poison' | 'burn' | 'paralysis' | 'sleep' | 'freeze' | 'confusion' | 'infatuation' | 'flinch'} | null>(null);
+  const [animationState, setAnimationState] = useState<BattleAnimationState | null>(null);
 
   // Toast Listener
   useEffect(() => {

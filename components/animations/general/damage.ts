@@ -1,6 +1,9 @@
 import { CSSProperties } from 'react';
 
-
-export const getDamageAnimation = (): { className: string; style: CSSProperties } => {
-  return { className: 'anim-damage-flash', style: {} };
+/** Dano no alvo: tremor/faísca; o crítico usa uma variante mais intensa. */
+export const getDamageAnimation = (critical = false): { className: string; style: CSSProperties } => {
+    return {
+        className: critical ? 'anim-damage-flash anim-damage-crit' : 'anim-damage-flash',
+        style: {},
+    };
 };

@@ -1,6 +1,6 @@
 import { CSSProperties } from 'react';
 
-
-export const getEntryAnimation = (isPlayer: boolean): { className: string; style: CSSProperties } => {
-    return { className: 'anim-enter', style: {} };
+/** Aparição (entrada) do Pokémon na troca: fade + escala a partir do ponto de envio. */
+export const getEntryAnimation = (_isPlayer: boolean): { className: string; style: CSSProperties } => {
+    return { className: 'switch-enter', style: {} };
 };

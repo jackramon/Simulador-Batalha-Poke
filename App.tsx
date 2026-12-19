@@ -622,7 +622,7 @@ export default function App() {
                 />
                 
                 <div 
-                    className="p-6 rounded-xl shadow-2xl border-2 border-indigo-200 relative transition-all duration-1000"
+                    className="p-3 sm:p-6 rounded-xl shadow-2xl border-2 border-indigo-200 relative transition-all duration-1000"
                     style={{
                         background: `linear-gradient(to bottom, 
                             color-mix(in srgb, ${isDark ? (WEATHER_BG_COLORS_DARK[state.weather] ?? '#0f172a') : (WEATHER_BG_COLORS[state.weather] || '#f3f4f6')}, black 15%) 0%, 
@@ -692,22 +692,8 @@ export default function App() {
                             />
                         </>
                     ) : (
-                        // MUDANÇA AQUI: Layout centralizado e Condicional de Maximização
-                        <div className="flex flex-col md:flex-row justify-center items-center gap-2 md:gap-3 min-h-[300px] w-full">
-                            {!isSceneMaximized && (
-                                <PokemonCard 
-                                    pokemon={state.currentPokemon1} 
-                                    isPlayer={true} 
-                                    weather={state.weather} 
-                                    terrain={state.terrain} 
-                                    team={state.team1} 
-                                    showTeraType={config.terastallizationEnabled} 
-                                    animationType={animationState?.id === state.currentPokemon1?.id ? animationState.type : null}
-                                    sideHazards={state.p1Hazards} 
-                                    opponentAbility={state.currentPokemon2?.ability}
-                                />
-                            )}
-                            
+                        // Arena em destaque no topo; cards lado a lado abaixo (UX-07)
+                        <div className="flex flex-col justify-center items-center gap-3 md:gap-4 min-h-[300px] w-full">
                             {/* --- CENA DE BATALHA HÍBRIDA --- */}
                             <BattleScene 
                                 p1={state.currentPokemon1}
@@ -721,20 +707,35 @@ export default function App() {
                                 team2={state.team2}
                                 p1Hazards={state.p1Hazards}
                                 p2Hazards={state.p2Hazards}
+                                critical={animationState?.critical === true}
                             />
 
                             {!isSceneMaximized && (
-                                <PokemonCard 
-                                    pokemon={state.currentPokemon2} 
-                                    isPlayer={false} 
-                                    weather={state.weather} 
-                                    terrain={state.terrain} 
-                                    team={state.team2} 
-                                    showTeraType={config.terastallizationEnabled}
-                                    animationType={animationState?.id === state.currentPokemon2?.id ? animationState.type : null}
-                                    sideHazards={state.p2Hazards} 
-                                    opponentAbility={state.currentPokemon1?.ability}
-                                />
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 w-full justify-items-center items-start">
+                                    <PokemonCard
+                                        pokemon={state.currentPokemon1}
+                                        isPlayer={true}
+                                        weather={state.weather}
+                                        terrain={state.terrain}
+                                        team={state.team1}
+                                        showTeraType={config.terastallizationEnabled}
+                                        animationType={animationState && animationState.id === state.currentPokemon1?.id ? animationState.type : null}
+                                        sideHazards={state.p1Hazards}
+                                        opponentAbility={state.currentPokemon2?.ability}
+                                    />
+
+                                    <PokemonCard
+                                        pokemon={state.currentPokemon2}
+                                        isPlayer={false}
+                                        weather={state.weather}
+                                        terrain={state.terrain}
+                                        team={state.team2}
+                                        showTeraType={config.terastallizationEnabled}
+                                        animationType={animationState && animationState.id === state.currentPokemon2?.id ? animationState.type : null}
+                                        sideHazards={state.p2Hazards}
+                                        opponentAbility={state.currentPokemon1?.ability}
+                                    />
+                                </div>
                             )}
                         </div>
                     )}

@@ -59,6 +59,33 @@ export interface LogEntry {
   event?: BattleLogEvent;
 }
 
+/** Tipos de animação emitidos pelo TurnAnimator para a cena de batalha. */
+export type BattleAnimationType =
+    | 'attack'
+    | 'damage'
+    | 'poison'
+    | 'burn'
+    | 'paralysis'
+    | 'sleep'
+    | 'freeze'
+    | 'confusion'
+    | 'infatuation'
+    | 'flinch';
+
+/**
+ * Estado visual de um passo animado. Os campos extras são apenas apresentação
+ * (classe/tipo/nome do golpe e marcação de crítico) e nunca entram no motor,
+ * no PRNG, no hash ou no replay.
+ */
+export interface BattleAnimationState {
+    id: number;
+    type: BattleAnimationType;
+    critical?: boolean;
+    moveClass?: BattleMoveClass;
+    moveType?: string;
+    moveName?: string;
+}
+
 export interface StatStages {
   accuracy: number;
   evasion: number;

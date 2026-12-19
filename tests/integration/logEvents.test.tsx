@@ -160,7 +160,13 @@ describe('eventos semânticos de log', () => {
       });
 
       await runAnimation(TurnAnimator.processStep(step, uiActions, 1));
-      expect(animatedValues(uiActions)).toEqual([{ id: 7, type: 'attack' }]);
+      expect(animatedValues(uiActions)).toEqual([{
+        id: 7,
+        type: 'attack',
+        moveClass: 'physical',
+        moveType: 'normal',
+        moveName: 'tackle',
+      }]);
     });
 
     it('anima dano pelo metadado quando o passo não traz targetId', async () => {

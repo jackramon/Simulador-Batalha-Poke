@@ -7,13 +7,27 @@ import {
     readResidualAnimationLog,
     readStatusBlockLog,
 } from '../../utils/battleLogEvents';
-import type { BattleLogStatus } from '../../types';
+import { ATTACK_PHASE_MS, DAMAGE_PHASE_MS } from '../../components/animations/animationTimeline';
+import type { BattleAnimationState, BattleLogStatus, Pokemon } from '../../types';
 
 // Interface para as ações de UI necessárias pelo animador
 // Isso mantém o animador desacoplado da implementação específica do React
 export interface AnimationUIActions {
-    setAnimationState: (state: { id: number; type: 'attack' | 'damage' | 'poison' | 'burn' | 'paralysis' | 'sleep' | 'freeze' | 'confusion' | 'infatuation' | 'flinch' } | null) => void;
+    setAnimationState: (state: BattleAnimationState | null) => void;
 }
+
+const MOVE_CLASSES = new Set(['physical', 'special', 'status']);
+
+const normalizeMoveClass = (value: string | undefined): BattleAnimationState['moveClass'] => {
+    if (value && MOVE_CLASSES.has(value)) return value as BattleAnimationState['moveClass'];
+    return undefined;
+};
+
+const findActor = (step: TurnStepResult, actorId: number): Pokemon | null => {
+    if (step.state.currentPokemon1?.id === actorId) return step.state.currentPokemon1;
+    if (step.state.currentPokemon2?.id === actorId) return step.state.currentPokemon2;
+    return null;
+};
 
 // Atrasos visuais por impedimento de movimento — iguais aos do caminho legado por texto.
 const STATUS_BLOCK_DELAYS: Record<BattleLogStatus, number> = {
@@ -70,8 +84,17 @@ export class TurnAnimator {
                 const isMoveAction = step.actionType === 'move' || (step.actionType === undefined && moveUsedEvent !== null);
                 const actorId = step.activeActorId ?? moveUsedEvent?.actorId ?? null;
                 if (isMoveAction && actorId) {
-                    setAnimation({ id: actorId, type: 'attack' });
-                    if (!await wait(400 / playbackSpeed)) return;
+                    const actor = findActor(step, actorId);
+                    const selected = actor?.selectedMove ?? null;
+                    const moveClass = moveUsedEvent?.moveClass ?? normalizeMoveClass(selected?.damageClass);
+                    const moveType = moveUsedEvent?.moveType ?? selected?.type;
+                    const moveName = moveUsedEvent?.moveName ?? selected?.name;
+                    const attackState: BattleAnimationState = { id: actorId, type: 'attack' };
+                    if (moveClass) attackState.moveClass = moveClass;
+                    if (moveType) attackState.moveType = moveType;
+                    if (moveName) attackState.moveName = moveName;
+                    setAnimation(attackState);
+                    if (!await wait(ATTACK_PHASE_MS / playbackSpeed)) return;
                     setAnimation(null);
                 }
             }
@@ -150,8 +173,17 @@ export class TurnAnimator {
                 const targetId = step.targetId ?? damageEvent?.targetId ?? null;
                 const hasDamage = step.damageDealt === true || damageEvent !== null;
                 if (hasDamage && targetId !== null) {
-                    setAnimation({ id: targetId, type: 'damage' });
-                    if (!await wait(1200 / playbackSpeed)) return;
+                    const moveUsedEvent = findMoveUsedEvent(step.logs);
+                    const critical = damageEvent?.critical === true
+                        || step.logs.some(entry => entry.event?.kind === 'critical-hit')
+                        || step.logs.some(entry => !entry.event && entry.message.includes('Um acerto crítico'));
+                    const damageState: BattleAnimationState = { id: targetId, type: 'damage' };
+                    if (critical) damageState.critical = true;
+                    if (moveUsedEvent?.moveClass) damageState.moveClass = moveUsedEvent.moveClass;
+                    if (moveUsedEvent?.moveType) damageState.moveType = moveUsedEvent.moveType;
+                    if (moveUsedEvent?.moveName) damageState.moveName = moveUsedEvent.moveName;
+                    setAnimation(damageState);
+                    if (!await wait(DAMAGE_PHASE_MS / playbackSpeed)) return;
                     setAnimation(null);
                 } else {
                     // Pequeno delay para leitura se não houver dano
