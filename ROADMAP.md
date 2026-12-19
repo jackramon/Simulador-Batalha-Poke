@@ -8,7 +8,7 @@
 - Mantenha `PROJECT_CONTEXT.md` atualizado a cada alteração.
 - Para economizar tokens: inspecione somente os arquivos da tarefa e suas dependências diretas, reutilize a baseline registrada, use testes focados durante a iteração e rode a suíte completa na validação final. Não refaça auditorias globais já concluídas.
 
-**Próximo item:** roadmap concluído; novas correções entram como hotfix (última: botão de tela cheia pela Web Fullscreen API — hotfix UX-05).
+**Próximo item:** roadmap concluído; novas correções entram como hotfix (última: consolidação e padronização de animações da cena de batalha — hotfix UX-06).
 
 ## Etapa 0 — Restaurar uma baseline confiável
 
