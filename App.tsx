@@ -16,7 +16,8 @@ import { BagButton } from './components/BagButton';
 import { BagModal } from './components/BagModal';   
 import { LazyBoundary } from './components/LazyBoundary';
 import { BattleScene } from './components/BattleScene'; 
-import { VolumeControl } from './components/VolumeControl'; 
+import { VolumeControl } from './components/VolumeControl';
+import { FullscreenButton } from './components/FullscreenButton';
 
 // Telas pesadas carregadas sob demanda: não entram no primeiro paint da configuração.
 const loadReplayPlayer = () => import('./components/ReplayPlayer');
@@ -172,6 +173,7 @@ export default function App() {
                     >
                       {isDark ? '☀️' : '🌙'}
                     </button>
+                    <FullscreenButton />
                     <VolumeControl type="music" label="BGM" />
                     <VolumeControl type="master" label="SFX" />
                 </div>

@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { WEATHER_DATA, TERRAIN_DATA } from '../data/general';
 import { SideHazards, BattleState } from '../types';
 import { VolumeControl } from './VolumeControl';
+import { FullscreenButton } from './FullscreenButton';
 import { InteractiveLogMessage } from './InteractiveLogMessage';
 
 interface BattleHeaderProps {
@@ -96,6 +97,7 @@ export const BattleHeader: React.FC<BattleHeaderProps> = ({
               {isDark ? '☀️' : '🌙'}
             </button>
           )}
+          <FullscreenButton />
           <VolumeControl type="music" label="BGM" />
           <VolumeControl type="master" label="SFX" />
       </div>

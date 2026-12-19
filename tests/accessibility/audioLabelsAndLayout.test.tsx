@@ -167,7 +167,9 @@ describe('BattleHeader — controles de áudio fora dos indicadores de campo', (
     expect(controles.map(el => el.getAttribute('data-audio-channel')).sort()).toEqual(['master', 'music']);
     expect(rotuloDoCanal('music')!.textContent).toBe('BGM');
     expect(rotuloDoCanal('master')!.textContent).toBe('SFX');
-    // não há dois blocos duplicados (antes: absoluto no desktop + linha mobile)
+    // não há dois blocos duplicados (antes: absoluto no desktop + linha mobile);
+    // happy-dom não expõe a Fullscreen API, então o botão de tela cheia não
+    // renderiza aqui (coberto em fullscreenToggle.test.tsx): tema + 2 mudos = 2.
     expect(document.querySelectorAll('button[aria-pressed]').length).toBe(2);
   });
 
