@@ -1,19 +1,5 @@
 import { CSSProperties } from 'react';
 
-export const DIG_CSS = `
-@keyframes dig-down { 
-    0% { transform: translateY(0); opacity: 1; } 
-    100% { transform: translateY(150%) scale(0.8); opacity: 0; } 
-}
-@keyframes dig-up { 
-    0% { transform: translateY(150%) scale(0.8); opacity: 0; } 
-    40% { transform: translateY(0) scale(1); opacity: 1; } 
-    60% { transform: translateY(-20px) scale(1.1); } 
-    100% { transform: translateY(0); } 
-}
-.animate-dig-down { animation: dig-down 0.4s ease-in forwards; }
-.animate-dig-up { animation: dig-up 0.6s ease-out forwards; z-index: 50; }
-`;
 
 export const getDigAnimation = (isCharging: boolean, isAttacking: boolean, isPlayer: boolean) => {
   if (isAttacking) {

@@ -1,13 +1,5 @@
 import { CSSProperties } from 'react';
 
-export const PHANTOM_CSS = `
-@keyframes phantom-fade {
-    0% { opacity: 1; filter: none; }
-    50% { opacity: 0; filter: blur(2px) grayscale(1); }
-    100% { opacity: 1; filter: none; }
-}
-.animate-phantom-fade { animation: phantom-fade 1s ease-in-out; }
-`;
 
 export const getPhantomAnimation = (isCharging: boolean, isAttacking: boolean) => {
   // Turno de ataque (ou Teleport)

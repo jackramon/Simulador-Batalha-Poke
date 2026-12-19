@@ -4,7 +4,6 @@ import { Pokemon, SideHazards } from '../types';
 import { TYPE_COLORS } from '../data/types';
 import { getRawStat } from '../services/battleUtils';
 import { getMoveAnimation } from './animations/moveAnimations';
-import { getDynamicMoveStyles } from './animations/styleRegistry';
 import { getStatusAnimation } from './animations/statusRegistry';
 import { getDamageAnimation } from './animations/general/damage';
 import { getPhysicalAttackAnimation } from './animations/general/physicalAttack';
@@ -18,6 +17,8 @@ import { getProjectileAnimation } from './animations/ProjectileRegistry';
 import AudioManager from '../services/audio/AudioManager';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
+import './animations/battleScene.css';
+
 interface BattleSceneProps {
   p1: Pokemon | null;
   p2: Pokemon | null;
@@ -30,6 +31,7 @@ interface BattleSceneProps {
   team2: Pokemon[];
   p1Hazards?: SideHazards;
   p2Hazards?: SideHazards;
+  critical?: boolean;
 }
 
 const STATUS_ICONS: Record<string, string> = {
@@ -208,7 +210,7 @@ const useStatChangeMonitor = (pokemon: Pokemon | null) => {
 export const BattleScene: React.FC<BattleSceneProps> = ({ 
   p1, p2, weather, terrain, animationState, 
   isMaximized, onToggleMaximize, team1, team2,
-  p1Hazards, p2Hazards
+  p1Hazards, p2Hazards, critical
 }) => {
   // Gerenciamento de Transições
   const transP1 = usePokemonTransition(p1, true);
@@ -494,26 +496,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                 </button>
             )}
 
-            {/* Estilos CSS */}
-            <style>{`
-                @keyframes rain-fall { 0% { background-position: 0px 0px; } 100% { background-position: 100px 400px; } }
-                @keyframes rain-fall-slow { 0% { background-position: 0px 0px; } 100% { background-position: 50px 400px; } }
-                .animate-rain-fast { animation: rain-fall 0.8s linear infinite; }
-                .animate-rain-slow { animation: rain-fall-slow 2.0s linear infinite; }
-                @keyframes snow { 0% { background-position: 0 0; } 100% { background-position: 20px 100%; } }
-                @keyframes sand { 0% { background-position: 0 0; } 100% { background-position: 150% 0; } }
-                @keyframes idle-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-                @keyframes flash { 0% { opacity: 0; } 15% { opacity: 0.9; } 100% { opacity: 0; } }
-                
-                /* Injeção Dinâmica de CSS dos Movimentos e Transições */
-                ${getDynamicMoveStyles()}
 
-                .animate-snow { animation: snow 1.5s linear infinite; }
-                .animate-sand { animation: sand 2s linear infinite; }
-                .animate-idle-float { animation: idle-float 2.5s ease-in-out infinite; }
-                .animate-idle-float-delay { animation: idle-float 2.8s ease-in-out infinite reverse; }
-                .animate-flash { animation: flash 0.3s ease-out forwards; }
-            `}</style>
 
             <div className="absolute inset-0 transition-all duration-1000 ease-in-out z-0" style={getTerrainStyle()}></div>
             {renderWeather()}
@@ -549,7 +532,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                 />
                 <Screens hazards={p2Hazards} />
                 <Hazards hazards={p2Hazards} />
-                {animationState?.id === renderP2?.id && animationState.type === 'damage' && <Impact />}
+                {animationState?.id === renderP2?.id && animationState.type === 'damage' && <Impact critical={critical} />}
                 {/* Stat Change Overlay */}
                 {statAnimP2.animClass && (
                     <div key={`stat-p2-${statAnimP2.key}`} className={statAnimP2.animClass}></div>
@@ -576,7 +559,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                 />
                 <Screens hazards={p1Hazards} />
                 <Hazards hazards={p1Hazards} />
-                {animationState?.id === renderP1?.id && animationState.type === 'damage' && <Impact />}
+                {animationState?.id === renderP1?.id && animationState.type === 'damage' && <Impact critical={critical} />}
                 {/* Stat Change Overlay */}
                 {statAnimP1.animClass && (
                     <div key={`stat-p1-${statAnimP1.key}`} className={statAnimP1.animClass}></div>

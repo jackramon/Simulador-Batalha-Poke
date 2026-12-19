@@ -1,25 +1,11 @@
-
-import { POISON_CSS, getPoisonAnimation } from './status/poison';
-import { BURN_CSS, getBurnAnimation } from './status/burn';
-import { PARALYSIS_CSS, getParalysisAnimation } from './status/paralysis';
-import { SLEEP_CSS, getSleepAnimation } from './status/sleep';
-import { FREEZE_CSS, getFreezeAnimation } from './status/freeze';
-import { CONFUSION_CSS, getConfusionAnimation } from './status/confusion';
-import { INFATUATION_CSS, getInfatuationAnimation } from './status/infatuation';
-import { FLINCH_CSS, getFlinchAnimation } from './status/flinch';
-
-export const getDynamicStatusStyles = () => {
-  return `
-    ${POISON_CSS}
-    ${BURN_CSS}
-    ${PARALYSIS_CSS}
-    ${SLEEP_CSS}
-    ${FREEZE_CSS}
-    ${CONFUSION_CSS}
-    ${INFATUATION_CSS}
-    ${FLINCH_CSS}
-  `;
-};
+import { getPoisonAnimation } from './status/poison';
+import { getBurnAnimation } from './status/burn';
+import { getParalysisAnimation } from './status/paralysis';
+import { getSleepAnimation } from './status/sleep';
+import { getFreezeAnimation } from './status/freeze';
+import { getConfusionAnimation } from './status/confusion';
+import { getInfatuationAnimation } from './status/infatuation';
+import { getFlinchAnimation } from './status/flinch';
 
 export const getStatusAnimation = (
     statusType: 'poison' | 'burn' | 'paralysis' | 'sleep' | 'freeze' | 'confusion' | 'infatuation' | 'flinch',

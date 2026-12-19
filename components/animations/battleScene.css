@@ -1,0 +1,581 @@
+/* ============================================================
+   BattleScene — Folha de estilos consolidada da cena de batalha
+   (clima, terreno, sprites, projéteis, impactos e transições).
+   Camadas (z-index): clima 10 / hazards 15 / telas 20 / sprites 20-30 /
+   projéteis 45 / HUD 40 / botões 50 / impacto 60.
+   ============================================================ */
+
+/* ---------- Cenário / clima (animações ambientes) ---------- */
+@keyframes rain-fall { 0% { background-position: 0px 0px; } 100% { background-position: 100px 400px; } }
+@keyframes rain-fall-slow { 0% { background-position: 0px 0px; } 100% { background-position: 50px 400px; } }
+.animate-rain-fast { animation: rain-fall 0.8s linear infinite; }
+.animate-rain-slow { animation: rain-fall-slow 2.0s linear infinite; }
+
+@keyframes snow { 0% { background-position: 0 0; } 100% { background-position: 20px 100%; } }
+.animate-snow { animation: snow 1.5s linear infinite; }
+
+@keyframes sand { 0% { background-position: 0 0; } 100% { background-position: 150% 0; } }
+.animate-sand { animation: sand 2s linear infinite; }
+
+@keyframes idle-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.animate-idle-float { animation: idle-float 2.5s ease-in-out infinite; }
+.animate-idle-float-delay { animation: idle-float 2.8s ease-in-out infinite reverse; }
+
+@keyframes flash { 0% { opacity: 0; } 15% { opacity: 0.9; } 100% { opacity: 0; } }
+.animate-flash { animation: flash 0.3s ease-out forwards; }
+.animate-pulse-slow { animation: flash 3s ease-in-out infinite; }
+
+/* ---------- Ataque físico ---------- */
+@keyframes lunge-right {
+    0% { transform: translate(0,0); }
+    40% { transform: translate(25px, -10px) scale(1.1); }
+    100% { transform: translate(0,0); }
+}
+@keyframes lunge-left {
+    0% { transform: translate(0,0); }
+    40% { transform: translate(-25px, 10px) scale(1.1); }
+    100% { transform: translate(0,0); }
+}
+.animate-lunge-right { animation: lunge-right 0.35s cubic-bezier(0.4, 0, 0.2, 1); z-index: 50; }
+.animate-lunge-left { animation: lunge-left 0.35s cubic-bezier(0.4, 0, 0.2, 1); z-index: 50; }
+
+/* ---------- Ataque especial ---------- */
+@keyframes special-cast-p1 {
+    0% { transform: translate(0,0) scale(1); filter: brightness(1); }
+    30% { transform: scale(1.15); filter: brightness(1.5); }
+    40% { transform: translateX(-10px) scale(0.95); filter: brightness(1); }
+    100% { transform: translate(0,0) scale(1); }
+}
+@keyframes special-cast-p2 {
+    0% { transform: translate(0,0) scale(1); filter: brightness(1); }
+    30% { transform: scale(1.15); filter: brightness(1.5); }
+    40% { transform: translateX(10px) scale(0.95); filter: brightness(1); }
+    100% { transform: translate(0,0) scale(1); }
+}
+.anim-special-p1 { animation: special-cast-p1 0.6s ease-in-out; z-index: 50; }
+.anim-special-p2 { animation: special-cast-p2 0.6s ease-in-out; z-index: 50; }
+
+/* ---------- Dano ---------- */
+@keyframes damage-flash {
+    0%, 10% { filter: brightness(10) grayscale(1); transform: translate(0,0); }
+    11% { filter: sepia(1) hue-rotate(-50deg) saturate(5); transform: translateX(-4px); }
+    25% { transform: translateX(4px); }
+    40% { transform: translateX(-4px); }
+    55% { transform: translateX(3px); }
+    70% { transform: translateX(-2px); }
+    100% { filter: none; transform: translate(0,0); }
+}
+.anim-damage-flash { animation: damage-flash 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+/* Crítico: brilho mais forte e shake mais amplo que o acerto normal */
+@keyframes damage-flash-crit {
+    0%, 10% { filter: brightness(16) grayscale(1); transform: translate(0,0); }
+    11% { filter: sepia(1) hue-rotate(-50deg) saturate(6) brightness(1.3); transform: translateX(-7px); }
+    25% { transform: translateX(7px); }
+    40% { transform: translateX(-6px); }
+    55% { transform: translateX(5px); }
+    70% { transform: translateX(-3px); }
+    100% { filter: none; transform: translate(0,0); }
+}
+.anim-damage-flash.anim-damage-crit { animation: damage-flash-crit 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+
+/* ---------- Boost/queda de atributos ---------- */
+@keyframes stat-boost-glow {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); filter: brightness(1.4) drop-shadow(0 0 8px rgba(96,165,250,0.9)); }
+    100% { transform: scale(1); }
+}
+@keyframes stat-drop-shadow {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.88); filter: brightness(0.6) sepia(1) hue-rotate(-50deg); }
+    100% { transform: scale(1); }
+}
+.anim-stat-boost { animation: stat-boost-glow 0.8s ease-in-out; z-index: 35; }
+.anim-stat-drop { animation: stat-drop-shadow 0.8s ease-in-out; z-index: 35; }
+
+/* ---------- Movimentos especiais ---------- */
+@keyframes dig-down {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(150%) scale(0.8); opacity: 0; }
+}
+@keyframes dig-up {
+    0% { transform: translateY(150%) scale(0.8); opacity: 0; }
+    40% { transform: translateY(0) scale(1); opacity: 1; }
+    60% { transform: translateY(-20px) scale(1.1); }
+    100% { transform: translateY(0); }
+}
+.animate-dig-down { animation: dig-down 0.4s ease-in forwards; }
+.animate-dig-up { animation: dig-up 0.6s ease-out forwards; z-index: 50; }
+
+@keyframes fly-up {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-150%) scale(0.5); opacity: 0; }
+}
+@keyframes fly-crash-right {
+    0% { transform: translate(0, -150%) scale(0.5); opacity: 0; }
+    20% { transform: translate(0, -150%) scale(1); opacity: 1; }
+    50% { transform: translate(30px, -10px) scale(1.2); }
+    100% { transform: translate(0,0); }
+}
+@keyframes fly-crash-left {
+    0% { transform: translate(0, -150%) scale(0.5); opacity: 0; }
+    20% { transform: translate(0, -150%) scale(1); opacity: 1; }
+    50% { transform: translate(-30px, 10px) scale(1.2); }
+    100% { transform: translate(0,0); }
+}
+.animate-fly-up { animation: fly-up 0.4s ease-in forwards; }
+.animate-fly-crash-right { animation: fly-crash-right 0.5s ease-in-out forwards; z-index: 50; }
+.animate-fly-crash-left { animation: fly-crash-left 0.5s ease-in-out forwards; z-index: 50; }
+
+@keyframes spin-fast { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.animate-spin-fast { animation: spin-fast 0.5s linear infinite; z-index: 50; }
+
+@keyframes solar-charge {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.5) sepia(1) drop-shadow(0 0 10px gold); }
+}
+@keyframes solar-shoot-right {
+    0% { transform: translateX(0); opacity: 1; }
+    20% { transform: translateX(-20px); opacity: 1; }
+    40% { transform: translateX(100px); opacity: 0; }
+    41% { transform: translateX(0); opacity: 0; }
+    100% { transform: translateX(0); opacity: 1; }
+}
+@keyframes solar-shoot-left {
+    0% { transform: translateX(0); opacity: 1; }
+    20% { transform: translateX(20px); opacity: 1; }
+    40% { transform: translateX(-100px); opacity: 0; }
+    41% { transform: translateX(0); opacity: 0; }
+    100% { transform: translateX(0); opacity: 1; }
+}
+.animate-solar-charge { animation: solar-charge 1.5s ease-in-out infinite; }
+.animate-solar-shoot-right { animation: solar-shoot-right 0.4s cubic-bezier(0.5, 0, 0.5, 1); z-index: 50; }
+.animate-solar-shoot-left { animation: solar-shoot-left 0.4s cubic-bezier(0.5, 0, 0.5, 1); z-index: 50; }
+
+@keyframes dive-down {
+    0% { transform: translateY(0); opacity: 1; filter: none; }
+    100% { transform: translateY(150%) scale(0.8); opacity: 0.7; filter: brightness(0.8) sepia(1) hue-rotate(190deg) saturate(3); }
+}
+@keyframes dive-up {
+    0% { transform: translateY(150%) scale(0.8); opacity: 0.7; filter: brightness(0.8) sepia(1) hue-rotate(190deg) saturate(3); }
+    40% { transform: translateY(0) scale(1); opacity: 1; filter: none; }
+    60% { transform: translateY(-20px) scale(1.1); }
+    100% { transform: translateY(0); }
+}
+.animate-dive-down { animation: dive-down 0.4s ease-in forwards; }
+.animate-dive-up { animation: dive-up 0.6s ease-out forwards; z-index: 50; }
+
+@keyframes bounce-up {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-150%) scale(0.9); opacity: 0; }
+}
+@keyframes bounce-crash-right {
+    0% { transform: translate(0, -150%) scale(0.9); opacity: 0; }
+    20% { transform: translate(0, -150%) scale(1); opacity: 1; }
+    50% { transform: translate(30px, 0) scale(1.1, 0.8); }
+    70% { transform: translate(15px, -20px) scale(1); }
+    100% { transform: translate(0,0); }
+}
+@keyframes bounce-crash-left {
+    0% { transform: translate(0, -150%) scale(0.9); opacity: 0; }
+    20% { transform: translate(0, -150%) scale(1); opacity: 1; }
+    50% { transform: translate(-30px, 0) scale(1.1, 0.8); }
+    70% { transform: translate(-15px, -20px) scale(1); }
+    100% { transform: translate(0,0); }
+}
+.animate-bounce-up { animation: bounce-up 0.4s ease-in forwards; }
+.animate-bounce-crash-right { animation: bounce-crash-right 0.6s ease-in-out forwards; z-index: 50; }
+.animate-bounce-crash-left { animation: bounce-crash-left 0.6s ease-in-out forwards; z-index: 50; }
+
+@keyframes body-slam-anim {
+    0% { transform: scale(1) translateY(0); }
+    30% { transform: scale(1) translateY(-100px); }
+    50% { transform: scale(1) translateY(0); }
+    60% { transform: scale(1.4, 0.6) translateY(10px); }
+    75% { transform: scale(0.9, 1.1) translateY(-5px); }
+    100% { transform: scale(1) translateY(0); }
+}
+.animate-body-slam { animation: body-slam-anim 0.6s ease-in-out; z-index: 50; }
+
+@keyframes stomp-anim {
+    0% { transform: scale(1) translateY(0) rotate(0); }
+    25% { transform: scale(1) translateY(-60px) rotate(-5deg); }
+    40% { transform: scale(1) translateY(0) rotate(0); }
+    50% { transform: scale(1.15, 0.85) translateY(5px); }
+    100% { transform: scale(1) translateY(0); }
+}
+.animate-stomp { animation: stomp-anim 0.4s ease-in; z-index: 50; }
+
+@keyframes minimize-effect {
+    0% { transform: scale(1); }
+    20% { transform: scale(0.1); }
+    40% { transform: scale(0.1) translate(10px, 0); }
+    60% { transform: scale(0.1) translate(-10px, 0); }
+    80% { transform: scale(0.1); }
+    100% { transform: scale(1); }
+}
+.animate-minimize { animation: minimize-effect 1s ease-in-out; z-index: 50; }
+
+@keyframes sound-burst-anim {
+    0% { transform: scale(1) translate(0,0); }
+    20% { transform: scale(1.15); }
+    30% { transform: scale(1.2) translate(-5px, 0); }
+    40% { transform: scale(1.2) translate(5px, 0); }
+    50% { transform: scale(1.2) translate(-5px, 0); }
+    60% { transform: scale(1.2) translate(5px, 0); }
+    70% { transform: scale(1.2) translate(-5px, 0); }
+    100% { transform: scale(1) translate(0,0); }
+}
+.animate-sound-burst { animation: sound-burst-anim 0.8s ease-in-out; z-index: 50; }
+
+@keyframes roll-anim-right {
+    0% { transform: translateX(0) rotate(0deg); }
+    50% { transform: translateX(60px) rotate(180deg); }
+    100% { transform: translateX(0) rotate(360deg); }
+}
+@keyframes roll-anim-left {
+    0% { transform: translateX(0) rotate(0deg); }
+    50% { transform: translateX(-60px) rotate(-180deg); }
+    100% { transform: translateX(0) rotate(-360deg); }
+}
+.animate-roll-right { animation: roll-anim-right 0.8s linear; z-index: 50; }
+.animate-roll-left { animation: roll-anim-left 0.8s linear; z-index: 50; }
+
+@keyframes seismic-slam {
+    0% { transform: translateY(0); }
+    30% { transform: translateY(-40px) scale(1.1); }
+    40% { transform: translateY(10px) scale(0.9); }
+    50% { transform: translateY(0) translateX(-5px); }
+    60% { transform: translateY(0) translateX(5px); }
+    70% { transform: translateY(0) translateX(-5px); }
+    80% { transform: translateY(0) translateX(5px); }
+    100% { transform: translateY(0); }
+}
+.animate-seismic { animation: seismic-slam 0.6s ease-in; z-index: 50; }
+
+@keyframes phantom-fade {
+    0% { opacity: 1; filter: none; }
+    50% { opacity: 0; filter: blur(2px) grayscale(1); }
+    100% { opacity: 1; filter: none; }
+}
+.animate-phantom-fade { animation: phantom-fade 1s ease-in-out; }
+
+/* ---------- Condições de Status ---------- */
+@keyframes poison-pulse {
+    0% { filter: drop-shadow(0 0 0 rgba(168, 85, 247, 0)); transform: scale(1); }
+    50% { filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.8)) hue-rotate(280deg) brightness(0.8); transform: scale(0.98); }
+    100% { filter: drop-shadow(0 0 0 rgba(168, 85, 247, 0)); transform: scale(1); }
+}
+.anim-status-poison { animation: poison-pulse 1s ease-in-out infinite; z-index: 30; }
+
+@keyframes burn-flicker {
+    0% { filter: sepia(1) hue-rotate(-50deg) saturate(3) brightness(1); }
+    25% { filter: sepia(1) hue-rotate(-50deg) saturate(5) brightness(1.2); }
+    50% { filter: sepia(1) hue-rotate(-50deg) saturate(3) brightness(1); }
+    75% { filter: sepia(1) hue-rotate(-50deg) saturate(5) brightness(0.8); }
+    100% { filter: sepia(1) hue-rotate(-50deg) saturate(3) brightness(1); }
+}
+.anim-status-burn { animation: burn-flicker 0.8s linear infinite; z-index: 30; }
+
+@keyframes paralysis-glitch {
+    0%, 75% { transform: translate(0, 0) skew(0deg); filter: none; }
+    76% { transform: translate(-5px, 0) skew(-10deg); filter: none; }
+    78% { transform: translate(5px, 0) skew(10deg); filter: brightness(1.3) sepia(1) saturate(5) hue-rotate(50deg); }
+    80% { transform: translate(0, -4px) skew(0deg); filter: none; }
+    82%, 100% { transform: translate(0, 0) skew(0deg); filter: none; }
+}
+.anim-status-paralysis { animation: paralysis-glitch 2s infinite linear; z-index: 30; will-change: transform, filter; }
+
+@keyframes float-zzz {
+    0% { opacity: 0; transform: translate(-50%, 0) scale(0.5); }
+    15% { opacity: 1; transform: translate(-50%, -15px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50px) scale(1.2); }
+}
+.anim-status-sleep { filter: grayscale(0.4) brightness(0.95) contrast(0.9); z-index: 30; }
+.anim-status-sleep::after {
+    content: 'Zzz';
+    position: absolute;
+    top: -20%;
+    left: 50%;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1;
+    color: #ffffff;
+    -webkit-text-stroke: 1.5px #1e3a8a;
+    text-shadow: 3px 3px 0px rgba(0,0,0,0.15);
+    animation: float-zzz 2.5s infinite linear;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+@keyframes freeze-pulse {
+    0%, 100% { filter: saturate(0) brightness(1.2) sepia(1) hue-rotate(170deg); }
+    50% { filter: saturate(0) brightness(1.5) sepia(1) hue-rotate(170deg) drop-shadow(0 0 5px rgba(0, 255, 255, 0.5)); }
+}
+.anim-status-freeze { animation: freeze-pulse 2s infinite ease-in-out; transform: none !important; z-index: 30; }
+
+@keyframes confusion-wobble {
+    0% { transform: translateX(0) rotate(0deg); }
+    25% { transform: translateX(-5px) rotate(-5deg); }
+    50% { transform: translateX(5px) rotate(5deg) scaleX(-1); filter: saturate(1.5) hue-rotate(90deg); }
+    75% { transform: translateX(-3px) rotate(-3deg) scaleX(-1); }
+    100% { transform: translateX(0) rotate(0deg) scaleX(1); }
+}
+.anim-status-confusion { animation: confusion-wobble 1.5s ease-in-out infinite; z-index: 30; }
+
+@keyframes infatuation-bounce {
+    0%, 100% { transform: translateY(0); filter: drop-shadow(0 0 0 rgba(255, 105, 180, 0)); }
+    50% { transform: translateY(-12px) scale(1.05); filter: drop-shadow(0 10px 10px rgba(255, 105, 180, 0.6)) brightness(1.1) sepia(0.5) hue-rotate(-50deg); }
+}
+.anim-status-infatuation { animation: infatuation-bounce 1.0s ease-in-out infinite; z-index: 30; }
+
+@keyframes flinch-p1 {
+    0% { transform: translate(0, 0) scale(1); }
+    20% { transform: translate(-40px, 10px) scale(0.9); }
+    50% { transform: translate(-35px, 8px) scale(0.92); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes flinch-p2 {
+    0% { transform: translate(0, 0) scale(1); }
+    20% { transform: translate(40px, -10px) scale(0.9); }
+    50% { transform: translate(35px, -8px) scale(0.92); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+.anim-flinch-p1 { animation: flinch-p1 0.6s cubic-bezier(0.1, 0.7, 1.0, 0.1); z-index: 30; }
+.anim-flinch-p2 { animation: flinch-p2 0.6s cubic-bezier(0.1, 0.7, 1.0, 0.1); z-index: 30; }
+
+/* ---------- Transições (Entrada / Saída / Pokéball) ---------- */
+.pokeball-projectile {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    background: radial-gradient(circle at 30% 30%, #fff 2px, transparent 2.5px), linear-gradient(to bottom, #ef4444 48%, #333 48%, #333 52%, #fff 52%);
+    border-radius: 50%;
+    border: 2px solid #333;
+    z-index: 50;
+    box-shadow: 0 0 5px rgba(0,0,0,0.3);
+}
+.pokeball-projectile::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    border: 2px solid #333;
+    border-radius: 50%;
+}
+
+@keyframes throw-arc-p1 {
+    0% { left: -50px; bottom: -50px; transform: rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    100% { left: 20%; bottom: 20%; transform: rotate(720deg); opacity: 1; }
+}
+@keyframes throw-arc-p2 {
+    0% { right: -50px; top: -50px; transform: rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    100% { right: 20%; top: 40%; transform: rotate(-720deg); opacity: 1; }
+}
+@keyframes summon-flash {
+    0% { opacity: 0; transform: scale(0.1); filter: brightness(100); }
+    50% { opacity: 1; transform: scale(1.1); filter: brightness(50); }
+    100% { opacity: 1; transform: scale(1); filter: none; }
+}
+.anim-throw-p1 { animation: throw-arc-p1 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.anim-throw-p2 { animation: throw-arc-p2 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.anim-enter { animation: summon-flash 0.4s ease-out forwards; }
+
+@keyframes recall-p1 {
+    0% { transform: scale(1); filter: none; opacity: 1; }
+    20% { transform: scale(1); filter: sepia(1) saturate(10) hue-rotate(-50deg) brightness(1.2); opacity: 1; }
+    100% { transform: scale(0.1) translate(-200px, 200px); opacity: 0; filter: sepia(1) saturate(10) hue-rotate(-50deg) brightness(3); }
+}
+@keyframes recall-p2 {
+    0% { transform: scale(1); filter: none; opacity: 1; }
+    20% { transform: scale(1); filter: sepia(1) saturate(10) hue-rotate(-50deg) brightness(1.2); opacity: 1; }
+    100% { transform: scale(0.1) translate(200px, -200px); opacity: 0; filter: sepia(1) saturate(10) hue-rotate(-50deg) brightness(3); }
+}
+.anim-exit-p1 { animation: recall-p1 0.5s ease-in forwards !important; }
+.anim-exit-p2 { animation: recall-p2 0.5s ease-in forwards !important; }
+
+/* ---------- Hazards (Stealth Rock, Spikes, T-Spikes, Sticky Web) ---------- */
+@keyframes float-rock {
+  0% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(180deg); }
+  100% { transform: translateY(0) rotate(360deg); }
+}
+@keyframes spike-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+.hazard-container {
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+.stealth-rock {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background-color: #78716c;
+  border: 1px solid #44403c;
+  clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+  opacity: 0.8;
+  animation: float-rock 4s infinite linear;
+  box-shadow: 2px 2px 2px rgba(0,0,0,0.3);
+}
+.spike-layer {
+  position: absolute;
+  bottom: 15%;
+  width: 0; height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 16px solid #ef4444;
+  filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.5));
+  animation: spike-pulse 2s infinite ease-in-out;
+}
+.toxic-spike-layer {
+  position: absolute;
+  bottom: 12%;
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 14px solid #a855f7;
+  filter: drop-shadow(0 0 3px #581c87);
+  animation: spike-pulse 3s infinite ease-in-out reverse;
+}
+.sticky-web-net {
+  position: absolute;
+  bottom: -10%; left: 10%; right: 10%; height: 60%;
+  background: radial-gradient(circle, transparent 20%, rgba(255,255,255,0.5) 21%, transparent 22%),
+    radial-gradient(circle, transparent 40%, rgba(255,255,255,0.4) 41%, transparent 42%);
+  transform: scaleY(0.3);
+  opacity: 0.7;
+}
+
+/* ---------- Screens (Reflect, Light Screen, Aurora Veil) ---------- */
+@keyframes screen-pulse {
+  0% { opacity: 0.3; box-shadow: inset 0 0 10px currentColor; }
+  50% { opacity: 0.6; box-shadow: inset 0 0 20px currentColor; }
+  100% { opacity: 0.3; box-shadow: inset 0 0 10px currentColor; }
+}
+@keyframes screen-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.screen-wall {
+  position: absolute;
+  inset: -10%;
+  border-radius: 20%;
+  border: 2px solid currentColor;
+  animation: screen-pulse 3s infinite ease-in-out;
+  pointer-events: none;
+  z-index: 20;
+  mix-blend-mode: screen;
+}
+.screen-reflect {
+  color: #f472b6;
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.1) 0%, rgba(244, 114, 182, 0) 50%, rgba(244, 114, 182, 0.1) 100%);
+}
+.screen-light-screen {
+  color: #facc15;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.1) 0%, rgba(250, 204, 21, 0) 50%, rgba(250, 204, 21, 0.1) 100%);
+  transform: scale(1.1);
+}
+.screen-aurora-veil {
+  color: #22d3ee;
+  border-width: 3px;
+  border-style: double;
+  background: linear-gradient(45deg, rgba(34, 211, 238, 0.1), rgba(168, 85, 247, 0.1), rgba(34, 211, 238, 0.1));
+  background-size: 200% 200%;
+  animation: screen-pulse 3s infinite ease-in-out, screen-shimmer 5s infinite linear;
+}
+.screen-honeycomb {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 10px 10px;
+  opacity: 0.3;
+}
+
+/* ---------- Projéteis ---------- */
+@keyframes projectile-p1 {
+  0% { left: 20%; bottom: 20%; transform: scale(0.5); opacity: 0; }
+  10% { opacity: 1; transform: scale(1); }
+  100% { left: 70%; bottom: 60%; transform: scale(1.5); opacity: 0; }
+}
+@keyframes projectile-p2 {
+  0% { right: 20%; top: 35%; transform: scale(0.5); opacity: 0; }
+  10% { opacity: 1; transform: scale(1); }
+  100% { right: 70%; top: 75%; transform: scale(1.5); opacity: 0; }
+}
+@keyframes wobble {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(180deg) scale(0.9, 1.1); }
+  100% { transform: rotate(360deg); }
+}
+.projectile-container {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  z-index: 45;
+  pointer-events: none;
+}
+.projectile-container.projectile-p1 { animation: projectile-p1 0.5s ease-in-out forwards; }
+.projectile-container.projectile-p2 { animation: projectile-p2 0.5s ease-in-out forwards; }
+
+.projectile-core {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 30% 30%, var(--proj-core), var(--proj-color));
+  border-radius: 50%;
+  box-shadow: 0 0 15px var(--proj-color), 0 0 30px var(--proj-color);
+  filter: drop-shadow(0 0 5px var(--proj-particle));
+}
+.projectile-core.projectile-blob {
+  border-radius: 50% 60% 40% 70% / 60% 50% 70% 40%;
+  animation: wobble 0.3s infinite linear;
+}
+.projectile-trail {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300%; height: 80%;
+  background: linear-gradient(90deg, var(--proj-color) 0%, transparent 100%);
+  opacity: 0.5;
+  z-index: -1;
+  border-radius: 40px;
+  transform-origin: left center;
+}
+.projectile-container.projectile-p1 .projectile-trail { transform: translate(-10%, -50%) rotate(-35deg); }
+.projectile-container.projectile-p2 .projectile-trail { transform: translate(-10%, -50%) rotate(145deg); }
+
+/* ---------- Impacto ---------- */
+@keyframes impact-pop {
+  0% { transform: scale(0) rotate(var(--rotation)); opacity: 1; }
+  40% { transform: scale(1.5) rotate(var(--rotation)); opacity: 1; }
+  100% { transform: scale(1.2) rotate(var(--rotation)); opacity: 0; }
+}
+.impact-burst {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 120px; height: 120px;
+  margin-top: -60px; margin-left: -60px;
+  background: radial-gradient(circle, #ffffff 30%, #facc15 60%, #ef4444 100%);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  z-index: 60;
+  pointer-events: none;
+  animation: impact-pop 0.4s ease-out forwards;
+  filter: drop-shadow(0 0 2px rgba(0,0,0,0.5));
+}
+.impact-burst.impact-crit {
+  background: radial-gradient(circle, #ffffff 20%, #f97316 50%, #dc2626 90%);
+  width: 150px; height: 150px;
+  margin-top: -75px; margin-left: -75px;
+}
