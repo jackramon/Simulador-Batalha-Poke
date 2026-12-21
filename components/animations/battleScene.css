@@ -596,8 +596,13 @@
   align-items: center;
   width: 100%;
   min-width: 0;
-  max-width: 42rem;
+  max-width: 34rem;
   margin-inline: auto;
+}
+
+/* Compacto (padrão): mini cena deliberadamente pequena — largura e altura limitadas por breakpoints. */
+.battle-scene-root--compact {
+  max-width: 34rem;
 }
 
 .battle-scene-root--maximized {
@@ -609,6 +614,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   min-height: 0;
+  max-height: 15rem;
   overflow: hidden;
   border-radius: 0.95rem;
   border: 3px solid #1e293b;
@@ -619,8 +625,13 @@
   transition: border-color 400ms ease, box-shadow 400ms ease;
 }
 
+.scene-stage--compact {
+  max-height: 7.25rem; /* 116px — mini cena deliberadamente pequena */
+}
+
 .scene-stage--maximized {
   max-width: 56rem;
+  max-height: none;
   min-height: clamp(240px, 34vw, 440px);
   border-width: 4px;
 }
@@ -637,6 +648,14 @@
 .scene-effects-layer { z-index: 5; }
 .scene-hud-layer { z-index: 6; }
 .scene-controls-layer { z-index: 7; }
+
+/* Compacto: a HUD integrada é omitida — os cards abaixo já exibem HP, status, nome, nível, velocidade e time. */
+.battle-scene-root--compact .scene-hud-layer { display: none; }
+/* Compacto: sprites menores, ainda legíveis dentro da mini cena */
+.battle-scene-root--compact .scene-sprite--p1 { width: clamp(64px, 20cqw, 104px); }
+.battle-scene-root--compact .scene-sprite--p2 { width: clamp(56px, 16cqw, 88px); }
+/* Compacto: botão Ampliar discreto */
+.battle-scene-root--compact .scene-btn--maximize { padding: 2px 8px; font-size: 10px; }
 
 /* ---------- Cenário: céu, horizonte e terreno ---------- */
 .scene-sky {
@@ -1457,12 +1476,24 @@
 }
 
 /* ---------- Breakpoints ---------- */
+@media (max-width: 1280px) {
+  .battle-scene-root--compact { max-width: 30rem; }
+  .scene-stage--compact { max-height: 6.5rem; } /* 104px */
+}
+
+@media (max-width: 1024px) {
+  .battle-scene-root--compact { max-width: 26rem; }
+  .scene-stage--compact { max-height: 6rem; } /* 96px */
+}
+
 @media (max-width: 640px) {
   .battle-scene-root,
+  .battle-scene-root--compact,
   .battle-scene-root--maximized {
     max-width: 100%;
   }
-  .scene-stage { min-height: 200px; }
+  .scene-stage { min-height: 160px; }
+  .scene-stage--compact { min-height: 0; max-height: 8rem; /* 128px */ }
   .scene-stage--maximized { min-height: 220px; }
   .scene-hud {
     width: clamp(128px, 44%, 180px);
@@ -1480,4 +1511,26 @@
     padding: 2px 8px;
   }
   .scene-btn--maximize:hover { transform: translateY(-1px); }
+}
+
+/* =====================================================================
+   Densidade vertical da arena no modo compacto
+   ---------------------------------------------------------------------
+   Ativada pela classe .battle-compact no contêiner principal da batalha
+   (App.tsx). NÃO se aplica ao modo maximizado (.battle-scene-root--maximized).
+   Reduz apenas métricas verticais dos cards — todos os dados continuam visíveis.
+   ===================================================================== */
+@media (min-width: 768px) {
+  .battle-compact .pokemon-card { padding: 0.25rem 0.5rem; border-radius: 0.875rem; }
+  .battle-compact .pokemon-card h2 { font-size: 1.125rem; line-height: 1.15; margin-bottom: 0.125rem; }
+  .battle-compact .pokemon-card .h-32.w-32 { width: 4rem; height: 4rem; }
+  /* BattleHeader em modo compacto: remove margens verticais excessivas */
+  .battle-compact div:has(> [data-audio-controls-row]) { margin-top: 0.25rem; margin-bottom: 0.5rem; }
+  .battle-compact [data-audio-controls-row] { margin-bottom: 0.25rem; }
+  .battle-compact [data-field-indicators] { margin-bottom: 0.25rem; }
+  /* Botões de golpe compactos: sem alterar o maximizado */
+  .battle-compact .btn-move { min-height: 0; padding: 0.375rem 0.5rem; border-radius: 0.625rem; }
+  .battle-compact .btn-move .text-lg { font-size: 1rem; }
+  .battle-compact .pokemon-card .text-center.mb-4 { margin-bottom: 0.375rem; margin-top: 0.125rem; }
+  .battle-compact .pokemon-card .mt-4 { margin-top: 0.375rem; }
 }

@@ -35,6 +35,7 @@ import { logCriticalHit, logDirectDamage, logMoveUsed } from '../../utils/battle
 
 const CSS = readFileSync(join(process.cwd(), 'components/animations/battleScene.css'), 'utf-8');
 const SCENE_SOURCE = readFileSync(join(process.cwd(), 'components/BattleScene.tsx'), 'utf-8');
+const STYLES_SOURCE = readFileSync(join(process.cwd(), 'components/animations/battleSceneStyles.ts'), 'utf-8');
 
 const phases = (steps: { phase: string }[]) => steps.map(step => step.phase);
 
@@ -131,6 +132,39 @@ describe('CSS consolidado da cena', () => {
         expect(CSS).not.toMatch(/\.scene-hud\s*\{[^}]*min-width:\s*200px/);
         expect(SCENE_SOURCE).not.toContain('min-w-[200px]');
         expect(SCENE_SOURCE).not.toMatch(/getTerrainStyle/);
+    });
+
+    it('modo compacto é delimitado por max-width e max-height próprios, com breakpoints', () => {
+        expect(CSS).toMatch(/\.battle-scene-root--compact\s*\{\s*max-width:\s*34rem/);
+        // mini cena deliberadamente pequena (≤ 8rem), muito menor que o maximizado
+        const compactRule = CSS.match(/\.scene-stage--compact\s*\{[^}]*max-height:\s*([0-9.]+)rem/);
+        expect(compactRule).not.toBeNull();
+        expect(parseFloat(compactRule![1])).toBeLessThanOrEqual(8);
+        expect(CSS).toContain('@media (max-width: 1280px)');
+        expect(CSS).toContain('@media (max-width: 1024px)');
+        // compacto não pode voltar ao max-width amplo legado de 42rem
+        expect(CSS).not.toMatch(/\.battle-scene-root\s*\{[^}]*max-width:\s*42rem/);
+        // compacto ocupa a largura toda em telas pequenas (bloco 640px vem por último no arquivo)
+        const media640 = CSS.slice(CSS.indexOf('@media (max-width: 640px)'));
+        expect(media640.length).toBeGreaterThan(0);
+        expect(media640).toMatch(/\.battle-scene-root--compact[^}]*max-width:\s*100%/);
+    });
+
+    it('modo compacto oculta a HUD integrada e reduz os sprites', () => {
+        expect(CSS).toMatch(/\.battle-scene-root--compact\s+\.scene-hud-layer\s*\{\s*display:\s*none/);
+        expect(CSS).toMatch(/\.battle-scene-root--compact\s+\.scene-sprite--p1\s*\{/);
+        expect(CSS).toMatch(/\.battle-scene-root--compact\s+\.scene-sprite--p2\s*\{/);
+        // HUD só é renderizada no modo maximizado
+        expect(SCENE_SOURCE).toContain('{isMaximized && hudP1 &&');
+        expect(SCENE_SOURCE).toContain('{isMaximized && hudP2 &&');
+        expect(SCENE_SOURCE).toContain('data-scene-layer="hud"');
+    });
+
+    it('modo maximizado preserva o palco grande com HUD completo', () => {
+        expect(CSS).toMatch(/\.battle-scene-root--maximized\s*\{\s*max-width:\s*56rem/);
+        expect(CSS).toMatch(/\.scene-stage--maximized\s*\{[^}]*min-height:\s*clamp\(/);
+        expect(STYLES_SOURCE).toContain('scene-stage--maximized');
+        expect(STYLES_SOURCE).toContain('battle-scene-root--maximized');
     });
 
     it('traz keyframes próprios para ataque físico, especial, impacto, desmaio e troca', () => {

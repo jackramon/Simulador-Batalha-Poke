@@ -302,9 +302,13 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                     )}
                 </div>
 
-                {/* 5. HUD integrada */}
-                <div data-scene-layer="hud" className="scene-layer scene-hud-layer">
-                    {hudP2 && (
+                {/* 5. HUD integrada — somente no modo maximizado; no compacto os cards abaixo já exibem HP, status, nome, nível, velocidade e time */}
+                <div
+                    data-scene-layer="hud"
+                    className="scene-layer scene-hud-layer"
+                    aria-hidden={!isMaximized}
+                >
+                    {isMaximized && hudP2 && (
                         <BattleHud
                             pokemon={hudP2}
                             team={team2}
@@ -315,7 +319,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                             reducedMotion={reducedMotion}
                         />
                     )}
-                    {hudP1 && (
+                    {isMaximized && hudP1 && (
                         <BattleHud
                             pokemon={hudP1}
                             team={team1}

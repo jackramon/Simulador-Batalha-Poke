@@ -167,8 +167,8 @@ describe('BattleScene — redesign visual', () => {
         expect(onToggleMaximize).toHaveBeenCalledTimes(2);
     });
 
-    it('exibe sprites, HUD integrada com status e time após a entrada', async () => {
-        renderScene();
+    it('modo maximizado exibe sprites e HUD integrada com status e time após a entrada', async () => {
+        renderScene({ isMaximized: true });
         await settleScene();
 
         const sprite1 = container.querySelector('[data-sprite="p1"]');
@@ -187,6 +187,51 @@ describe('BattleScene — redesign visual', () => {
         expect(hud1?.querySelector('[data-status-icon="burn"]')).toBeTruthy();
         expect(hud1?.querySelector('[data-hud-speed]')?.textContent).toContain('Vel');
         expect(hud1?.querySelectorAll('[data-team-dot]').length).toBeGreaterThan(0);
+    });
+
+    it('modo compacto omite a HUD, mantém sprites e botões, sem overflow horizontal', async () => {
+        renderScene();
+        await settleScene();
+
+        const stage = container.querySelector('[data-battle-scene]');
+        expect(stage?.getAttribute('data-maximized')).toBe('false');
+        expect(stage?.className).toContain('scene-stage--compact');
+
+        const rootEl = container.querySelector('[data-battle-scene]')!.closest('.battle-scene-root');
+        expect(rootEl?.className).toContain('battle-scene-root--compact');
+
+        // HUD omitida no compacto — os cards abaixo já exibem HP, status, nome, nível, velocidade e time
+        expect(container.querySelector('[data-hud]')).toBeNull();
+        const hudLayer = container.querySelector('[data-scene-layer="hud"]');
+        expect(hudLayer).toBeTruthy();
+        expect(hudLayer?.getAttribute('aria-hidden')).toBe('true');
+
+        // sprites, efeitos, clima e controles continuam visíveis
+        expect(container.querySelector('[data-sprite="p1"]')).toBeTruthy();
+        expect(container.querySelector('[data-sprite="p2"]')).toBeTruthy();
+        expect(container.querySelector('[data-scene-layer="effects"]')).toBeTruthy();
+        expect(container.querySelector('[data-scene-layer="scenery"]')).toBeTruthy();
+        const maximize = container.querySelector('[data-scene-btn="maximize"]');
+        expect(maximize).toBeTruthy();
+        expect(maximize?.getAttribute('aria-label')).toBe('Ampliar cena de batalha');
+    });
+
+    it('modo compacto mantém feedback visual de ataque (projétil especial) mesmo sem HUD', async () => {
+        const fireMove = createMove({ name: 'flamethrower', damageClass: 'special', type: 'fire' });
+        renderScene({
+            p1: { ...p1Base(), selectedMove: fireMove },
+            animationState: { id: 1, type: 'attack', moveClass: 'special', moveType: 'fire', moveName: 'flamethrower' },
+        });
+        await settleScene();
+        rerenderScene({
+            p1: { ...p1Base(), selectedMove: fireMove },
+            animationState: { id: 1, type: 'attack', moveClass: 'special', moveType: 'fire', moveName: 'flamethrower' },
+        });
+
+        expect(container.querySelector('[data-hud]')).toBeNull();
+        const projectile = container.querySelector('[data-attack-effect]');
+        expect(projectile?.getAttribute('data-attack-effect')).toBe('projectile');
+        expect(projectile?.getAttribute('data-move-type')).toBe('fire');
     });
 
     it('consumo do estado crítico: impacto maior, tom quente e selo CRÍTICO', async () => {
@@ -312,7 +357,7 @@ describe('BattleScene — redesign visual', () => {
     });
 
     it('troca de Pokémon tem fase de saída, arremesso e entrada sem HUD do Pokémon errado', async () => {
-        renderScene();
+        renderScene({ isMaximized: true });
         await settleScene();
         expect(container.querySelector('[data-hud="p1"]')).toBeTruthy();
 
@@ -326,7 +371,7 @@ describe('BattleScene — redesign visual', () => {
         });
         const p2 = p2Base();
 
-        rerenderScene({ p1: p1Next, p2 });
+        rerenderScene({ p1: p1Next, p2, isMaximized: true });
 
         const exiting = container.querySelector('[data-sprite="p1"]');
         expect(exiting?.getAttribute('data-transition-phase')).toBe('exiting');
@@ -349,13 +394,13 @@ describe('BattleScene — redesign visual', () => {
     });
 
     it('desmaio é progressivo, some depois do tempo e não deixa sprite fantasma', async () => {
-        renderScene();
+        renderScene({ isMaximized: true });
         await settleScene();
         expect(container.querySelector('[data-sprite="p2"]')).toBeTruthy();
 
         const p1 = p1Base();
         const p2Fainted = { ...p2Base(), hp: 0, isFainted: true };
-        rerenderScene({ p1, p2: p2Fainted });
+        rerenderScene({ p1, p2: p2Fainted, isMaximized: true });
 
         const fainting = container.querySelector('[data-sprite="p2"]');
         expect(fainting).toBeTruthy();
@@ -372,6 +417,7 @@ describe('BattleScene — redesign visual', () => {
     it('movimento reduzido elimina deslocamento, mantém feedback essencial e não deixa timers', async () => {
         setReducedMotion(true);
         renderScene({
+            isMaximized: true,
             p1: { ...p1Base(), selectedMove: createMove({ name: 'water-gun', damageClass: 'special', type: 'water' }) },
             animationState: { id: 2, type: 'damage', critical: true, moveType: 'water' },
         });

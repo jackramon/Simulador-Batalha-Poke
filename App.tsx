@@ -147,7 +147,7 @@ export default function App() {
   };
 
   return (
-    <div className="p-4 flex flex-col items-center min-h-screen text-gray-900 dark:text-gray-100 dark:bg-slate-900">
+    <div className={`${isSceneMaximized ? 'p-4' : 'p-2 sm:p-3 battle-compact'} flex flex-col items-center min-h-screen text-gray-900 dark:text-gray-100 dark:bg-slate-900`}>
       <div className="max-w-4xl w-full">
         <div
           role="status"
@@ -622,7 +622,7 @@ export default function App() {
                 />
                 
                 <div 
-                    className="p-3 sm:p-6 rounded-xl shadow-2xl border-2 border-indigo-200 relative transition-all duration-1000"
+                    className={`${isSceneMaximized ? 'p-3 sm:p-6' : 'p-2 sm:p-4'} rounded-xl shadow-2xl border-2 border-indigo-200 relative transition-all duration-1000`}
                     style={{
                         background: `linear-gradient(to bottom, 
                             color-mix(in srgb, ${isDark ? (WEATHER_BG_COLORS_DARK[state.weather] ?? '#0f172a') : (WEATHER_BG_COLORS[state.weather] || '#f3f4f6')}, black 15%) 0%, 
@@ -693,7 +693,7 @@ export default function App() {
                         </>
                     ) : (
                         // Arena em destaque no topo; cards lado a lado abaixo (UX-07)
-                        <div className="flex flex-col justify-center items-center gap-3 md:gap-4 min-h-[300px] w-full">
+                        <div className={`flex flex-col justify-center items-center ${isSceneMaximized ? 'gap-3 md:gap-4 min-h-[300px]' : 'gap-2 min-h-0'} w-full`}>
                             {/* --- CENA DE BATALHA HÍBRIDA --- */}
                             <BattleScene 
                                 p1={state.currentPokemon1}
@@ -740,7 +740,7 @@ export default function App() {
                         </div>
                     )}
 
-                    <div className="mt-8 pt-6 border-t border-gray-200 relative">
+                    <div className={`${isSceneMaximized ? 'mt-8 pt-6' : 'mt-2 pt-2'} border-t border-gray-200 relative`}>
                         {!state.winner && state.isBattleInProgress && (
                             <div className="absolute right-0 top-6 flex flex-row items-center gap-3 z-20">
                                 <button 
@@ -779,9 +779,9 @@ export default function App() {
                                         <div className="text-center py-10" role="status" aria-live="polite"><p className="text-indigo-600 font-bold">Processando combate...</p></div>
                                     ) : (
                                         <>
-                                            <div className="flex justify-between items-center mb-2 px-2 flex-wrap gap-2">
+                                            <div className={`flex justify-between items-center ${isSceneMaximized ? 'mb-2' : 'mb-1'} px-2 flex-wrap gap-2`}>
                                                 <div className="flex items-center gap-3">
-                                                    <p className={`text-lg font-bold ${currentPlayer === 1 ? 'text-green-700' : 'text-red-700'}`}>
+                                                    <p className={`${isSceneMaximized ? 'text-lg' : 'text-base'} font-bold ${currentPlayer === 1 ? 'text-green-700' : 'text-red-700'}`}>
                                                         {currentPlayer === 1 ? 'Sua Vez (P1)' : "Turno do Oponente (P2)"}
                                                     </p>
                                                     
@@ -802,7 +802,7 @@ export default function App() {
                                                             }}
                                                             title={`Terastalizar para o tipo ${currentActive?.teraType || 'Normal'}`}
                                                         >
-                                                            <span className="text-lg">💎</span> {isTeraToggled ? 'TERASTAL ATIVO' : 'TERASTALIZAR'}
+                                                            <span className={isSceneMaximized ? 'text-lg' : 'text-base'}>💎</span> {isTeraToggled ? 'TERASTAL ATIVO' : 'TERASTALIZAR'}
                                                         </button>
                                                     )}
 
@@ -823,7 +823,7 @@ export default function App() {
                                                             }}
                                                             title="Mega Evoluir"
                                                         >
-                                                            <span className="text-lg">🧬</span> {isMegaToggled ? 'MEGA ATIVO' : 'MEGA EVOLUIR'}
+                                                            <span className={isSceneMaximized ? 'text-lg' : 'text-base'}>🧬</span> {isMegaToggled ? 'MEGA ATIVO' : 'MEGA EVOLUIR'}
                                                         </button>
                                                     )}
                                                 </div>
@@ -845,8 +845,8 @@ export default function App() {
                                                     {`O ${currentActive?.name ?? 'Pokémon'} precisa descansar. (Clique aqui!)`}
                                                 </button>
                                             ) : (
-                                                <div className="space-y-4">
-                                                    <div className="grid grid-cols-2 gap-4 max-w-lg mx-auto">
+                                                <div className={isSceneMaximized ? 'space-y-4' : 'space-y-2'}>
+                                                    <div className={`grid grid-cols-2 ${isSceneMaximized ? 'gap-4' : 'gap-2'} max-w-lg mx-auto`}>
                                                         {currentActive?.moves?.map((move, i) => {
                                                             if (!move) return null;
                                                             return (
