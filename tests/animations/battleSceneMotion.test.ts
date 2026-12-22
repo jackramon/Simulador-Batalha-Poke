@@ -142,7 +142,7 @@ describe('CSS consolidado da cena', () => {
         expect(CSS).toMatch(/@media \(max-width:\s*1023\.98px\)\s*\{\s*\n\s*\.battle-arena-compact\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
         // Mini cena aproximadamente quadrada, sem largura total nem teto de altura de faixa
         expect(CSS).toMatch(/\.scene-stage--compact\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1/);
-        expect(CSS).toMatch(/\.scene-stage--compact\s*\{[^}]*width:\s*clamp\(90px,\s*9vw,\s*120px\)/);
+        expect(CSS).toMatch(/\.scene-stage--compact\s*\{[^}]*width:\s*clamp\(140px,\s*14vw,\s*180px\)/);
         // sem teto de altura fixo (apenas `none` para neutralizar o base, nunca um valor fixo)
         expect(CSS).not.toMatch(/\.scene-stage--compact\s*\{[^}]*max-height:\s*[0-9]/);
         // Root compacto não usa mais o max-width de faixa (34/30/26rem)
@@ -167,6 +167,23 @@ describe('CSS consolidado da cena', () => {
         expect(firstCard).toBeGreaterThan(-1);
         expect(scene).toBeGreaterThan(firstCard);
         expect(secondCard).toBeGreaterThan(scene);
+    });
+
+    it('sprites internos do compacto são proporcionais ao palco intermediário (sem mínimos fixos grandes)', () => {
+        // P1/P2 escalam por cqw com mínimos baixos; os antigos clamp(76px,...)/clamp(64px,...)
+        // ocupavam 63%/53% de um palco de 120px e faziam os sprites se sobreporem.
+        expect(CSS).toMatch(/\.battle-scene-root--compact\s+\.scene-sprite--p1\s*\{[^}]*width:\s*clamp\(44px,\s*40cqw,\s*76px\)/);
+        expect(CSS).toMatch(/\.battle-scene-root--compact\s+\.scene-sprite--p2\s*\{[^}]*width:\s*clamp\(36px,\s*33cqw,\s*64px\)/);
+        expect(CSS).not.toMatch(/\.battle-scene-root--compact\s+\.scene-sprite--p1\s*\{[^}]*width:\s*clamp\(76px/);
+        expect(CSS).not.toMatch(/\.battle-scene-root--compact\s+\.scene-sprite--p2\s*\{[^}]*width:\s*clamp\(64px/);
+        // Efeitos ficam dentro do palco sem estourar: em palco de ~165px, 19%/22% dariam
+        // ~31/36px, abaixo do piso antigo de 64px; os pisos compactos são baixos.
+        expect(CSS).toMatch(/\.battle-scene-root--compact\s+\.impact-anchor\s*\{[^}]*width:\s*clamp\(28px,\s*21cqw,\s*40px\)/);
+        expect(CSS).toMatch(/\.battle-scene-root--compact\s+\.attack-contact\s*\{[^}]*width:\s*clamp\(24px,\s*16cqw,\s*34px\)/);
+        expect(CSS).toMatch(/\.battle-scene-root--compact\s+\.attack-effect--orb[^}]*width:\s*clamp\(16px,\s*9cqw,\s*24px\)/);
+        // Regras gerais de sprite/impacto/efeito (maximizado) preservam os pisos atuais
+        expect(CSS).toMatch(/\.scene-sprite--p1\s*\{[^}]*width:\s*clamp\(96px,\s*26%,\s*176px\)/);
+        expect(CSS).toMatch(/\.impact-anchor\s*\{[^}]*width:\s*clamp\(64px,\s*19%,\s*128px\)/);
     });
 
     it('modo compacto oculta a HUD integrada e reduz os sprites', () => {

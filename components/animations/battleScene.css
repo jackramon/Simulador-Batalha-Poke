@@ -656,7 +656,7 @@
 
 .scene-stage--compact {
   aspect-ratio: 1 / 1; /* mini cena aproximadamente quadrada */
-  width: clamp(90px, 9vw, 120px);
+  width: clamp(140px, 14vw, 180px); /* palco intermediario: maior que os 120px do UX-10, menor que os 240px antigos */
   max-width: 100%;
   max-height: none;
 }
@@ -684,8 +684,13 @@
 /* Compacto: a HUD integrada é omitida — os cards abaixo já exibem HP, status, nome, nível, velocidade e time. */
 .battle-scene-root--compact .scene-hud-layer { display: none; }
 /* Compacto: sprites menores, ainda legíveis dentro da mini cena */
-.battle-scene-root--compact .scene-sprite--p1 { width: clamp(76px, 40cqw, 120px); }
-.battle-scene-root--compact .scene-sprite--p2 { width: clamp(64px, 34cqw, 100px); }
+.battle-scene-root--compact .scene-sprite--p1 { width: clamp(44px, 40cqw, 76px); }
+.battle-scene-root--compact .scene-sprite--p2 { width: clamp(36px, 33cqw, 64px); }
+/* Compacto: efeitos proporcionais ao palco pequeno (os pisos gerais de 64px estourariam um palco de ~165px) */
+.battle-scene-root--compact .impact-anchor { width: clamp(28px, 21cqw, 40px); }
+.battle-scene-root--compact .attack-contact { width: clamp(24px, 16cqw, 34px); }
+.battle-scene-root--compact .attack-effect--orb,
+.battle-scene-root--compact .attack-effect--projectile { width: clamp(16px, 9cqw, 24px); }
 /* Compacto: botão Ampliar discreto */
 .battle-scene-root--compact .scene-btn--maximize { padding: 2px 8px; font-size: 10px; }
 
@@ -1524,6 +1529,8 @@
   }
   .scene-sprite--p1 { width: clamp(80px, 26%, 112px); left: 8%; bottom: 10%; }
   .scene-sprite--p2 { width: clamp(68px, 22%, 96px); right: 10%; bottom: 40%; }
+  .battle-scene-root--compact .scene-sprite--p1 { width: clamp(44px, 40cqw, 76px); left: 8%; bottom: 10%; }
+  .battle-scene-root--compact .scene-sprite--p2 { width: clamp(36px, 33cqw, 64px); right: 10%; bottom: 40%; }
   .impact-anchor { width: clamp(64px, 22%, 104px); }
   .scene-btn--maximize {
     left: auto;
