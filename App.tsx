@@ -691,11 +691,42 @@ export default function App() {
                                 render={(SummaryScreen) => <SummaryScreen state={state} />}
                             />
                         </>
+                    ) : isSceneMaximized ? (
+                        // Modo maximizado: cena ocupa o palco, cards ficam ocultos (inalterado)
+                        <div className="flex flex-col justify-center items-center gap-3 md:gap-4 min-h-[300px] w-full">
+                            <BattleScene
+                                p1={state.currentPokemon1}
+                                p2={state.currentPokemon2}
+                                weather={state.weather}
+                                terrain={state.terrain}
+                                animationState={animationState}
+                                isMaximized={isSceneMaximized}
+                                onToggleMaximize={() => setIsSceneMaximized(!isSceneMaximized)}
+                                team1={state.team1}
+                                team2={state.team2}
+                                p1Hazards={state.p1Hazards}
+                                p2Hazards={state.p2Hazards}
+                                critical={animationState?.critical === true}
+                            />
+                        </div>
                     ) : (
-                        // Arena em destaque no topo; cards lado a lado abaixo (UX-07)
-                        <div className={`flex flex-col justify-center items-center ${isSceneMaximized ? 'gap-3 md:gap-4 min-h-[300px]' : 'gap-2 min-h-0'} w-full`}>
-                            {/* --- CENA DE BATALHA HÍBRIDA --- */}
-                            <BattleScene 
+                        // Modo compacto: card P1 — mini cena quadrada — card P2 (UX-09)
+                        <div className="battle-arena-compact">
+                            <div className="battle-arena-compact__card">
+                                <PokemonCard
+                                    pokemon={state.currentPokemon1}
+                                    isPlayer={true}
+                                    weather={state.weather}
+                                    terrain={state.terrain}
+                                    team={state.team1}
+                                    showTeraType={config.terastallizationEnabled}
+                                    animationType={animationState && animationState.id === state.currentPokemon1?.id ? animationState.type : null}
+                                    sideHazards={state.p1Hazards}
+                                    opponentAbility={state.currentPokemon2?.ability}
+                                />
+                            </div>
+
+                            <BattleScene
                                 p1={state.currentPokemon1}
                                 p2={state.currentPokemon2}
                                 weather={state.weather}
@@ -710,33 +741,19 @@ export default function App() {
                                 critical={animationState?.critical === true}
                             />
 
-                            {!isSceneMaximized && (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 w-full justify-items-center items-start">
-                                    <PokemonCard
-                                        pokemon={state.currentPokemon1}
-                                        isPlayer={true}
-                                        weather={state.weather}
-                                        terrain={state.terrain}
-                                        team={state.team1}
-                                        showTeraType={config.terastallizationEnabled}
-                                        animationType={animationState && animationState.id === state.currentPokemon1?.id ? animationState.type : null}
-                                        sideHazards={state.p1Hazards}
-                                        opponentAbility={state.currentPokemon2?.ability}
-                                    />
-
-                                    <PokemonCard
-                                        pokemon={state.currentPokemon2}
-                                        isPlayer={false}
-                                        weather={state.weather}
-                                        terrain={state.terrain}
-                                        team={state.team2}
-                                        showTeraType={config.terastallizationEnabled}
-                                        animationType={animationState && animationState.id === state.currentPokemon2?.id ? animationState.type : null}
-                                        sideHazards={state.p2Hazards}
-                                        opponentAbility={state.currentPokemon1?.ability}
-                                    />
-                                </div>
-                            )}
+                            <div className="battle-arena-compact__card">
+                                <PokemonCard
+                                    pokemon={state.currentPokemon2}
+                                    isPlayer={false}
+                                    weather={state.weather}
+                                    terrain={state.terrain}
+                                    team={state.team2}
+                                    showTeraType={config.terastallizationEnabled}
+                                    animationType={animationState && animationState.id === state.currentPokemon2?.id ? animationState.type : null}
+                                    sideHazards={state.p2Hazards}
+                                    opponentAbility={state.currentPokemon1?.ability}
+                                />
+                            </div>
                         </div>
                     )}
 

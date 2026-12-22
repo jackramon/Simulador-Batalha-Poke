@@ -134,20 +134,39 @@ describe('CSS consolidado da cena', () => {
         expect(SCENE_SOURCE).not.toMatch(/getTerrainStyle/);
     });
 
-    it('modo compacto é delimitado por max-width e max-height próprios, com breakpoints', () => {
-        expect(CSS).toMatch(/\.battle-scene-root--compact\s*\{\s*max-width:\s*34rem/);
-        // mini cena deliberadamente pequena (≤ 8rem), muito menor que o maximizado
-        const compactRule = CSS.match(/\.scene-stage--compact\s*\{[^}]*max-height:\s*([0-9.]+)rem/);
-        expect(compactRule).not.toBeNull();
-        expect(parseFloat(compactRule![1])).toBeLessThanOrEqual(8);
-        expect(CSS).toContain('@media (max-width: 1280px)');
-        expect(CSS).toContain('@media (max-width: 1024px)');
+    it('modo compacto usa mini cena quadrada na composição de três colunas (card — cena — card)', () => {
+        // Grid de três colunas: card minmax(0,1fr) de cada lado, cena auto no centro
+        expect(CSS).toMatch(/\.battle-arena-compact\s*\{[^}]*display:\s*grid/);
+        expect(CSS).toMatch(/\.battle-arena-compact\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto\s+minmax\(0,\s*1fr\)/);
+        // Telas estreitas: empilha (card — mini cena — card) para não esmagar as três colunas
+        expect(CSS).toMatch(/@media \(max-width:\s*1023\.98px\)\s*\{\s*\n\s*\.battle-arena-compact\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+        // Mini cena aproximadamente quadrada, sem largura total nem teto de altura de faixa
+        expect(CSS).toMatch(/\.scene-stage--compact\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1/);
+        expect(CSS).toMatch(/\.scene-stage--compact\s*\{[^}]*width:\s*clamp\(180px,\s*18vw,\s*240px\)/);
+        // sem teto de altura fixo (apenas `none` para neutralizar o base, nunca um valor fixo)
+        expect(CSS).not.toMatch(/\.scene-stage--compact\s*\{[^}]*max-height:\s*[0-9]/);
+        // Root compacto não usa mais o max-width de faixa (34/30/26rem)
+        expect(CSS).not.toMatch(/\.battle-scene-root--compact\s*\{[^}]*max-width:\s*\d+(\.\d+)?rem/);
+        expect(CSS).toMatch(/\.battle-scene-root--compact\s*\{[^}]*width:\s*auto/);
         // compacto não pode voltar ao max-width amplo legado de 42rem
         expect(CSS).not.toMatch(/\.battle-scene-root\s*\{[^}]*max-width:\s*42rem/);
         // compacto ocupa a largura toda em telas pequenas (bloco 640px vem por último no arquivo)
         const media640 = CSS.slice(CSS.indexOf('@media (max-width: 640px)'));
         expect(media640.length).toBeGreaterThan(0);
         expect(media640).toMatch(/\.battle-scene-root--compact[^}]*max-width:\s*100%/);
+    });
+
+    it('App monta a composição compacta em três colunas (card, cena, card)', () => {
+        const app = readFileSync(join(process.cwd(), 'App.tsx'), 'utf-8');
+        const arenaIdx = app.indexOf('battle-arena-compact');
+        expect(arenaIdx).toBeGreaterThan(-1);
+        const block = app.slice(arenaIdx, arenaIdx + 3000);
+        const firstCard = block.indexOf('battle-arena-compact__card');
+        const scene = block.indexOf('<BattleScene');
+        const secondCard = block.indexOf('battle-arena-compact__card', firstCard + 1);
+        expect(firstCard).toBeGreaterThan(-1);
+        expect(scene).toBeGreaterThan(firstCard);
+        expect(secondCard).toBeGreaterThan(scene);
     });
 
     it('modo compacto oculta a HUD integrada e reduz os sprites', () => {

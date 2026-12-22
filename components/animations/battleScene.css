@@ -600,9 +600,38 @@
   margin-inline: auto;
 }
 
-/* Compacto (padrão): mini cena deliberadamente pequena — largura e altura limitadas por breakpoints. */
+/* Compacto (padrão): mini cena aproximadamente quadrada, centralizada entre os cards. */
 .battle-scene-root--compact {
-  max-width: 34rem;
+  width: auto;
+  max-width: none;
+  flex: 0 0 auto;
+  justify-self: center;
+  align-self: center;
+}
+
+/* Composição compacta em três colunas: [card P1] [mini cena] [card P2] */
+.battle-arena-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.5rem, 1.25vw, 1rem);
+  width: 100%;
+}
+.battle-arena-compact__card {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+.battle-arena-compact__card > * {
+  width: 100%;
+}
+/* Telas estreitas: empilha (card — mini cena — card) para não esmagar as três colunas */
+@media (max-width: 1023.98px) {
+  .battle-arena-compact {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 0.5rem;
+  }
 }
 
 .battle-scene-root--maximized {
@@ -626,7 +655,10 @@
 }
 
 .scene-stage--compact {
-  max-height: 7.25rem; /* 116px — mini cena deliberadamente pequena */
+  aspect-ratio: 1 / 1; /* mini cena aproximadamente quadrada */
+  width: clamp(180px, 18vw, 240px);
+  max-width: 100%;
+  max-height: none;
 }
 
 .scene-stage--maximized {
@@ -652,8 +684,8 @@
 /* Compacto: a HUD integrada é omitida — os cards abaixo já exibem HP, status, nome, nível, velocidade e time. */
 .battle-scene-root--compact .scene-hud-layer { display: none; }
 /* Compacto: sprites menores, ainda legíveis dentro da mini cena */
-.battle-scene-root--compact .scene-sprite--p1 { width: clamp(64px, 20cqw, 104px); }
-.battle-scene-root--compact .scene-sprite--p2 { width: clamp(56px, 16cqw, 88px); }
+.battle-scene-root--compact .scene-sprite--p1 { width: clamp(76px, 40cqw, 120px); }
+.battle-scene-root--compact .scene-sprite--p2 { width: clamp(64px, 34cqw, 100px); }
 /* Compacto: botão Ampliar discreto */
 .battle-scene-root--compact .scene-btn--maximize { padding: 2px 8px; font-size: 10px; }
 
@@ -1476,16 +1508,6 @@
 }
 
 /* ---------- Breakpoints ---------- */
-@media (max-width: 1280px) {
-  .battle-scene-root--compact { max-width: 30rem; }
-  .scene-stage--compact { max-height: 6.5rem; } /* 104px */
-}
-
-@media (max-width: 1024px) {
-  .battle-scene-root--compact { max-width: 26rem; }
-  .scene-stage--compact { max-height: 6rem; } /* 96px */
-}
-
 @media (max-width: 640px) {
   .battle-scene-root,
   .battle-scene-root--compact,
@@ -1493,7 +1515,7 @@
     max-width: 100%;
   }
   .scene-stage { min-height: 160px; }
-  .scene-stage--compact { min-height: 0; max-height: 8rem; /* 128px */ }
+  .scene-stage--compact { min-height: 0; }
   .scene-stage--maximized { min-height: 220px; }
   .scene-hud {
     width: clamp(128px, 44%, 180px);
