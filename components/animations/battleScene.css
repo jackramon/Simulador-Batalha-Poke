@@ -942,19 +942,6 @@
   justify-content: center;
   z-index: 2;
 }
-.scene-sprite--p2 {
-  right: 12%;
-  bottom: 32%;
-  width: clamp(84px, 22%, 152px);
-  aspect-ratio: 1;
-}
-.scene-sprite--p1 {
-  left: 8%;
-  bottom: 10%;
-  width: clamp(96px, 26%, 176px);
-  aspect-ratio: 1;
-  z-index: 3;
-}
 .scene-sprite::before {
   content: '';
   position: absolute;
@@ -969,6 +956,41 @@
   z-index: 0;
 }
 .scene-sprite--airborne::before { opacity: 0; }
+/* Terrestres (UX-12): base do desenho encostada na própria sombra, sobre a
+   superfície (topo do chão em 55%). A sombra em `bottom: 1%` gruda nos "pés"
+   do sprite `object-fit: contain` — sem espaço visível entre desenho e sombra. */
+.scene-sprite--grounded::before {
+  bottom: 1%;
+  width: 72%;
+  height: 13%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.5), transparent 70%);
+}
+/* Aéreos (UX-12): elevação atual preservada, sombra menor/difusa/deslocada
+   para baixo — leitura clara de altura sobre o chão. */
+.scene-sprite--aerial::before {
+  bottom: -9%;
+  width: 52%;
+  height: 10%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.28), transparent 70%);
+  filter: blur(2px);
+}
+.scene-sprite--grounded--p2,
+.scene-sprite--p2.scene-sprite--grounded { bottom: 26%; }
+.scene-sprite--grounded--p1,
+.scene-sprite--p1.scene-sprite--grounded { bottom: 14%; }
+.scene-sprite--p2 {
+  right: 12%;
+  bottom: 32%;
+  width: clamp(84px, 22%, 152px);
+  aspect-ratio: 1;
+}
+.scene-sprite--p1 {
+  left: 8%;
+  bottom: 10%;
+  width: clamp(96px, 26%, 176px);
+  aspect-ratio: 1;
+  z-index: 3;
+}
 .scene-sprite-img {
   position: relative;
   z-index: 2;
@@ -1529,6 +1551,9 @@
   }
   .scene-sprite--p1 { width: clamp(80px, 26%, 112px); left: 8%; bottom: 10%; }
   .scene-sprite--p2 { width: clamp(68px, 22%, 96px); right: 10%; bottom: 40%; }
+  /* Terrestres apoiados também em telas estreitas (UX-12) */
+  .scene-sprite--p1.scene-sprite--grounded { bottom: 14%; }
+  .scene-sprite--p2.scene-sprite--grounded { bottom: 26%; }
   .battle-scene-root--compact .scene-sprite--p1 { width: clamp(44px, 40cqw, 76px); left: 8%; bottom: 10%; }
   .battle-scene-root--compact .scene-sprite--p2 { width: clamp(36px, 33cqw, 64px); right: 10%; bottom: 40%; }
   .impact-anchor { width: clamp(64px, 22%, 104px); }

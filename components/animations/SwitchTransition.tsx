@@ -22,6 +22,11 @@ const identityOf = (pokemon: Pokemon | null | undefined): string | number | null
  * Sequência de troca: saída do ativo anterior → arremesso da Pokébola →
  * entrada do novo Pokémon com fade/scale. Com movimento reduzido a transição é
  * imediata e nenhum timer é criado.
+ *
+ * A montagem inicial é SEMPRE estática (sprite visível, fase `static`): o
+ * arremesso só ocorre em trocas reais de identidade detectadas depois da
+ * montagem. Assim, remontar a cena (alternar compacto ↔ maximizado em `App`)
+ * não relança os Pokémon.
  */
 export const usePokemonTransition = (
     pokemon: Pokemon | null,
@@ -29,13 +34,10 @@ export const usePokemonTransition = (
 ): PokemonTransitionState => {
     const initialIdentity = identityOf(pokemon);
     const [activePokemon, setActivePokemon] = useState<Pokemon | null>(() =>
-        (reducedMotion && pokemon && !pokemon.isFainted ? pokemon : null),
+        (pokemon && !pokemon.isFainted ? pokemon : null),
     );
     const [leavingPokemon, setLeavingPokemon] = useState<Pokemon | null>(null);
-    const [phase, setPhase] = useState<SwitchPhase>(() => {
-        if (!pokemon) return 'static';
-        return reducedMotion ? 'static' : 'throwing';
-    });
+    const [phase, setPhase] = useState<SwitchPhase>('static');
 
     const identityRef = useRef<string | number | null>(initialIdentity);
     const pokemonRef = useRef<Pokemon | null>(pokemon);

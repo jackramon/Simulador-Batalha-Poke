@@ -62,6 +62,15 @@ const STATUS_ANIMATION_TYPES = new Set([
     'flinch',
 ]);
 
+/**
+ * Classificação visual de apoio no chão (UX-12): terrestres ficam encostados
+ * na própria sombra, sem flutuação; aéreos (Voador, Levitação ou voo de golpe
+ * em andamento) permanecem elevados com sombra difusa projetada. A decisão é
+ * apenas de apresentação — nenhum valor é consumido pelo motor.
+ */
+const isAerialPokemon = (pokemon: Pokemon): boolean =>
+    pokemon.types.includes('flying') || pokemon.ability === 'levitate' || !!pokemon.chargingMove;
+
 export const BattleScene: React.FC<BattleSceneProps> = ({
     p1,
     p2,
@@ -126,7 +135,9 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
         if (phase === 'entering') return getEntryAnimation(isPlayer);
 
         if (!animationType || reducedMotion) {
-            return reducedMotion ? {} : { className: isPlayer ? 'animate-idle-float' : 'animate-idle-float-delay' };
+            // Idle: apenas aéreos flutuam; terrestres ficam apoiados na sombra (UX-12).
+            if (reducedMotion || !isAerialPokemon(pokemon)) return {};
+            return { className: isPlayer ? 'animate-idle-float' : 'animate-idle-float-delay' };
         }
 
         if (STATUS_ANIMATION_TYPES.has(animationType)) {
@@ -160,6 +171,10 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
         const anim = resolveAnimation(pokemon, isPlayer, trans.phase, animType, moveClass);
         const spriteUrl = isPlayer ? pokemon.backSpriteUrl : pokemon.pixelSpriteUrl;
 
+        // Apoio terrestre × elevação aérea (UX-12): decide base, sombra e idle.
+        const aerial = isAerialPokemon(pokemon);
+        const grounded = !aerial;
+
         const className = [
             getSpriteClass({
                 side,
@@ -168,6 +183,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                 animationClass: anim.className,
                 fainting,
             }),
+            grounded ? 'scene-sprite--grounded' : 'scene-sprite--aerial',
             fainting ? 'scene-faint' : '',
             pokemon.chargingMove ? 'scene-sprite--airborne' : '',
         ].filter(Boolean).join(' ');
@@ -182,6 +198,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                 data-animation={animType ?? 'idle'}
                 data-attack-kind={attackKind ?? undefined}
                 data-faint-phase={fainting ? 'fainting' : undefined}
+                data-grounded={grounded ? 'true' : undefined}
             >
                 <img
                     key={spriteUrl}
