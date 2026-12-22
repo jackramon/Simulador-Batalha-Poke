@@ -656,7 +656,7 @@
 
 .scene-stage--compact {
   aspect-ratio: 1 / 1; /* mini cena aproximadamente quadrada */
-  width: clamp(180px, 18vw, 240px);
+  width: clamp(90px, 9vw, 120px);
   max-width: 100%;
   max-height: none;
 }
@@ -1545,7 +1545,6 @@
 @media (min-width: 768px) {
   .battle-compact .pokemon-card { padding: 0.25rem 0.5rem; border-radius: 0.875rem; }
   .battle-compact .pokemon-card h2 { font-size: 1.125rem; line-height: 1.15; margin-bottom: 0.125rem; }
-  .battle-compact .pokemon-card .h-32.w-32 { width: 4rem; height: 4rem; }
   /* BattleHeader em modo compacto: remove margens verticais excessivas */
   .battle-compact div:has(> [data-audio-controls-row]) { margin-top: 0.25rem; margin-bottom: 0.5rem; }
   .battle-compact [data-audio-controls-row] { margin-bottom: 0.25rem; }

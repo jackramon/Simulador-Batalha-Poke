@@ -142,7 +142,7 @@ describe('CSS consolidado da cena', () => {
         expect(CSS).toMatch(/@media \(max-width:\s*1023\.98px\)\s*\{\s*\n\s*\.battle-arena-compact\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
         // Mini cena aproximadamente quadrada, sem largura total nem teto de altura de faixa
         expect(CSS).toMatch(/\.scene-stage--compact\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1/);
-        expect(CSS).toMatch(/\.scene-stage--compact\s*\{[^}]*width:\s*clamp\(180px,\s*18vw,\s*240px\)/);
+        expect(CSS).toMatch(/\.scene-stage--compact\s*\{[^}]*width:\s*clamp\(90px,\s*9vw,\s*120px\)/);
         // sem teto de altura fixo (apenas `none` para neutralizar o base, nunca um valor fixo)
         expect(CSS).not.toMatch(/\.scene-stage--compact\s*\{[^}]*max-height:\s*[0-9]/);
         // Root compacto não usa mais o max-width de faixa (34/30/26rem)
@@ -177,6 +177,12 @@ describe('CSS consolidado da cena', () => {
         expect(SCENE_SOURCE).toContain('{isMaximized && hudP1 &&');
         expect(SCENE_SOURCE).toContain('{isMaximized && hudP2 &&');
         expect(SCENE_SOURCE).toContain('data-scene-layer="hud"');
+    });
+
+    it('sprites nos cards têm largura aproximada de 160px (10rem)', () => {
+        // Busca pela classe w-40 h-40 (160px) usada no PokemonCard
+        const pokemonCardSource = readFileSync(join(process.cwd(), 'components/PokemonCard.tsx'), 'utf-8');
+        expect(pokemonCardSource).toContain('w-40 h-40');
     });
 
     it('modo maximizado preserva o palco grande com HUD completo', () => {

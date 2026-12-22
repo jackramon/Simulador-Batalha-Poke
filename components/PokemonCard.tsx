@@ -439,13 +439,13 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
           {renderStat('Def', 'defense')}
           {renderStat('Vel', 'speed')}
         </div>
-        <div className="flex justify-center relative h-32 w-32 mx-auto">
-          <img 
+        <div className="flex justify-center relative h-40 w-40 mx-auto">
+          <img
             key={`${pokemon?.spriteUrl}-${pokemon?.isMega ? 'mega' : 'base'}`} // Force re-render on sprite change or Mega status
-            src={pokemon?.spriteUrl ?? ''} 
-            alt={pokemon?.name ?? 'Pokémon'} 
-            className={`w-32 h-32 object-contain rounded-full bg-white p-1 border-4 ${isPlayer ? 'border-green-400 scale-x-[-1]' : 'border-red-400'} absolute transition-transform duration-300`} 
-            onError={(e) => { e.currentTarget.src = pokemon?.fallbackUrls?.[0] || '' }} 
+            src={pokemon?.spriteUrl ?? ''}
+            alt={pokemon?.name ?? 'Pokémon'}
+            className={`w-40 h-40 object-contain rounded-full bg-white p-1 border-4 ${isPlayer ? 'border-green-400 scale-x-[-1]' : 'border-red-400'} absolute transition-transform duration-300`}
+            onError={(e) => { e.currentTarget.src = pokemon?.fallbackUrls?.[0] || '' }}
           />
         </div>
         <div className="flex flex-col gap-1">
