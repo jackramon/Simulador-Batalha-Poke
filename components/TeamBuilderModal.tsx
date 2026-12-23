@@ -12,6 +12,8 @@ import { ABILITY_EFFECTS } from '../data/abilities';
 import { normalizeTeamInstanceIds } from '../utils/pokemonIdentity';
 import { exportShowdownTeam } from '../services/showdownParser';
 import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
+import { normalizeRandomPokemonCategory } from '../data/pokemonCategories';
+import type { RandomPokemonCategory } from '../data/pokemonCategories';
 
 interface TeamBuilderModalProps {
   onSave: (team: Pokemon[]) => void;
@@ -20,6 +22,7 @@ interface TeamBuilderModalProps {
   initialTeam: Pokemon[] | null;
   teamSize: number;
   randomLevels: boolean; // Prop para controlar exibição
+  randomPokemonCategory?: RandomPokemonCategory; // Categoria da geração aleatória (global); ausente = 'all'
 }
 
 interface BuilderSlot {
@@ -32,7 +35,7 @@ interface BuilderSlot {
   showStats: boolean;
 }
 
-export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCancel, playerNum, initialTeam, teamSize, randomLevels }) => {
+export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCancel, playerNum, initialTeam, teamSize, randomLevels, randomPokemonCategory = 'all' }) => {
   const [showImportModal, setShowImportModal] = useState(false);
   const [importText, setImportText] = useState('');
   const [importStatus, setImportStatus] = useState('');
@@ -186,7 +189,7 @@ export const TeamBuilderModal: React.FC<TeamBuilderModalProps> = ({ onSave, onCa
   const handleRandomSlot = async (index: number) => {
       updateSlot(index, { isLoading: true, error: null, suggestions: [] });
       try {
-          const team = await fetchTeam(1, 'random', '', true, randomLevels, false, true, playerNum);
+          const team = await fetchTeam(1, 'random', '', true, randomLevels, false, true, playerNum, normalizeRandomPokemonCategory(randomPokemonCategory));
           if (team && team.length > 0) {
               // Aplica randomização completa de stats ao Pokémon gerado
               const randomizedPokemon = generateRandomStats(team[0]);

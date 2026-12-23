@@ -8,6 +8,8 @@ import { NATURES } from '../../data/natures';
 import { calculateMaxHP } from '../engine/handlers/statCalculator';
 import { fetchMoveDetails, fetchRawPokemonData } from './client';
 import { POKEMON_LIST } from '../../data/pokedex_list';
+import { isPokemonAllowed, normalizeRandomPokemonCategory } from '../../data/pokemonCategories';
+import type { RandomPokemonCategory } from '../../data/pokemonCategories';
 import { normalizeTeamInstanceIds } from '../../utils/pokemonIdentity';
 
 export const MAX_POKEMON_ID = 1025;
@@ -464,13 +466,12 @@ export async function fetchTeam(
   randomLevels: boolean = false,
   megaEnabled: boolean = false,
   itemsEnabled: boolean = true,
-  playerNum: 1 | 2 = 1
+  playerNum: 1 | 2 = 1,
+  randomPokemonCategory: RandomPokemonCategory = 'all'
 ): Promise<Pokemon[]> {
     if (mode === 'random') {
-        const promises: Promise<Pokemon>[] = [];
-        const usedIdentifiers = new Set<string | number>();
-        let attempts = 0;
-        const maxAttempts = count * 10; // Safety limit to avoid infinite loops
+        // Categoria da geração aleatória (config antiga/inválida => 'all').
+        const category = normalizeRandomPokemonCategory(randomPokemonCategory);
 
         // Blacklist de formas que só existem em batalha e não devem ser geradas inicialmente
         const BATTLE_ONLY_FORMS = [
@@ -486,25 +487,58 @@ export async function fetchTeam(
             'terapagos-stellar'
         ];
 
-        while (promises.length < count && attempts < maxAttempts) {
-            let identifier: string | number = getRandomInt(1, MAX_POKEMON_ID);
-            if (POKEMON_LIST && POKEMON_LIST.length > 0) {
-                 identifier = POKEMON_LIST[Math.floor(Math.random() * POKEMON_LIST.length)];
-            }
-            
-            // Filtra formas exclusivas de batalha
-            if (typeof identifier === 'string' && BATTLE_ONLY_FORMS.includes(identifier)) {
+        if (category === 'all') {
+            // Caminho original, preservado byte a byte em comportamento:
+            // sorteio repetido com dedupe e teto de tentativas. Manter este
+            // caminho evita qualquer mudança no consumo de Math.random (e,
+            // portanto, nos times/replays) para quem usa o padrão "Todos".
+            // Sem rede e sem PRNG de batalha neste passo.
+            const promises: Promise<Pokemon>[] = [];
+            const usedIdentifiers = new Set<string | number>();
+            let attempts = 0;
+            const maxAttempts = count * 10; // Safety limit to avoid infinite loops
+
+            while (promises.length < count && attempts < maxAttempts) {
+                let identifier: string | number = getRandomInt(1, MAX_POKEMON_ID);
+                if (POKEMON_LIST && POKEMON_LIST.length > 0) {
+                     identifier = POKEMON_LIST[Math.floor(Math.random() * POKEMON_LIST.length)];
+                }
+
+                // Filtra formas exclusivas de batalha
+                if (typeof identifier === 'string' && BATTLE_ONLY_FORMS.includes(identifier)) {
+                    attempts++;
+                    continue;
+                }
+
+                if (!usedIdentifiers.has(identifier)) {
+                    usedIdentifiers.add(identifier);
+                    promises.push(fetchPokemonData(identifier, true, randomIvs, randomLevels, megaEnabled, itemsEnabled));
+                }
                 attempts++;
-                continue;
             }
 
-            if (!usedIdentifiers.has(identifier)) {
-                usedIdentifiers.add(identifier);
-                promises.push(fetchPokemonData(identifier, true, randomIvs, randomLevels, megaEnabled, itemsEnabled));
-            }
-            attempts++;
+            const team = await Promise.all(promises);
+            return normalizeTeamInstanceIds(team, playerNum);
         }
-        
+
+        // Filtros 'common' / 'legendary-mythical': filtra o pool ANTES de
+        // montar as promessas (e, portanto, antes de qualquer
+        // fetchPokemonData), para nunca gastar requisições com Pokémon
+        // bloqueados pelo seletor. A blacklist continua valendo.
+        const battleOnlyForms = new Set(BATTLE_ONLY_FORMS);
+        const candidates = (POKEMON_LIST ?? []).filter((identifier) =>
+            !battleOnlyForms.has(identifier) && isPokemonAllowed(identifier, category)
+        );
+        const shuffled = [...candidates];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        // Se o pool for menor que `count`, entrega o que houver (sem loop).
+        const selected = [...new Set(shuffled)].slice(0, count);
+        const promises = selected.map((identifier) =>
+            fetchPokemonData(identifier, true, randomIvs, randomLevels, megaEnabled, itemsEnabled)
+        );
         const team = await Promise.all(promises);
         return normalizeTeamInstanceIds(team, playerNum);
     } else {

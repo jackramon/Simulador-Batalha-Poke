@@ -362,6 +362,7 @@ export interface BattleConfig {
   llmModel?: string; // Modelo do LLM
   randomIvs: boolean; // Nova configuração: IVs aleatórios
   randomLevels: boolean; // Nova configuração: Níveis aleatórios
+  randomPokemonCategory?: 'all' | 'common' | 'legendary-mythical'; // Categoria da geração aleatória; ausente (config antiga) = 'all'
   forceAccuracyOutcome?: 'hit' | 'miss'; // For AI Expectimax Simulation
   fixedRoll?: number; // For AI Expectimax Simulation (0.85-1.00)
 }

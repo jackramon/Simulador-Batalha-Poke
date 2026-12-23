@@ -18,6 +18,8 @@ import { LazyBoundary } from './components/LazyBoundary';
 import { BattleScene } from './components/BattleScene'; 
 import { VolumeControl } from './components/VolumeControl';
 import { FullscreenButton } from './components/FullscreenButton';
+import { normalizeRandomPokemonCategory } from './data/pokemonCategories';
+import type { RandomPokemonCategory } from './data/pokemonCategories';
 
 // Telas pesadas carregadas sob demanda: não entram no primeiro paint da configuração.
 const loadReplayPlayer = () => import('./components/ReplayPlayer');
@@ -486,6 +488,20 @@ export default function App() {
                         <label className="flex items-center gap-2 cursor-pointer group">
                             <input type="checkbox" className="w-4 h-4 accent-teal-600" checked={config.randomLevels} onChange={e => setConfig({...config, randomLevels: e.target.checked})} />
                             <span className="text-sm font-bold text-gray-700 group-hover:text-teal-600 transition-colors">Níveis Aleatórios</span>
+                        </label>
+                        <label htmlFor="categoria-pokemon-aleatorio" className="flex items-center gap-2 cursor-pointer group">
+                            <span className="text-sm font-bold text-gray-700 group-hover:text-indigo-600 transition-colors">Categoria de Pokémon da Geração Aleatória</span>
+                            <select
+                                id="categoria-pokemon-aleatorio"
+                                aria-label="Categoria de Pokémon da geração aleatória"
+                                className="bg-white border-2 border-indigo-200 rounded-lg px-2 py-1 text-sm font-bold text-gray-800 focus:outline-none focus:border-indigo-400 transition-colors"
+                                value={normalizeRandomPokemonCategory(config.randomPokemonCategory)}
+                                onChange={e => setConfig({...config, randomPokemonCategory: e.target.value as RandomPokemonCategory})}
+                            >
+                                <option value="all">Todos</option>
+                                <option value="common">Apenas comuns</option>
+                                <option value="legendary-mythical">Apenas lendários e míticos</option>
+                            </select>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer group">
                             <input type="checkbox" className="w-4 h-4 accent-yellow-500" checked={config.useLLM} onChange={e => setConfig({...config, useLLM: e.target.checked})} />
@@ -980,6 +996,7 @@ export default function App() {
                 onSave={handleBuilderSave}
                 onCancel={() => setActiveBuilderPlayer(null)}
                 randomLevels={config.randomLevels}
+                randomPokemonCategory={normalizeRandomPokemonCategory(config.randomPokemonCategory)}
               />
             )}
           />

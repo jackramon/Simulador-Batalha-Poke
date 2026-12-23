@@ -11,6 +11,7 @@ import { removerItem } from '../utils/safeStorage';
 import { isSamePokemonInstance, normalizeBattleTeams, restoreActivePokemonIdentity } from '../utils/pokemonIdentity';
 import { BattleSession, type TurnResolutionToken } from '../services/battleSession';
 import { createBattleReplay } from '../services/replayLogic';
+import { normalizeRandomPokemonCategory } from '../data/pokemonCategories';
 
 const KEY_BATTLE_STATE = 'poke_sim_battle_state';
 const KEY_BATTLE_CONFIG = 'poke_sim_battle_config';
@@ -37,7 +38,8 @@ export const useBattleState = () => {
     llmProvider: 'gemini',
     llmModel: 'gemini-2.5-flash',
     randomIvs: true,
-    randomLevels: false 
+    randomLevels: false,
+    randomPokemonCategory: 'all'
   });
 
   const [state, setState] = useState<BattleState>({
@@ -98,7 +100,11 @@ export const useBattleState = () => {
           try {
               const savedConfig = localStorage.getItem(KEY_BATTLE_CONFIG);
               if (savedConfig) {
-                  setConfig(JSON.parse(savedConfig));
+                  const parsedConfig = JSON.parse(savedConfig);
+                  // Config antiga sem o campo novo assume "Todos" (e qualquer
+                  // valor inválido é normalizado): não muda comportamento atual.
+                  parsedConfig.randomPokemonCategory = normalizeRandomPokemonCategory(parsedConfig.randomPokemonCategory);
+                  setConfig(parsedConfig);
               }
 
               const savedP1Team = localStorage.getItem(KEY_P1_CUSTOM_TEAM);
@@ -349,7 +355,7 @@ export const useBattleState = () => {
               throw new Error(`Erro: Time do Jogador 1 não foi construído ou importado corretamente.`);
           }
       } else {
-          t1 = await fetchTeam(config.p1TeamSize, config.p1Mode, config.p1Input, config.randomIvs, config.randomLevels, config.megaEvolutionEnabled, config.itemsEnabled, 1);
+          t1 = await fetchTeam(config.p1TeamSize, config.p1Mode, config.p1Input, config.randomIvs, config.randomLevels, config.megaEvolutionEnabled, config.itemsEnabled, 1, normalizeRandomPokemonCategory(config.randomPokemonCategory));
       }
       if (!battleSession.isCurrent(sessionId)) return;
 
@@ -367,7 +373,7 @@ export const useBattleState = () => {
                throw new Error(`Erro: Time do Oponente não foi construído ou importado corretamente.`);
           }
       } else {
-          t2 = await fetchTeam(config.p2TeamSize, config.p2Mode, config.p2Input, config.randomIvs, config.randomLevels, config.megaEvolutionEnabled, config.itemsEnabled, 2);
+          t2 = await fetchTeam(config.p2TeamSize, config.p2Mode, config.p2Input, config.randomIvs, config.randomLevels, config.megaEvolutionEnabled, config.itemsEnabled, 2, normalizeRandomPokemonCategory(config.randomPokemonCategory));
       }
       if (!battleSession.isCurrent(sessionId)) return;
 
