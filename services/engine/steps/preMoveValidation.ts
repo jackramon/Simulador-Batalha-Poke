@@ -15,6 +15,7 @@ import * as FuryCutter from '../handlers/moves/furyCutter';
 import * as EchoedVoice from '../handlers/moves/echoedVoice';
 import * as Uproar from '../handlers/moves/uproar';
 import * as AirLock from '../handlers/abilities/air_lock';
+import { skipsTwoTurnCharge } from '../twoTurn';
 import * as NeutralizingGas from '../handlers/abilities/neutralizing_gas';
 import * as UpperHand from '../handlers/moves/upperHand';
 import * as SuckerPunch from '../handlers/moves/suckerPunch';
@@ -489,14 +490,9 @@ export function validateMoveExecution(
 
     // --- LÓGICA DE MOVIMENTOS DE DOIS TURNOS (CARREGAMENTO) ---
     if (TWO_TURN_MOVES[move.name]) {
-        // Verifica se deve pular o carregamento (Solar Beam no Sol, Electro Shot na Chuva)
-        let skipCharge = false;
-        if (move.name === 'solar-beam' || move.name === 'solar-blade') {
-            if (effectiveWeather === 'sun') skipCharge = true;
-        }
-        if (move.name === 'electro-shot' && effectiveWeather === 'rain') {
-            skipCharge = true;
-        }
+        // Verifica se deve pular o carregamento (Solar Beam no Sol, Electro Shot na Chuva).
+        // Regra compartilhada com a animação (services/engine/twoTurn.ts).
+        const skipCharge = skipsTwoTurnCharge(move.name, effectiveWeather);
 
         // Sleep Talk executa movimentos de 2 turnos imediatamente?
         // Oficial: Movimentos de 2 turnos falham se chamados por Sleep Talk, EXCETO se Solar Beam no Sol.

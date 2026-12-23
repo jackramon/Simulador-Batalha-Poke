@@ -2,6 +2,7 @@ import React from 'react';
 import { Pokemon, SideHazards, BattleAnimationState } from '../types';
 import { TYPE_COLORS } from '../data/types';
 import { getMoveAnimation } from './animations/moveAnimations';
+import { hidesSpriteWhileCharging } from '../services/engine/twoTurn';
 import { getStatusAnimation } from './animations/statusRegistry';
 import { getDamageAnimation } from './animations/general/damage';
 import { getPhysicalAttackAnimation } from './animations/general/physicalAttack';
@@ -72,12 +73,13 @@ const STATUS_ANIMATION_TYPES = new Set([
 
 /**
  * Classificação visual de apoio no chão (UX-12): terrestres ficam encostados
- * na própria sombra, sem flutuação; aéreos (Voador, Levitação ou voo de golpe
- * em andamento) permanecem elevados com sombra difusa projetada. A decisão é
+ * na própria sombra, sem flutuação; aéreos (Voador, Levitação ou golpe de
+ * dois turnos que tira o sprite de cena) permanecem elevados com sombra difusa projetada. A decisão é
  * apenas de apresentação — nenhum valor é consumido pelo motor.
  */
 const isAerialPokemon = (pokemon: Pokemon): boolean =>
-    pokemon.types.includes('flying') || pokemon.ability === 'levitate' || !!pokemon.chargingMove;
+    pokemon.types.includes('flying') || pokemon.ability === 'levitate'
+    || hidesSpriteWhileCharging(pokemon.chargingMove);
 
 export const BattleScene: React.FC<BattleSceneProps> = ({
     p1,
@@ -148,25 +150,37 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
         phase: string,
         animationType: string | null,
         moveClass: string | undefined,
+        chargePhase?: 'charge' | 'release' | null,
     ): ResolvedAnimation => {
         if (!pokemon) return {};
 
         if (phase === 'exiting') return getExitAnimation(isPlayer);
         if (phase === 'entering') return getEntryAnimation(isPlayer);
 
-        if (!animationType || reducedMotion) {
+        if (!animationType) {
+            // Movimento de dois turnos armado (UX-15): o sprite permanece no estado
+            // contínuo do golpe (oculto no céu/buraco/água ou brilhando) até liberar.
+            const persistent = pokemon.chargingMove ? getMoveAnimation(pokemon, null, isPlayer) : {};
+            if (persistent.style) return persistent;
+            if (reducedMotion) return {};
+            if (persistent.className) return persistent;
             // Idle: apenas aéreos flutuam; terrestres ficam apoiados na sombra (UX-12).
-            if (reducedMotion || !isAerialPokemon(pokemon)) return {};
+            if (!isAerialPokemon(pokemon)) return {};
             return { className: isPlayer ? 'animate-idle-float' : 'animate-idle-float-delay' };
         }
+
+        if (reducedMotion) return {};
 
         if (STATUS_ANIMATION_TYPES.has(animationType)) {
             return getStatusAnimation(animationType as Parameters<typeof getStatusAnimation>[0], isPlayer);
         }
 
         if (animationType === 'attack') {
-            const moveAnim = getMoveAnimation(pokemon, 'attack', isPlayer);
+            const moveAnim = getMoveAnimation(pokemon, 'attack', isPlayer, chargePhase);
             if (moveAnim.className || moveAnim.style) return moveAnim;
+            // Armação de golpe de dois turnos não tem animação genérica de ataque
+            // (o dano só existe no turno de liberação).
+            if (chargePhase === 'charge') return {};
             return moveClass === 'physical'
                 ? getPhysicalAttackAnimation(isPlayer)
                 : getSpecialAttackAnimation(isPlayer);
@@ -188,7 +202,8 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
         const isActor = animType === 'attack';
         const moveClass = animationState?.moveClass ?? (isActor ? pokemon.selectedMove?.damageClass : undefined);
         const attackKind: AttackVisualKind = isActor ? resolveAttackKind(animType, moveClass) : null;
-        const anim = resolveAnimation(pokemon, isPlayer, trans.phase, animType, moveClass);
+        const chargePhase = animationState?.id === pokemon.id ? animationState.chargePhase : undefined;
+        const anim = resolveAnimation(pokemon, isPlayer, trans.phase, animType, moveClass, chargePhase);
         const spriteUrl = isPlayer ? pokemon.backSpriteUrl : pokemon.pixelSpriteUrl;
 
         // Apoio terrestre × elevação aérea (UX-12): decide base, sombra e idle.
@@ -214,7 +229,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
             }),
             grounded ? 'scene-sprite--grounded' : 'scene-sprite--aerial',
             fainting ? 'scene-faint' : '',
-            pokemon.chargingMove ? 'scene-sprite--airborne' : '',
+            hidesSpriteWhileCharging(pokemon.chargingMove) ? 'scene-sprite--airborne' : '',
         ].filter(Boolean).join(' ');
 
         return (
@@ -262,6 +277,8 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
         if (p2 && animationState.id === p2.id) return 'p2';
         return null;
     })();
+
+    const chargePhase = animationState?.type === 'attack' ? animationState.chargePhase : undefined;
 
     const attackDescriptor = (() => {
         if (!actorSide) return null;
@@ -315,7 +332,9 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                     {transP2.phase === 'throwing' && <PokeballThrow side="p2" reducedMotion={reducedMotion} />}
                     {transP1.phase === 'throwing' && <PokeballThrow side="p1" reducedMotion={reducedMotion} />}
 
-                    {animationState?.type === 'attack' && attackDescriptor && (
+                    {/* Armação de golpe de dois turnos (UX-15): sem efeito de ataque nem
+                        faísca de contato — o impacto só existe no turno de liberação. */}
+                    {animationState?.type === 'attack' && chargePhase !== 'charge' && attackDescriptor && (
                         <AttackEffect
                             descriptor={attackDescriptor}
                             isPlayer={actorSide === 'p1'}
@@ -323,7 +342,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                         />
                     )}
 
-                    {animationState?.type === 'attack' && attackDescriptor?.kind === 'physical' && actorSide && (
+                    {animationState?.type === 'attack' && chargePhase !== 'charge' && attackDescriptor?.kind === 'physical' && actorSide && (
                         <div
                             className={`attack-contact attack-contact--${actorSide === 'p1' ? 'p2' : 'p1'}`}
                             data-attack-contact=""

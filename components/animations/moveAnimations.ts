@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pokemon } from '../../types';
+import type { TwoTurnPhase } from '../../services/engine/twoTurn';
 import { getDigAnimation } from './moves/dig';
 import { getFlyAnimation } from './moves/fly';
 import { getRapidSpinAnimation } from './moves/rapidSpin';
@@ -22,13 +23,22 @@ interface AnimationResult {
 export const getMoveAnimation = (
   pokemon: Pokemon | null,
   animationType: 'attack' | 'damage' | null,
-  isPlayer: boolean
+  isPlayer: boolean,
+  chargePhase?: TwoTurnPhase | null
 ): AnimationResult => {
   if (!pokemon) return {};
 
   const moveName = pokemon.selectedMove?.name;
-  const isCharging = !!pokemon.chargingMove;
   const isAttacking = animationType === 'attack';
+  // Movimento de dois turnos já armado no estado do motor (libera neste turno).
+  const isArmed = !!pokemon.chargingMove;
+  // Fase do golpe de dois turnos: 'charge' (armação, sem dano) × 'release' (dano).
+  // Sem `chargePhase` explícito, mantém a leitura legada pelo estado armado.
+  const phase: TwoTurnPhase | null = chargePhase ?? (isAttacking ? (isArmed ? 'release' : 'charge') : null);
+  // Argumentos dos módulos por golpe: `isCharging` marca o turno de liberação/persistência.
+  const isCharging = phase === 'release' || (!isAttacking && isArmed);
+  // Solar Beam/Blade: o brilho acontece na armação (e enquanto armado); o disparo na liberação.
+  const isSolarCharging = phase === 'charge' || (!isAttacking && isArmed);
 
   // Verifica Dig
   if (pokemon.chargingMove === 'dig' || (isAttacking && moveName === 'dig')) {
@@ -95,7 +105,7 @@ export const getMoveAnimation = (
   // Verifica Solar Beam / Solar Blade
   const solarMoves = ['solar-beam', 'solar-blade'];
   if (solarMoves.includes(pokemon.chargingMove || '') || (isAttacking && solarMoves.includes(moveName || ''))) {
-    return getSolarBeamAnimation(isCharging, isAttacking, isPlayer);
+    return getSolarBeamAnimation(isSolarCharging, isAttacking, isPlayer);
   }
 
   return {};

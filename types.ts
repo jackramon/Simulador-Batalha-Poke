@@ -84,6 +84,8 @@ export interface BattleAnimationState {
     moveClass?: BattleMoveClass;
     moveType?: string;
     moveName?: string;
+    /** Fase visual de movimentos de dois turnos (carga × liberação). */
+    chargePhase?: 'charge' | 'release';
 }
 
 export interface StatStages {

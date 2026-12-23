@@ -9,6 +9,7 @@ import {
 } from '../../utils/battleLogEvents';
 import { ATTACK_PHASE_MS, DAMAGE_PHASE_MS } from '../../components/animations/animationTimeline';
 import type { BattleAnimationState, BattleLogStatus, Pokemon } from '../../types';
+import { getTwoTurnPhase } from '../engine/twoTurn';
 
 // Interface para as ações de UI necessárias pelo animador
 // Isso mantém o animador desacoplado da implementação específica do React
@@ -93,6 +94,10 @@ export class TurnAnimator {
                     if (moveClass) attackState.moveClass = moveClass;
                     if (moveType) attackState.moveType = moveType;
                     if (moveName) attackState.moveName = moveName;
+                    // Movimentos de dois turnos: o primeiro turno só carrega (sem dano/deslocamento),
+                    // a liberação acontece no turno seguinte (chargingMove já armado no estado).
+                    const chargePhase = getTwoTurnPhase(actor, moveName, step.state);
+                    if (chargePhase) attackState.chargePhase = chargePhase;
                     setAnimation(attackState);
                     if (!await wait(ATTACK_PHASE_MS / playbackSpeed)) return;
                     setAnimation(null);
