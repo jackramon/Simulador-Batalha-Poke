@@ -23,21 +23,35 @@ const identityOf = (pokemon: Pokemon | null | undefined): string | number | null
  * entrada do novo Pokémon com fade/scale. Com movimento reduzido a transição é
  * imediata e nenhum timer é criado.
  *
- * A montagem inicial é SEMPRE estática (sprite visível, fase `static`): o
- * arremesso só ocorre em trocas reais de identidade detectadas depois da
- * montagem. Assim, remontar a cena (alternar compacto ↔ maximizado em `App`)
- * não relança os Pokémon.
+ * A montagem inicial depende do sinal explícito `saltoInicial` (UX-13):
+ * - com o sinal, o primeiro Pokémon da batalha ainda não foi enviado — a
+ *   montagem começa em `throwing` (sprite invisível) e segue para `entering`
+ *   (fade/scale + grito) e `static`;
+ * - sem o sinal, a montagem é SEMPRE estática (sprite visível, fase
+ *   `static`): remontar a cena (alternar compacto ↔ maximizado em `App`) ou
+ *   reabrir com a batalha já em curso não relança os Pokémon.
+ *
+ * Se o sinal chegar depois da montagem (mesma identidade já exibida), ele é
+ * ignorado: já enviado não se relança. Trocas em batalha e envio após
+ * desmaio continuam com a sequência completa atual.
  */
 export const usePokemonTransition = (
     pokemon: Pokemon | null,
     reducedMotion: boolean,
+    saltoInicial: boolean = false,
 ): PokemonTransitionState => {
     const initialIdentity = identityOf(pokemon);
+    // Estado inicial decidido pelo sinal real de "ainda não enviado", não pela
+    // montagem: só o primeiro envio da batalha começa em `throwing`.
+    const primeiroEnvioPendente =
+        saltoInicial && !reducedMotion && !!pokemon && !pokemon.isFainted;
     const [activePokemon, setActivePokemon] = useState<Pokemon | null>(() =>
-        (pokemon && !pokemon.isFainted ? pokemon : null),
+        (primeiroEnvioPendente ? null : (pokemon && !pokemon.isFainted ? pokemon : null)),
     );
     const [leavingPokemon, setLeavingPokemon] = useState<Pokemon | null>(null);
-    const [phase, setPhase] = useState<SwitchPhase>('static');
+    const [phase, setPhase] = useState<SwitchPhase>(() =>
+        (primeiroEnvioPendente ? 'throwing' : 'static'),
+    );
 
     const identityRef = useRef<string | number | null>(initialIdentity);
     const pokemonRef = useRef<Pokemon | null>(pokemon);

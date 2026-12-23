@@ -93,6 +93,8 @@ export default function App() {
     currentTarget,
     isCurrentTrapped,
     currentReplay,
+    saltoInicialArmado,
+    consumirSaltoInicial,
     stateRef,
     configRef
   } = useBattleController();
@@ -109,6 +111,15 @@ export default function App() {
   const [showReplayPlayer, setShowReplayPlayer] = useState(false);
   const [openRouterModels, setOpenRouterModels] = useState<Array<{ id: string, name: string, isFree: boolean }>>([]);
   const [loadingModels, setLoadingModels] = useState(false);
+
+  // UX-13: consome o sinal de primeiro envio assim que a cena monta com a
+  // batalha em curso — as remontagens seguintes (toggle de tamanho) passam
+  // `saltoInicialArmado = false` e nunca relançam os Pokémon.
+  useEffect(() => {
+    if (saltoInicialArmado && state.isBattleInProgress) {
+      consumirSaltoInicial();
+    }
+  }, [saltoInicialArmado, state.isBattleInProgress, consumirSaltoInicial]);
 
   useEffect(() => {
     if (config.useLLM && config.llmProvider === 'openrouter') {
@@ -707,6 +718,7 @@ export default function App() {
                                 p1Hazards={state.p1Hazards}
                                 p2Hazards={state.p2Hazards}
                                 critical={animationState?.critical === true}
+                                saltoInicial={saltoInicialArmado}
                             />
                         </div>
                     ) : (
@@ -739,6 +751,7 @@ export default function App() {
                                 p1Hazards={state.p1Hazards}
                                 p2Hazards={state.p2Hazards}
                                 critical={animationState?.critical === true}
+                                saltoInicial={saltoInicialArmado}
                             />
 
                             <div className="battle-arena-compact__card">

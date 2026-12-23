@@ -14,7 +14,7 @@ export const useBattleController = () => {
       state, setState, config, setConfig, isLoading, 
       resetBattle, startBattle, updateStateWithLogs, 
       p1CustomTeamRef, p2CustomTeamRef, stateRef, configRef, battleSession,
-      currentReplay, setCurrentReplay
+      currentReplay, setCurrentReplay, saltoInicialArmado, consumirSaltoInicial
   } = battleState;
 
   // 2. UI Layer
@@ -136,6 +136,8 @@ export const useBattleController = () => {
     currentActive,
     currentTarget,
     isCurrentTrapped,
-    currentReplay
+    currentReplay,
+    saltoInicialArmado,
+    consumirSaltoInicial
   };
 };

@@ -64,6 +64,21 @@ export const useBattleState = () => {
 
   const [isLoading, setIsLoading] = useState(false);
   const [battleSession] = useState(() => new BattleSession());
+
+  // Sinal explícito de PRIMEIRO ENVIO da batalha (UX-13): verdadeiro apenas
+  // entre a criação do estado inicial e a primeira montagem da cena com os
+  // dois primeiros Pokémon. Fica FORA do `BattleState` (não entra em replay,
+  // logs, motor nem PRNG) e é consumido uma única vez pela cena — remontagens
+  // (toggle de tamanho) e reaberturas montam estáticas, sem arremesso.
+  const [saltoInicial, setSaltoInicial] = useState(false);
+  const saltoInicialRef = useRef(false);
+  const saltoInicialArmado = saltoInicialRef.current;
+  const consumirSaltoInicial = () => {
+      if (!saltoInicialRef.current) return false;
+      saltoInicialRef.current = false;
+      setSaltoInicial(false);
+      return true;
+  };
   
   const p1CustomTeamRef = useRef<Pokemon[] | null>(null);
   const p2CustomTeamRef = useRef<Pokemon[] | null>(null);
@@ -272,6 +287,8 @@ export const useBattleState = () => {
 
   const resetBattle = () => {
       battleSession.invalidate();
+      saltoInicialRef.current = false;
+      setSaltoInicial(false);
       setState(prev => ({...prev, isBattleInProgress: false, winner: null, waitingForAction: false}));
       setCurrentReplay(null);
       removerItem(KEY_BATTLE_STATE);
@@ -423,6 +440,14 @@ export const useBattleState = () => {
       Effects.handleEntryAbilities(p2, p1, config.weatherEnabled, entryLogs, initialState);
       initialState.logs = [...initialState.logs, ...entryLogs];
       if (battleSession.isCurrent(sessionId)) setState(initialState);
+      // Arma o sinal de primeiro envio ANTES de montar a cena (UX-13): o
+      // ref garante que a primeira renderização da cena já lance os dois
+      // primeiros Pokémon das Pokébolas; o estado mantém o sinal para o
+      // consumo na montagem.
+      if (battleSession.isCurrent(sessionId)) {
+          saltoInicialRef.current = true;
+          setSaltoInicial(true);
+      }
     } catch (e: any) {
       if (battleSession.isCurrent(sessionId)) alert(e.message);
     } finally {
@@ -443,6 +468,9 @@ export const useBattleState = () => {
     configRef,
     battleSession,
     currentReplay,
-    setCurrentReplay
+    setCurrentReplay,
+    saltoInicial,
+    saltoInicialArmado,
+    consumirSaltoInicial
   };
 };

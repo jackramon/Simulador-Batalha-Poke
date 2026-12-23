@@ -965,6 +965,22 @@
   height: 13%;
   background: radial-gradient(ellipse, rgba(0, 0, 0, 0.5), transparent 70%);
 }
+/* Terrestres (UX-13): a BASE DO DESENHO encosta na sombra — não só a sombra
+   na base do contêiner. O sprite é um quadrado flex; com `object-fit: contain`
+   o desenho pode ficar centralizado com vazio embaixo. Ancorar o conteúdo em
+   `flex-end` joga esse vazio para cima e mantém os "pés" do desenho sobre a
+   sombra. Aéreos NÃO recebem esta regra: a leitura de altura depende do
+   espaço entre desenho e sombra. */
+.scene-sprite--grounded {
+  align-items: flex-end;
+}
+@keyframes idle-respire {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.015); }
+}
+.scene-sprite--grounded .scene-sprite-img {
+  animation: idle-respire 2.5s ease-in-out infinite;
+}
 /* Aéreos (UX-12): elevação atual preservada, sombra menor/difusa/deslocada
    para baixo — leitura clara de altura sobre o chão. */
 .scene-sprite--aerial::before {
@@ -1551,11 +1567,25 @@
   }
   .scene-sprite--p1 { width: clamp(80px, 26%, 112px); left: 8%; bottom: 10%; }
   .scene-sprite--p2 { width: clamp(68px, 22%, 96px); right: 10%; bottom: 40%; }
-  /* Terrestres apoiados também em telas estreitas (UX-12) */
+  /* Terrestres apoiados também em telas estreitas (UX-12/UX-13): estas regras
+     declaradas DEPOIS das do compacto garantem que nenhuma regra tardia
+     devolva `bottom: 10%/40%` ao terrestre — a âncora grounded vale em todas
+     as larguras, compacto e maximizado. */
+  .battle-scene-root--compact .scene-sprite--p1.scene-sprite--grounded { bottom: 14%; }
+  .battle-scene-root--compact .scene-sprite--p2.scene-sprite--grounded { bottom: 26%; }
+  .battle-scene-root--maximized .scene-sprite--p1.scene-sprite--grounded { bottom: 14%; }
+  .battle-scene-root--maximized .scene-sprite--p2.scene-sprite--grounded { bottom: 26%; }
   .scene-sprite--p1.scene-sprite--grounded { bottom: 14%; }
   .scene-sprite--p2.scene-sprite--grounded { bottom: 26%; }
   .battle-scene-root--compact .scene-sprite--p1 { width: clamp(44px, 40cqw, 76px); left: 8%; bottom: 10%; }
   .battle-scene-root--compact .scene-sprite--p2 { width: clamp(36px, 33cqw, 64px); right: 10%; bottom: 40%; }
+  /* Reafirmação tardia (UX-13): mesmo após as regras compactas acima, o
+     terrestre continua apoiado; o `bottom: 10%/40%` vale só para aéreos.
+     Specificidade maior (raiz + grounded) garante a vitória na cascata. */
+  .battle-scene-root--compact .scene-sprite--p1.scene-sprite--grounded { bottom: 14%; }
+  .battle-scene-root--compact .scene-sprite--p2.scene-sprite--grounded { bottom: 26%; }
+  .battle-scene-root--maximized .scene-sprite--p1.scene-sprite--grounded { bottom: 14%; }
+  .battle-scene-root--maximized .scene-sprite--p2.scene-sprite--grounded { bottom: 26%; }
   .impact-anchor { width: clamp(64px, 22%, 104px); }
   .scene-btn--maximize {
     left: auto;

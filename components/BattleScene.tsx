@@ -42,6 +42,12 @@ interface BattleSceneProps {
     p1Hazards?: SideHazards;
     p2Hazards?: SideHazards;
     critical?: boolean;
+    /**
+     * Sinal explícito de primeiro envio da batalha (UX-13): quando verdadeiro
+     * na montagem, os dois primeiros Pokémon são lançados das Pokébolas.
+     * Remontagens (toggle de tamanho, reabertura) devem passar falso.
+     */
+    saltoInicial?: boolean;
 }
 
 type Side = 'p1' | 'p2';
@@ -84,10 +90,11 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
     p1Hazards,
     p2Hazards,
     critical,
+    saltoInicial = false,
 }) => {
     const reducedMotion = usePrefersReducedMotion();
-    const transP1 = usePokemonTransition(p1, reducedMotion);
-    const transP2 = usePokemonTransition(p2, reducedMotion);
+    const transP1 = usePokemonTransition(p1, reducedMotion, saltoInicial);
+    const transP2 = usePokemonTransition(p2, reducedMotion, saltoInicial);
     const faintP1 = useFaintSequence(transP1.activePokemon, reducedMotion);
     const faintP2 = useFaintSequence(transP2.activePokemon, reducedMotion);
     const statAnimP1 = useStatChangeMonitor(transP1.activePokemon, reducedMotion);
