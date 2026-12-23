@@ -11,6 +11,8 @@ import { getEntryAnimation } from './animations/transitions/entry';
 import { Screens } from './animations/field/Screens';
 import { Hazards } from './animations/field/Hazards';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { useSpriteAnchor } from './animations/useSpriteAnchor';
+import { formatPercentVariable } from './animations/spriteGeometry';
 import { usePokemonTransition, PokeballThrow } from './animations/SwitchTransition';
 import { useFaintSequence } from './animations/FaintTransition';
 import { useStatChangeMonitor } from './animations/sceneHooks';
@@ -121,6 +123,17 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
     const visualP1 = resolveVisual('p1');
     const visualP2 = resolveVisual('p2');
 
+    // Apoio geométrico (UX-14): mede a pegada do PNG atual de cada terrestre e
+    // entrega variáveis CSS normalizadas para o contêiner (base opaca + pé).
+    const isMirroredP1 = (pokemon: Pokemon | null): boolean =>
+        !!pokemon && !!pokemon.backSpriteUrl && !pokemon.backSpriteUrl.includes('/back/');
+    const p1SpriteUrl = visualP1.pokemon ? visualP1.pokemon.backSpriteUrl : null;
+    const p2SpriteUrl = visualP2.pokemon ? visualP2.pokemon.pixelSpriteUrl : null;
+    const p1Grounded = !!visualP1.pokemon && !isAerialPokemon(visualP1.pokemon);
+    const p2Grounded = !!visualP2.pokemon && !isAerialPokemon(visualP2.pokemon);
+    const p1Anchor = useSpriteAnchor(p1SpriteUrl, isMirroredP1(visualP1.pokemon), p1Grounded);
+    const p2Anchor = useSpriteAnchor(p2SpriteUrl, false, p2Grounded);
+
     const getTeraStyle = (pokemon: Pokemon | null): React.CSSProperties => {
         if (pokemon?.isTerastallized && pokemon.teraType) {
             const color = TYPE_COLORS[pokemon.teraType];
@@ -181,6 +194,15 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
         // Apoio terrestre × elevação aérea (UX-12): decide base, sombra e idle.
         const aerial = isAerialPokemon(pokemon);
         const grounded = !aerial;
+        const anchor = isPlayer ? p1Anchor : p2Anchor;
+        const anchorReady = grounded && anchor.status === 'ready'
+            && anchor.baseFromBottom !== undefined && anchor.footX !== undefined;
+        const anchorVars: Record<string, string> = anchorReady
+            ? {
+                '--sprite-base-from-bottom': formatPercentVariable(anchor.baseFromBottom!),
+                '--sprite-foot-x': formatPercentVariable(anchor.footX!),
+            }
+            : {};
 
         const className = [
             getSpriteClass({
@@ -199,25 +221,30 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
             <div
                 key={`${side}-${pokemon.instanceId ?? pokemon.id}`}
                 className={className}
-                style={anim.style}
+                style={{ ...anim.style, ...anchorVars } as React.CSSProperties}
                 data-sprite={side}
                 data-transition-phase={trans.phase}
                 data-animation={animType ?? 'idle'}
                 data-attack-kind={attackKind ?? undefined}
                 data-faint-phase={fainting ? 'fainting' : undefined}
                 data-grounded={grounded ? 'true' : undefined}
+                data-grounded-anchor={grounded ? (anchorReady ? 'measured' : 'pending') : undefined}
             >
-                <img
-                    key={spriteUrl}
-                    src={spriteUrl}
-                    alt={pokemon.name ?? 'Pokémon'}
-                    className="scene-sprite-img"
-                    style={{
-                        imageRendering: 'pixelated',
-                        transform: isPlayer && pokemon.backSpriteUrl && !pokemon.backSpriteUrl.includes('/back/') ? 'scaleX(-1)' : undefined,
-                        ...getTeraStyle(pokemon),
-                    }}
-                />
+                {/* O wrapper carrega o deslocamento e a respiração (origem no pé);
+                    a imagem mantém o espelhamento com origem no próprio centro. */}
+                <span className="scene-sprite-art">
+                    <img
+                        key={spriteUrl}
+                        src={spriteUrl}
+                        alt={pokemon.name ?? 'Pokémon'}
+                        className="scene-sprite-img"
+                        style={{
+                            imageRendering: 'pixelated',
+                            transform: isPlayer && pokemon.backSpriteUrl && !pokemon.backSpriteUrl.includes('/back/') ? 'scaleX(-1)' : undefined,
+                            ...getTeraStyle(pokemon),
+                        }}
+                    />
+                </span>
                 <Screens hazards={hazards} />
                 <Hazards hazards={hazards} />
                 {fainting && <span className="faint-poof" aria-hidden="true" />}

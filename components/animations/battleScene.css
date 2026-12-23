@@ -639,6 +639,10 @@
 }
 
 .scene-stage {
+  /* Linha de contato do chão (UX-14): centro vertical da sombra grounded
+     (bottom 1% + height 13%/2 = 7,5% da altura do sprite). Constante única
+     usada para descer o desenho até a sombra; espelha GROUND_CONTACT_LINE. */
+  --scene-ground-line: 7.5%;
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -961,24 +965,50 @@
    do sprite `object-fit: contain` — sem espaço visível entre desenho e sombra. */
 .scene-sprite--grounded::before {
   bottom: 1%;
+  /* Eixo da sombra no centro do pé medido (refletido no P1); 50% como fallback. */
+  left: var(--sprite-foot-x, 50%);
+  /* `left` posiciona a borda esquerda: desloca metade da largura para o CENTRO
+     da sombra ficar sobre o pé medido. */
+  transform: translateX(-50%);
   width: 72%;
   height: 13%;
   background: radial-gradient(ellipse, rgba(0, 0, 0, 0.5), transparent 70%);
 }
-/* Terrestres (UX-13): a BASE DO DESENHO encosta na sombra — não só a sombra
-   na base do contêiner. O sprite é um quadrado flex; com `object-fit: contain`
-   o desenho pode ficar centralizado com vazio embaixo. Ancorar o conteúdo em
-   `flex-end` joga esse vazio para cima e mantém os "pés" do desenho sobre a
-   sombra. Aéreos NÃO recebem esta regra: a leitura de altura depende do
-   espaço entre desenho e sombra. */
+/* Sem medição válida (pendente/falha/CORS) a sombra fica oculta: nunca mostrar
+   sombra desancorada. O sprite continua visível normalmente. */
+.scene-sprite--grounded[data-grounded-anchor="pending"]::before {
+  opacity: 0;
+}
+/* Terrestres (UX-13/UX-14): a BASE OPACA DO DESENHO encosta na sombra — não a
+   borda transparente do PNG. O sprite é um quadrado flex; com `object-fit:
+   contain` o padding transparente inferior varia por espécie. `align-items:
+   flex-end` fica como base, mas o alinhamento real vem das variáveis medidas
+   no runtime (`--sprite-base-from-bottom` e `--sprite-foot-x`): o desenho
+   desce exatamente (base opaca - linha de contato). Aéreos NÃO recebem estas
+   regras: a leitura de altura depende do espaço entre desenho e sombra. */
 .scene-sprite--grounded {
   align-items: flex-end;
 }
 @keyframes idle-respire {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.015); }
+  0%, 100% { scale: 1; }
+  50% { scale: 1.015; }
 }
-.scene-sprite--grounded .scene-sprite-img {
+/* Wrapper neutro (também nos aéreos, sem regras de geometria): concentra o
+   deslocamento e a respiração para a imagem manter o espelhamento P1 com
+   origem no centro — `transform-origin` não pode ser compartilhado com o
+   `scaleX(-1)` da imagem, senão o espelho desloca o desenho. */
+.scene-sprite-art {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+}
+.scene-sprite--grounded .scene-sprite-art {
+  /* Transborda a caixa transparente para baixo até a linha de contato; a base
+     opaca fica sobre o centro da sombra em qualquer tamanho de palco. */
+  translate: 0 calc(var(--sprite-base-from-bottom, var(--scene-ground-line)) - var(--scene-ground-line));
+  /* Respiração escala com origem no pé: não levanta a base durante o pulso. */
+  transform-origin: var(--sprite-foot-x, 50%) calc(100% - var(--sprite-base-from-bottom, var(--scene-ground-line)));
   animation: idle-respire 2.5s ease-in-out infinite;
 }
 /* Aéreos (UX-12): elevação atual preservada, sombra menor/difusa/deslocada
@@ -1539,6 +1569,7 @@
 .impact-effect--static .impact-crit-label { opacity: 1; }
 .scene-stage[data-motion="reduced"] .scene-damage-flash { animation: none !important; opacity: 0.55; }
 .scene-stage[data-motion="reduced"] .weather-layer * { animation: none !important; }
+.scene-stage[data-motion="reduced"] .scene-sprite--grounded .scene-sprite-art { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .scene-stage *,
