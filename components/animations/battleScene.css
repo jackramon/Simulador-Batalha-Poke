@@ -1157,12 +1157,28 @@
 
 .weather-cloud {
   position: absolute;
+  left: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.65);
-  filter: blur(14px);
+  background:
+    radial-gradient(ellipse at 50% 55%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.72) 50%, transparent 75%),
+    radial-gradient(ellipse at 32% 62%, rgba(255, 255, 255, 0.8), transparent 62%),
+    radial-gradient(ellipse at 68% 62%, rgba(255, 255, 255, 0.8), transparent 62%);
+  filter: blur(6px);
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: translate3d(var(--cloud-from, -30%), 0, 0);
 }
-.weather-cloud--a { top: 8%; left: 12%; width: 34%; height: 12%; }
-.weather-cloud--b { top: 14%; right: 8%; width: 28%; height: 10%; }
+.animate-clear-cloud { animation: clear-cloud-drift linear infinite; }
+/* Céu Limpo: a nuvem atravessa o palco inteiro da esquerda para a direita
+   com uma deriva vertical suave no ponto médio; fade nas bordas para ela
+   nascer e sair sem salto visível. */
+@keyframes clear-cloud-drift {
+  0% { transform: translate3d(var(--cloud-from, -30%), 0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate3d(var(--cloud-mid, 45%), var(--cloud-drift, 0%), 0); }
+  90% { opacity: 1; }
+  100% { transform: translate3d(var(--cloud-to, 110%), 0, 0); opacity: 0; }
+}
 .weather--static * { animation: none !important; }
 
 @keyframes sun-glow {
@@ -1833,6 +1849,9 @@
 /* Movimento reduzido: flocos e pedras ficam parados no alto da cena. */
 .scene-stage[data-motion="reduced"] .weather-snowflake { opacity: 0.55 !important; transform: translate3d(0, 40%, 0); }
 .scene-stage[data-motion="reduced"] .weather-hail-particle { opacity: 0.35 !important; transform: translate3d(0, 45%, 0); }
+/* Movimento reduzido: nuvens do Céu Limpo param espalhadas pelo céu. */
+.weather--static .weather-cloud { transform: translate3d(var(--cloud-touch, 10%), 0, 0); }
+.scene-stage[data-motion="reduced"] .weather-cloud { transform: translate3d(var(--cloud-touch, 10%), 0, 0); }
 .scene-stage[data-motion="reduced"] .scene-sprite--grounded .scene-sprite-art { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
