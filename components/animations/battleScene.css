@@ -6,10 +6,31 @@
    ============================================================ */
 
 /* ---------- Cenário / clima (animações ambientes) ---------- */
-@keyframes rain-fall { 0% { background-position: 0px 0px; } 100% { background-position: 100px 400px; } }
-@keyframes rain-fall-slow { 0% { background-position: 0px 0px; } 100% { background-position: 50px 400px; } }
-.animate-rain-fast { animation: rain-fall 0.8s linear infinite; }
-.animate-rain-slow { animation: rain-fall-slow 2.0s linear infinite; }
+/* Chuva de tempestade: gotas individuais caindo e relâmpagos só em CSS */
+@keyframes storm-drop-fall {
+  0% { transform: translate3d(0, -20%, 0); opacity: 0; }
+  8% { opacity: var(--drop-peak, 1); }
+  88% { opacity: var(--drop-peak, 1); }
+  100% { transform: translate3d(var(--drop-drift, -8px), 1100%, 0); opacity: 0; }
+}
+@keyframes storm-cloud-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3.5%, 1.5%, 0) scale(1.06); }
+}
+@keyframes storm-lightning-flash {
+  0%, 91%, 100% { opacity: 0; }
+  92% { opacity: 0.95; }
+  93.5% { opacity: 0.15; }
+  95% { opacity: 0.85; }
+  97% { opacity: 0; }
+}
+@keyframes storm-sky-pulse {
+  0%, 90%, 100% { opacity: 0; }
+  92% { opacity: 0.35; }
+  94% { opacity: 0; }
+}
+.animate-storm-cloud { animation: storm-cloud-drift 18s ease-in-out infinite; }
+.animate-storm-cloud-slow { animation: storm-cloud-drift 26s ease-in-out infinite reverse; }
 
 @keyframes snow { 0% { background-position: 0 0; } 100% { background-position: 20px 100%; } }
 .animate-snow { animation: snow 1.5s linear infinite; }
@@ -825,28 +846,42 @@
 }
 .scene-stage[data-scene-active="true"] .weather-layer { opacity: 0.4; }
 
+.weather-storm-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.55) 0%, rgba(30, 41, 59, 0.25) 45%, transparent 75%);
+}
 .weather-cloud-band {
   position: absolute;
-  top: -12%;
+  top: -14%;
   left: -10%;
   width: 120%;
-  height: 38%;
+  height: 46%;
   background:
-    radial-gradient(ellipse at 30% 60%, rgba(15, 23, 42, 0.85), transparent 64%),
-    radial-gradient(ellipse at 70% 50%, rgba(30, 41, 59, 0.8), transparent 60%);
-  filter: blur(10px);
-  opacity: 0.9;
+    radial-gradient(ellipse at 25% 62%, rgba(15, 23, 42, 0.9), transparent 62%),
+    radial-gradient(ellipse at 58% 52%, rgba(30, 41, 59, 0.85), transparent 60%),
+    radial-gradient(ellipse at 85% 64%, rgba(15, 23, 42, 0.85), transparent 58%);
+  filter: blur(12px);
+  opacity: 0.95;
 }
-.weather-rain-field {
+.weather-storm-clouds {
   position: absolute;
-  top: -60%;
-  left: -30%;
-  width: 160%;
-  height: 220%;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 42%;
 }
-.weather-rain-field--slow { opacity: 0.35; transform: rotate(18deg); }
-.weather-rain-field--fast { opacity: 0.55; transform: rotate(24deg); }
-.weather-rain-sheet { width: 100%; height: 100%; }
+.weather-storm-cloud {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 45% 55%, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.75) 55%, transparent 72%);
+  filter: blur(8px);
+  will-change: transform;
+}
+.weather-storm-cloud--a { top: -6%; left: -8%; width: 42%; height: 58%; }
+.weather-storm-cloud--b { top: -10%; left: 34%; width: 40%; height: 52%; }
+.weather-storm-cloud--c { top: -2%; left: 66%; width: 44%; height: 60%; }
+.weather-storm-cloud--d { top: 14%; left: 14%; width: 34%; height: 40%; opacity: 0.75; }
 .weather-rain-sheen {
   position: absolute;
   left: 0;
@@ -855,6 +890,62 @@
   height: 22%;
   background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.22));
   mix-blend-mode: screen;
+}
+
+/* ---------- Primeiro plano da chuva: gotas e relâmpagos à frente dos Pokémon ---------- */
+/* Vive na camada de efeitos (z-index 5): acima dos sprites (3), abaixo da HUD (6) e
+   dos controles (7). Só CSS — nenhum timer, nenhum sorteio em tempo real. */
+.weather-foreground {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 350ms ease;
+}
+.scene-stage[data-scene-active="true"] .weather-foreground { opacity: 0.45; }
+
+.weather-drop {
+  position: absolute;
+  top: -6%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0) 0%, rgba(191, 219, 254, 0.85) 55%, rgba(147, 197, 253, 0.35) 100%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation-name: storm-drop-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.weather-lightning {
+  position: absolute;
+  top: 2%;
+  width: clamp(34px, 5.5%, 58px);
+  aspect-ratio: 60 / 160;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: top center;
+  filter: drop-shadow(0 0 6px rgba(191, 219, 254, 0.85));
+  animation-name: storm-lightning-flash;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+.weather-lightning-bolt {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #f8fafc;
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.weather-storm-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(191, 219, 254, 0.55), transparent 62%);
+  opacity: 0;
+  pointer-events: none;
+  animation: storm-sky-pulse 9s ease-out infinite;
 }
 
 .weather-sun-glow {
@@ -1569,6 +1660,9 @@
 .impact-effect--static .impact-crit-label { opacity: 1; }
 .scene-stage[data-motion="reduced"] .scene-damage-flash { animation: none !important; opacity: 0.55; }
 .scene-stage[data-motion="reduced"] .weather-layer * { animation: none !important; }
+.scene-stage[data-motion="reduced"] .weather-foreground * { animation: none !important; }
+.scene-stage[data-motion="reduced"] .weather-drop { opacity: 0.18 !important; transform: translate3d(0, 55%, 0); }
+.scene-stage[data-motion="reduced"] .weather-lightning { opacity: 0; }
 .scene-stage[data-motion="reduced"] .scene-sprite--grounded .scene-sprite-art { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {

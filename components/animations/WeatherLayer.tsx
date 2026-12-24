@@ -7,19 +7,6 @@ export interface WeatherLayerProps {
     reducedMotion: boolean;
 }
 
-const RAIN_STYLE: React.CSSProperties = {
-    backgroundImage: `linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)`,
-    backgroundSize: '20px 30px, 30px 20px',
-    backgroundRepeat: 'repeat',
-};
-
-const RAIN_FAST_STYLE: React.CSSProperties = {
-    backgroundImage: `linear-gradient(90deg, rgba(255,255,255,0.8) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,0.7) 2px, transparent 2px)`,
-    backgroundSize: '40px 60px, 50px 50px',
-    backgroundRepeat: 'repeat',
-    filter: 'drop-shadow(0 0 1px rgba(255,255,255,0.4))',
-};
-
 const SAND_STYLE: React.CSSProperties = {
     backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\' opacity=\'0.5\'/%3E%3C/svg%3E")',
     backgroundSize: '200px 200px',
@@ -35,14 +22,17 @@ export const WeatherLayer: React.FC<WeatherLayerProps> = ({ weather, isMaximized
 
     switch (weather) {
         case 'rain':
+            // Chuva de tempestade: as nuvens escuras ficam no céu (atrás dos Pokémon); as
+            // gotas e os relâmpagos vivem em WeatherForeground, à frente dos sprites.
             return (
                 <div className={`weather-layer weather-rain ${motionClass}`} aria-hidden="true">
+                    <div className="weather-storm-sky" />
                     <div className="weather-cloud-band" />
-                    <div className="weather-rain-field weather-rain-field--slow">
-                        <div className={`weather-rain-sheet ${reducedMotion ? '' : 'animate-rain-slow'}`} style={RAIN_STYLE} />
-                    </div>
-                    <div className="weather-rain-field weather-rain-field--fast">
-                        <div className={`weather-rain-sheet ${reducedMotion ? '' : 'animate-rain-fast'}`} style={RAIN_FAST_STYLE} />
+                    <div className="weather-storm-clouds">
+                        <div className={`weather-storm-cloud weather-storm-cloud--a ${reducedMotion ? '' : 'animate-storm-cloud'}`} />
+                        <div className={`weather-storm-cloud weather-storm-cloud--b ${reducedMotion ? '' : 'animate-storm-cloud-slow'}`} />
+                        <div className={`weather-storm-cloud weather-storm-cloud--c ${reducedMotion ? '' : 'animate-storm-cloud'}`} />
+                        <div className={`weather-storm-cloud weather-storm-cloud--d ${reducedMotion ? '' : 'animate-storm-cloud-slow'}`} />
                     </div>
                     <div className="weather-rain-sheen" />
                 </div>

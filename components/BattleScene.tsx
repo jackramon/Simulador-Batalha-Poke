@@ -18,6 +18,7 @@ import { usePokemonTransition, PokeballThrow } from './animations/SwitchTransiti
 import { useFaintSequence } from './animations/FaintTransition';
 import { useStatChangeMonitor } from './animations/sceneHooks';
 import { WeatherLayer } from './animations/WeatherLayer';
+import { WeatherForeground } from './animations/WeatherForeground';
 import { BattleHud } from './animations/BattleHud';
 import { AttackEffect } from './animations/AttackEffect';
 import { ImpactEffect } from './animations/ImpactEffect';
@@ -329,6 +330,8 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
 
                 {/* 4. Efeitos */}
                 <div data-scene-layer="effects" className="scene-layer scene-effects-layer" aria-hidden="true">
+                    {/* Chuva de tempestade (gotas e relâmpagos) à frente dos Pokémon e atrás da HUD/controles */}
+                    <WeatherForeground weather={weather} reducedMotion={reducedMotion} />
                     {transP2.phase === 'throwing' && <PokeballThrow side="p2" reducedMotion={reducedMotion} />}
                     {transP1.phase === 'throwing' && <PokeballThrow side="p1" reducedMotion={reducedMotion} />}
 
