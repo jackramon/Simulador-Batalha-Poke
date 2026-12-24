@@ -37,6 +37,8 @@ interface BattleSceneProps {
     p1: Pokemon | null;
     p2: Pokemon | null;
     weather: string;
+    /** Turnos restantes do clima: posiciona o sol (só apresentação; opcional para compatibilidade). */
+    weatherTurns?: number;
     terrain: string;
     animationState: BattleAnimationState | null;
     isMaximized: boolean;
@@ -86,6 +88,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
     p1,
     p2,
     weather,
+    weatherTurns,
     terrain,
     animationState,
     isMaximized,
@@ -304,6 +307,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                 data-battle-scene=""
                 data-maximized={isMaximized ? 'true' : 'false'}
                 data-weather={weather}
+                data-weather-turns={weatherTurns}
                 data-terrain={terrain}
                 data-motion={reducedMotion ? 'reduced' : 'full'}
                 data-scene-active={animationState ? 'true' : 'false'}
@@ -313,7 +317,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                     <div className="scene-sky" />
                     <div className="scene-horizon" />
                     <div className="scene-hills" />
-                    <WeatherLayer weather={weather} isMaximized={isMaximized} reducedMotion={reducedMotion} />
+                    <WeatherLayer weather={weather} isMaximized={isMaximized} reducedMotion={reducedMotion} weatherTurns={weatherTurns} />
                 </div>
 
                 {/* 2. Chão */}

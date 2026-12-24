@@ -1,10 +1,13 @@
 import React from 'react';
+import { getSunPosition } from './battleSceneStyles';
 
 export interface WeatherLayerProps {
     weather: string;
     isMaximized: boolean;
     /** Movimento reduzido: os efeitos ambientes ficam estáticos (sem keyframes). */
     reducedMotion: boolean;
+    /** Turnos restantes do clima: posiciona o sol na travessia (só apresentação). */
+    weatherTurns?: number;
 }
 
 const SAND_STYLE: React.CSSProperties = {
@@ -17,7 +20,7 @@ const SAND_STYLE: React.CSSProperties = {
  * areia) sem cobrir sprites ou competir com ataques (a cena reduz a opacidade
  * ambiente durante animações). Decorativa: `aria-hidden` e pointer-events none.
  */
-export const WeatherLayer: React.FC<WeatherLayerProps> = ({ weather, isMaximized, reducedMotion }) => {
+export const WeatherLayer: React.FC<WeatherLayerProps> = ({ weather, isMaximized, reducedMotion, weatherTurns }) => {
     const motionClass = reducedMotion ? 'weather--static' : '';
 
     switch (weather) {
@@ -37,14 +40,31 @@ export const WeatherLayer: React.FC<WeatherLayerProps> = ({ weather, isMaximized
                     <div className="weather-rain-sheen" />
                 </div>
             );
-        case 'sun':
+        case 'sun': {
+            // Sol Forte: o disco atravessa o céu conforme os turnos restantes
+            // caem (nasce à direita, se põe à esquerda); raios finos giram ao
+            // redor dele e o céu azul clareia perto da sua posição atual.
+            const sun = getSunPosition(weatherTurns);
+            const sunStyle = {
+                '--sun-x': `${sun.centerX}%`,
+                '--sun-y': `${sun.centerY}%`,
+            } as React.CSSProperties;
             return (
-                <div className={`weather-layer weather-sun ${motionClass}`} aria-hidden="true">
-                    <div className={`weather-sun-glow ${reducedMotion ? '' : 'animate-pulse-slow'}`} />
-                    <div className="weather-sun-disc" />
-                    <div className="weather-sun-rays" />
+                <div className={`weather-layer weather-sun ${motionClass}`} aria-hidden="true" style={sunStyle}>
+                    <div className="weather-sun-sky" />
+                    <div
+                        className="weather-sun-carrier"
+                        data-sun-remaining={sun.remaining}
+                        data-sun-stage={sun.stage}
+                        style={{ left: `${sun.centerX}%`, top: `${sun.centerY}%` }}
+                    >
+                        <div className={`weather-sun-glow ${reducedMotion ? '' : 'animate-pulse-slow'}`} />
+                        <div className={`weather-sun-rays ${reducedMotion ? '' : 'animate-sun-rays'}`} />
+                        <div className="weather-sun-disc" />
+                    </div>
                 </div>
             );
+        }
         case 'sand':
             return (
                 <div className={`weather-layer weather-sand ${motionClass}`} aria-hidden="true">

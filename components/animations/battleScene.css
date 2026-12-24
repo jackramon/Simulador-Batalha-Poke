@@ -754,7 +754,7 @@
 }
 
 .scene-stage[data-weather="sun"] .scene-sky {
-  background: linear-gradient(180deg, #f97316 0%, #fbbf24 36%, #fde68a 58%, #fef3c7 80%);
+  background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 38%, #e0f2fe 62%, #f8fafc 84%);
 }
 .scene-stage[data-weather="sun"] .scene-horizon {
   background:
@@ -948,32 +948,57 @@
   animation: storm-sky-pulse 9s ease-out infinite;
 }
 
+/* Céu do Sol Forte: azul bem claro que clareia ainda mais perto do sol
+   (--sun-x/--sun-y vêm do WeatherLayer) e escurece levemente ao longe —
+   sem voltar ao laranja, já que a luz forte ilumina tudo ao redor. */
+.weather-sun-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at var(--sun-x, 50%) var(--sun-y, 16%), rgba(255, 255, 255, 0.55) 0%, rgba(186, 230, 253, 0.28) 34%, transparent 68%),
+    linear-gradient(180deg, rgba(56, 189, 248, 0.18) 0%, rgba(125, 211, 252, 0.1) 45%, transparent 78%);
+}
+
+/* Portador do sol: disco, brilho e raios viajam juntos pela travessia.
+   left/top são percentuais do palco (veem do weatherTurns, via WeatherLayer). */
+.weather-sun-carrier {
+  position: absolute;
+  width: 15%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  transition: left 900ms ease, top 900ms ease;
+}
+.scene-stage[data-motion="reduced"] .weather-sun-carrier { transition: none; }
+
 .weather-sun-glow {
   position: absolute;
-  top: -18%;
-  left: -8%;
-  width: 48%;
-  aspect-ratio: 1;
-  background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(251, 191, 36, 0.6) 30%, transparent 68%);
+  inset: -160%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(251, 191, 36, 0.55) 32%, transparent 68%);
   filter: blur(6px);
   opacity: 0.85;
 }
 .weather-sun-glow.animate-pulse-slow { animation: sun-glow 4s ease-in-out infinite; }
+
+/* Raios finos ao redor do próprio disco (centro em 50% 50%): a faixa
+   radial recorta o anel fora do disco; o giro dá a impressão de luz forte. */
+.weather-sun-rays {
+  position: absolute;
+  inset: -42%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(254, 240, 138, 0.5) 0 2deg, transparent 2deg 12deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 30%, #000 34% 62%, transparent 68%);
+  mask-image: radial-gradient(circle, transparent 0 30%, #000 34% 62%, transparent 68%);
+  opacity: 0.8;
+}
+.animate-sun-rays { animation: sun-rays-spin 24s linear infinite; }
 .weather-sun-disc {
   position: absolute;
-  top: 4%;
-  left: 3%;
-  width: 14%;
-  aspect-ratio: 1;
+  inset: 12%;
+  z-index: 2;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 40%, #ffffff 0%, #fef08a 45%, #fbbf24 100%);
   box-shadow: 0 0 26px rgba(253, 224, 71, 0.9);
-}
-.weather-sun-rays {
-  position: absolute;
-  inset: -20%;
-  background: repeating-conic-gradient(from 0deg at 11% 12%, rgba(254, 240, 138, 0.12) 0 6deg, transparent 6deg 18deg);
-  opacity: 0.7;
 }
 
 .weather-sand-haze {
@@ -1027,6 +1052,10 @@
 @keyframes sun-glow {
   0%, 100% { opacity: 0.72; }
   50% { opacity: 1; }
+}
+@keyframes sun-rays-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* ---------- Sprites e sombras ---------- */

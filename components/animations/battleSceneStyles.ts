@@ -46,3 +46,35 @@ export const SPRITE_ANCHORS = {
     p1: { left: '26%', top: '64%' },
     p2: { left: '74%', top: '36%' },
 } as const;
+
+export interface SunPosition {
+    /** Turnos restantes do clima, limitados à janela da travessia (1–5). */
+    remaining: number;
+    /** Etapa da travessia: 1 (nasce à direita) a 5 (se põe à esquerda). */
+    stage: number;
+    centerX: number;
+    centerY: number;
+}
+
+const SUN_TRACK: ReadonlyArray<{ stage: number; centerX: number; centerY: number }> = [
+    { stage: 1, centerX: 88, centerY: 14 },
+    { stage: 2, centerX: 72, centerY: 20 },
+    { stage: 3, centerX: 56, centerY: 22 },
+    { stage: 4, centerX: 40, centerY: 20 },
+    { stage: 5, centerX: 24, centerY: 14 },
+];
+
+/**
+ * Trajetória do Sol Forte: o contador de turnos restantes do clima
+ * (weatherTurns) vai de 5 a 1 ao longo da batalha; o sol nasce no canto
+ * superior direito na primeira etapa e se põe no canto superior esquerdo na
+ * última. Valores acima de 5 (Rocha de Calor, 8 turnos) ficam na primeira
+ * posição; ausentes/inválidos caem na última, como os consumidores antigos.
+ * Função pura de apresentação — nenhum valor entra no motor ou no replay.
+ */
+export const getSunPosition = (weatherTurns?: number): SunPosition => {
+    const finite = typeof weatherTurns === 'number' && Number.isFinite(weatherTurns) ? weatherTurns : 1;
+    const remaining = Math.min(5, Math.max(1, Math.round(finite)));
+    const point = SUN_TRACK[5 - remaining];
+    return { remaining, stage: point.stage, centerX: point.centerX, centerY: point.centerY };
+};

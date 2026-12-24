@@ -725,6 +725,7 @@ export default function App() {
                                 p1={state.currentPokemon1}
                                 p2={state.currentPokemon2}
                                 weather={state.weather}
+                                weatherTurns={state.weatherTurns}
                                 terrain={state.terrain}
                                 animationState={animationState}
                                 isMaximized={isSceneMaximized}
@@ -758,6 +759,7 @@ export default function App() {
                                 p1={state.currentPokemon1}
                                 p2={state.currentPokemon2}
                                 weather={state.weather}
+                                weatherTurns={state.weatherTurns}
                                 terrain={state.terrain}
                                 animationState={animationState}
                                 isMaximized={isSceneMaximized}
@@ -901,7 +903,7 @@ export default function App() {
                                                               move={move} 
                                                               user={currentActive!} 
                                                               target={currentTarget} 
-                                                              weather={state.weather} 
+                                                              weather={state.weather}
                                                               terrain={state.terrain}
                                                               gravity={state.gravity}
                                                               onSelect={() => handlePlayerAction(currentPlayer, 'move', move)} 
