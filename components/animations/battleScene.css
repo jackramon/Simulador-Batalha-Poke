@@ -708,7 +708,7 @@
 }
 
 .scene-scenery { z-index: 1; overflow: hidden; }
-.scene-ground { z-index: 2; }
+.scene-ground { z-index: 2; overflow: hidden; }
 .scene-pokemon-layer { z-index: 3; }
 .scene-effects-layer { z-index: 5; }
 .scene-hud-layer { z-index: 6; }
@@ -840,10 +840,9 @@
   transition: background 700ms ease;
 }
 .scene-stage[data-terrain="electric"] .scene-ground-surface {
-  background:
-    repeating-linear-gradient(90deg, rgba(120, 53, 15, 0.18) 0 1px, transparent 1px 34px),
-    repeating-linear-gradient(0deg, rgba(120, 53, 15, 0.14) 0 1px, transparent 1px 26px),
-    linear-gradient(180deg, #fde047 0%, #facc15 34%, #a16207 100%);
+  /* O quadriculado amarelo saiu daqui: as linhas vivem agora no plano
+     inclinado (.electric-terrain-plane), com profundidade 3D. */
+  background: linear-gradient(180deg, #fde047 0%, #facc15 34%, #a16207 100%);
 }
 .scene-stage[data-terrain="grassy"] .scene-ground-surface {
   background:
@@ -860,6 +859,86 @@
   background:
     repeating-radial-gradient(circle at 50% 120%, transparent 0 34px, rgba(255, 255, 255, 0.09) 35px 37px, transparent 38px 40px),
     linear-gradient(180deg, #4338ca 0%, #6d28d9 42%, #3b0764 100%);
+}
+
+/* ---------- Campo Elétrico: grade em perspectiva + arcos voltaicos ----------
+   O quadriculado amarelo sai do fundo do chão e vira um plano inclinado
+   (perspective + rotateX) com ponto de fuga no horizonte; os arcos crepitam
+   e se deslocam pelo campo em CSS puro (specs determinísticas em
+   ElectricTerrainField.tsx). Só apresentação. */
+.electric-terrain-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.electric-terrain-perspective {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  top: 55%;
+  bottom: -30%;
+  perspective: 260px;
+  perspective-origin: 50% 0%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.electric-terrain-perspective--tilted {
+  /* Ponto de fuga exatamente no horizonte (topo do contêiner = linha em que
+     o chão encontra o céu): as linhas convergem para lá. */
+  perspective-origin: 50% 0%;
+}
+.electric-terrain-plane {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: -140%;
+  bottom: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(120, 53, 15, 0.18) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(0deg, rgba(120, 53, 15, 0.14) 0 1px, transparent 1px 26px);
+  /* A borda distante dissolve no horizonte em vez de terminar em corte. */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.4) 5%, #000 14%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.4) 5%, #000 14%);
+  transform: rotateX(62deg);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  animation: electric-grid-slide 2.4s linear infinite;
+}
+/* Energia correndo pela grade: as linhas deslizam um ciclo completo e voltam. */
+@keyframes electric-grid-slide {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 34px 26px, 34px 26px; }
+}
+
+.electric-terrain-arc {
+  position: absolute;
+  width: clamp(14px, 4cqw, 34px);
+  height: auto;
+  aspect-ratio: 40 / 24;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px rgba(253, 224, 71, 0.9)) drop-shadow(0 0 7px rgba(250, 204, 21, 0.55));
+}
+.animate-electric-arc {
+  animation: electric-arc-crackle var(--arc-duration, 2s) linear infinite;
+}
+.electric-terrain-arc svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fef9c3;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Arco voltaico: estouro de brilho, deslize pelo campo e sumiço — em CSS puro. */
+@keyframes electric-arc-crackle {
+  0% { opacity: 0.12; transform: translate3d(0, 0, 0) scale(0.82); }
+  14% { opacity: 1; transform: translate3d(calc(var(--arc-travel-x, 0px) * 0.16), calc(var(--arc-travel-y, 0px) * 0.16), 0) scale(1.06); }
+  38% { opacity: 0.34; transform: translate3d(calc(var(--arc-travel-x, 0px) * 0.44), calc(var(--arc-travel-y, 0px) * 0.44), 0) scale(0.94); }
+  62% { opacity: 1; transform: translate3d(calc(var(--arc-travel-x, 0px) * 0.7), calc(var(--arc-travel-y, 0px) * 0.7), 0) scale(1.02); }
+  84% { opacity: 0.45; transform: translate3d(calc(var(--arc-travel-x, 0px) * 0.9), calc(var(--arc-travel-y, 0px) * 0.9), 0) scale(0.97); }
+  100% { opacity: 0; transform: translate3d(var(--arc-travel-x, 0px), var(--arc-travel-y, 0px), 0) scale(0.88); }
 }
 
 /* Plataformas removidas: a sombra do próprio sprite acompanha a animação. */
@@ -1852,6 +1931,10 @@
 /* Movimento reduzido: nuvens do Céu Limpo param espalhadas pelo céu. */
 .weather--static .weather-cloud { transform: translate3d(var(--cloud-touch, 10%), 0, 0); }
 .scene-stage[data-motion="reduced"] .weather-cloud { transform: translate3d(var(--cloud-touch, 10%), 0, 0); }
+/* Movimento reduzido do Campo Elétrico: a grade inclinada fica parada (a
+   inclinação é geometria, não movimento) e os arcos não crepitam. */
+.electric-terrain-field--static .electric-terrain-plane { animation: none; }
+.scene-stage[data-motion="reduced"] .electric-terrain-plane { animation: none; }
 .scene-stage[data-motion="reduced"] .scene-sprite--grounded .scene-sprite-art { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
