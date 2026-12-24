@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { handleWeatherDamage } from '../../services/engine/handlers/moves/weather_damage';
 import { calculateStat } from '../../services/engine/handlers/statCalculator';
 import { triggerSnowWarning } from '../../services/engine/handlers/abilities/snow_warning';
+import { applyEntryWeather } from '../../services/engine/handlers/abilities/entry';
+import { performSwitch } from '../../services/engine/switching';
 import { handleIceBody } from '../../services/engine/handlers/abilities/ice_body';
 import { handleSnowscape } from '../../services/engine/handlers/moves/snowscape';
 import { handleFieldMove, handleScreens } from '../../services/engine/handlers/effects/fieldEffects';
@@ -80,5 +82,41 @@ describe('4.1.1 Snow não causa dano e o Hail legado permanece separado', () => 
     expect(isSnowyWeather('snow')).toBe(true);
     expect(isSnowyWeather('hail')).toBe(true);
     expect(isSnowyWeather('sand')).toBe(false);
+  });
+
+  // Hotfix pós-rodada: o clima de entrada só era aplicado ao estado na troca
+  // (`performSwitch`); no início da batalha e no replay inicial o retorno de
+  // `handleEntryAbilities` era descartado e a habilidade só gerava o log.
+  // `applyEntryWeather` é a fonte única da regra (5 turnos, 8 com a pedra).
+  it('applyEntryWeather aplica o clima de entrada com 5 turnos (8 com Icy Rock) e respeita weatherEnabled', () => {
+    const state = createBattleState([createPokemon({ id: 1 })], [createPokemon({ id: 2 })]);
+
+    applyEntryWeather(state, 'snow', true, undefined);
+    expect(state.weather).toBe('snow');
+    expect(state.weatherTurns).toBe(5);
+
+    applyEntryWeather(state, 'hail', true, 'icy-rock');
+    expect(state.weather).toBe('hail');
+    expect(state.weatherTurns).toBe(8);
+
+    applyEntryWeather(state, 'rain', false, 'damp-rock');
+    expect(state.weather).toBe('hail');
+
+    applyEntryWeather(state, undefined, true, undefined);
+    expect(state.weather).toBe('hail');
+  });
+
+  it('troca para Pokémon com Alerta de Neve mantém o clima de entrada no estado', () => {
+    const state = createBattleState(
+      [createPokemon({ id: 1, ability: 'blaze' })],
+      [createPokemon({ id: 2 })],
+    );
+    const banco = createPokemon({ id: 3, ability: 'snow-warning', types: ['ice', 'grass'] });
+    state.team1 = [...state.team1, banco];
+
+    const { newState } = performSwitch(state, banco, 1, true);
+
+    expect(newState.weather).toBe('snow');
+    expect(newState.weatherTurns).toBe(5);
   });
 });

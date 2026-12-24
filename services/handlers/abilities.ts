@@ -24,6 +24,9 @@ import * as CottonDown from '../engine/handlers/abilities/cotton_down';
 import * as Rattled from '../engine/handlers/abilities/rattled';
 import * as ColorChange from '../engine/handlers/abilities/color_change';
 
+/** Aplica o clima de entrada via a regra única de `weatherTurns` (5 ou 8 com pedra). */
+export const applyEntryWeather = EntryAbilities.applyEntryWeather;
+
 export const handleEntryAbilities = (
     pokemon: Pokemon, 
     opponent: Pokemon | null, 

@@ -7,7 +7,6 @@ import * as ZeroToHero from './handlers/abilities/zero_to_hero';
 import * as JawLock from './handlers/moves/jawLock';
 import * as Hazards from './handlers/hazards';
 import { acquireBattleDraft, rehydratePokemon, releaseBattleDraft } from './stateTransactions';
-import { isSnowyWeather } from './mechanics/weather';
 import { BattlePRNG } from '../../utils/prng';
 
 export function performSwitch(
@@ -153,15 +152,8 @@ function performSwitchDraft(
       const opponent = playerNum === 1 ? state.currentPokemon2 : state.currentPokemon1;
       
       const effectRes = Effects.handleEntryAbilities(newPokemon, opponent, weatherEnabled, logs, state, lastPokemonSnapshot, prng);
-      
-      if (effectRes.weather && weatherEnabled) {
-        state.weather = effectRes.weather;
-        state.weatherTurns = 5;
-        if (newPokemon.heldItem === 'heat-rock' && state.weather === 'sun') state.weatherTurns = 8;
-        if (newPokemon.heldItem === 'damp-rock' && state.weather === 'rain') state.weatherTurns = 8;
-        if (newPokemon.heldItem === 'smooth-rock' && state.weather === 'sand') state.weatherTurns = 8;
-        if (newPokemon.heldItem === 'icy-rock' && isSnowyWeather(state.weather)) state.weatherTurns = 8;
-      }
+
+      Effects.applyEntryWeather(state, effectRes.weather, weatherEnabled, newPokemon.heldItem);
   }
 
   return { newState: state, logs };

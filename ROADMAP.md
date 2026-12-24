@@ -8,7 +8,7 @@
 - Mantenha `PROJECT_CONTEXT.md` atualizado a cada alteração.
 - Para economizar tokens: inspecione somente os arquivos da tarefa e suas dependências diretas, reutilize a baseline registrada, use testes focados durante a iteração e rode a suíte completa na validação final. Não refaça auditorias globais já concluídas.
 
-**Próximo item:** roadmap concluído; novas correções entram como hotfix (última: Neve e Granizo na cena de batalha — flocos de neve calmos caindo com balanço e pedras de gelo variadas em queda de chuva sobre céu tempestuoso, só apresentação e determinístico).
+**Próximo item:** roadmap concluído; novas correções entram como hotfix (última: clima de entrada aplicado no início da batalha/replay/Mega e queda de neve/granizo atravessando o palco até o solo — `applyEntryWeather` como fonte única e keyframes por `top` em % do palco).
 
 ## Etapa 0 — Restaurar uma baseline confiável
 

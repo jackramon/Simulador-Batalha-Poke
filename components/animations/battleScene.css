@@ -8,21 +8,21 @@
 /* ---------- Cenário / clima (animações ambientes) ---------- */
 /* Chuva de tempestade: gotas individuais caindo e relâmpagos só em CSS */
 @keyframes storm-drop-fall {
-  0% { transform: translate3d(0, -20%, 0); opacity: 0; }
+  0% { top: -6%; transform: translate3d(0, 0, 0); opacity: 0; }
   8% { opacity: var(--drop-peak, 1); }
   88% { opacity: var(--drop-peak, 1); }
-  100% { transform: translate3d(var(--drop-drift, -8px), 1100%, 0); opacity: 0; }
+  100% { top: 106%; transform: translate3d(var(--drop-drift, -8px), 0, 0); opacity: 0; }
 }
 /* Floco de neve: queda calma e longa em relação à própria altura, com
    balanço lateral (var(--flake-sway)) e rotação lenta (var(--flake-spin)). */
 @keyframes snowflake-drift {
-  0% { transform: translate3d(0, -20%, 0) rotate(0deg); opacity: 0; }
+  0% { top: -6%; transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
   6% { opacity: var(--flake-opacity, 0.85); }
-  25% { transform: translate3d(calc(var(--flake-sway, 14px) * -1), 280%, 0) rotate(calc(var(--flake-spin, 160deg) * 0.25)); }
-  50% { transform: translate3d(var(--flake-sway, 14px), 560%, 0) rotate(calc(var(--flake-spin, 160deg) * 0.5)); }
-  75% { transform: translate3d(calc(var(--flake-sway, 14px) * -0.6), 840%, 0) rotate(calc(var(--flake-spin, 160deg) * 0.75)); }
+  25% { top: 24%; transform: translate3d(calc(var(--flake-sway, 14px) * -1), 0, 0) rotate(calc(var(--flake-spin, 160deg) * 0.25)); }
+  50% { top: 52%; transform: translate3d(var(--flake-sway, 14px), 0, 0) rotate(calc(var(--flake-spin, 160deg) * 0.5)); }
+  75% { top: 80%; transform: translate3d(calc(var(--flake-sway, 14px) * -0.6), 0, 0) rotate(calc(var(--flake-spin, 160deg) * 0.75)); }
   94% { opacity: var(--flake-opacity, 0.85); }
-  100% { transform: translate3d(0, 1120%, 0) rotate(var(--flake-spin, 160deg)); opacity: 0; }
+  100% { top: 106%; transform: translate3d(0, 0, 0) rotate(var(--flake-spin, 160deg)); opacity: 0; }
 }
 @keyframes storm-cloud-drift {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }

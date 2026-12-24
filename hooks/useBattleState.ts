@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useRef } from 'react';
-import { BattleState, BattleConfig, Pokemon, PlayerInventory, BattleReplay, BattleReplayEvent } from '../types';
+import { BattleState, BattleConfig, Pokemon, PlayerInventory, BattleReplay, BattleReplayEvent, LogEntry } from '../types';
 import { fetchTeam, clearApiCache, fetchRawPokemonData } from '../services/api';
 import { ITEMS_DATA } from '../data/items';
 import { getMegaStonesForPokemon } from '../data/items/megaStones';
@@ -441,9 +441,11 @@ export const useBattleState = () => {
       };
       setCurrentReplay(createBattleReplay(initialState, config, seed));
       
-      const entryLogs: any[] = [];
-      Effects.handleEntryAbilities(p1, p2, config.weatherEnabled, entryLogs, initialState);
-      Effects.handleEntryAbilities(p2, p1, config.weatherEnabled, entryLogs, initialState);
+      const entryLogs: LogEntry[] = [];
+      const res1 = Effects.handleEntryAbilities(p1, p2, config.weatherEnabled, entryLogs, initialState);
+      Effects.applyEntryWeather(initialState, res1.weather, config.weatherEnabled, p1.heldItem);
+      const res2 = Effects.handleEntryAbilities(p2, p1, config.weatherEnabled, entryLogs, initialState);
+      Effects.applyEntryWeather(initialState, res2.weather, config.weatherEnabled, p2.heldItem);
       initialState.logs = [...initialState.logs, ...entryLogs];
       if (battleSession.isCurrent(sessionId)) setState(initialState);
       // Arma o sinal de primeiro envio ANTES de montar a cena (UX-13): o

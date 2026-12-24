@@ -68,8 +68,31 @@ import * as GuardDog from './guard_dog';
 import * as TeraformZero from './teraform_zero';
 import * as DesolateLand from './desolate_land';
 
+/**
+ * Aplica ao estado o clima retornado por uma habilidade de entrada.
+ * Fonte única da regra `weatherTurns` (5 turnos, ou 8 com a pedra
+ * correspondente): a troca em `performSwitch`, o início da batalha e o
+ * replay inicial devem terminar com o mesmo clima e a mesma duração.
+ * Sem alteração de clima — ou com o clima desativado na configuração — o
+ * estado fica intocado.
+ */
+export function applyEntryWeather(
+    state: BattleState,
+    weather: BattleState['weather'] | undefined,
+    weatherEnabled: boolean,
+    heldItem: string | undefined,
+) {
+    if (!weather || weather === 'none' || !weatherEnabled) return;
+    state.weather = weather;
+    state.weatherTurns = 5;
+    if (heldItem === 'heat-rock' && weather === 'sun') state.weatherTurns = 8;
+    if (heldItem === 'damp-rock' && weather === 'rain') state.weatherTurns = 8;
+    if (heldItem === 'smooth-rock' && weather === 'sand') state.weatherTurns = 8;
+    if (heldItem === 'icy-rock' && isSnowyWeather(weather)) state.weatherTurns = 8;
+}
+
 export function handleEntryAbilities(
-    pokemon: Pokemon, 
+    pokemon: Pokemon,
     opponent: Pokemon | null, 
     weatherEnabled: boolean, 
     logs: LogEntry[], 

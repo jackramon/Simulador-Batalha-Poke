@@ -127,6 +127,20 @@ describe('Neve e granizo na cena de batalha', () => {
         expect(CSS).toMatch(/\.weather-snowflake\s*\{[^}]*animation-name:\s*snowflake-drift/);
     });
 
+    it('neve/granizo: a queda atravessa o palco (top em % do palco, não translate em % da partícula)', () => {
+        // `translate` em % é relativo à altura da própria partícula (~12px),
+        // por isso 1120% parava no topo. A queda deve usar `top` em % do
+        // palco, de -6% (acima) a 106% (abaixo do solo), sem % no translateY.
+        const snow = CSS.match(/@keyframes\s+snowflake-drift\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+        const storm = CSS.match(/@keyframes\s+storm-drop-fall\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+        expect(snow).toContain('top: -6%');
+        expect(snow).toContain('top: 106%');
+        expect(storm).toContain('top: -6%');
+        expect(storm).toContain('top: 106%');
+        expect(snow).not.toMatch(/translate3d\([^)]*\d+%/);
+        expect(storm).not.toMatch(/translate3d\([^)]*\d+%/);
+    });
+
     it('neve: determinística entre renders e sem o campo de pontos da neve antiga', () => {
         renderScene();
         const readFlakes = () => Array.from(container.querySelectorAll<HTMLElement>('.weather-snowflake'));

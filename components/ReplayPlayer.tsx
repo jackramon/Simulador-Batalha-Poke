@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useId } from 'react';
-import { BattleReplay, BattleState, BattleReplayEvent } from '../types';
+import { BattleReplay, BattleState, BattleReplayEvent, LogEntry } from '../types';
 import { createBattlePRNGState } from '../utils/prng';
 import { BattleCoordinator } from '../services/engine/coordinator';
 import { TurnAnimator } from '../services/animation/turnAnimator';
@@ -219,9 +219,11 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
         setCompatibilityWarning(warningsRef.current.join(' '));
         addWarning(assertReplayCheckpoint(data, 0, initialState));
 
-        const entryLogs: any[] = [];
-        Effects.handleEntryAbilities(initialState.currentPokemon1, initialState.currentPokemon2, data.initialState.config?.weatherEnabled ?? true, entryLogs, initialState);
-        Effects.handleEntryAbilities(initialState.currentPokemon2, initialState.currentPokemon1, data.initialState.config?.weatherEnabled ?? true, entryLogs, initialState);
+        const entryLogs: LogEntry[] = [];
+        const res1 = Effects.handleEntryAbilities(initialState.currentPokemon1, initialState.currentPokemon2, data.initialState.config?.weatherEnabled ?? true, entryLogs, initialState);
+        Effects.applyEntryWeather(initialState, res1.weather, data.initialState.config?.weatherEnabled ?? true, initialState.currentPokemon1.heldItem);
+        const res2 = Effects.handleEntryAbilities(initialState.currentPokemon2, initialState.currentPokemon1, data.initialState.config?.weatherEnabled ?? true, entryLogs, initialState);
+        Effects.applyEntryWeather(initialState, res2.weather, data.initialState.config?.weatherEnabled ?? true, initialState.currentPokemon2.heldItem);
         initialState.logs = [...initialState.logs, ...entryLogs];
 
         setReplayState(initialState);

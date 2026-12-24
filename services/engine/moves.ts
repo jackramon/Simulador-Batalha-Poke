@@ -229,7 +229,8 @@ function executeMoveDraft(
           // Trigger Entry Abilities for the NEW Ability
           if (attacker.ability !== oldAbility) {
               const opponent = isP1 ? state.currentPokemon2 : state.currentPokemon1;
-              Effects.handleEntryAbilities(attacker, opponent, config.weatherEnabled, logs, state);
+              const megaRes = Effects.handleEntryAbilities(attacker, opponent, config.weatherEnabled, logs, state);
+              Effects.applyEntryWeather(state, megaRes.weather, config.weatherEnabled, attacker.heldItem);
           }
       }
   }
