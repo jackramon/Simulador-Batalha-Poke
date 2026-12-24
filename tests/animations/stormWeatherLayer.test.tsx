@@ -177,7 +177,7 @@ describe('Clima de chuva em tempestade na cena de batalha', () => {
         for (const weather of ['sun', 'snow', 'hail', 'sand', 'none']) {
             unmount();
             renderScene({ weather });
-            expect(container.querySelector('.weather-foreground'), `clima ${weather}`).toBeNull();
+            expect(container.querySelector('.weather-foreground--rain'), `clima ${weather}`).toBeNull();
             expect(container.querySelector('.weather-drop')).toBeNull();
             expect(container.querySelector('.weather-lightning')).toBeNull();
         }

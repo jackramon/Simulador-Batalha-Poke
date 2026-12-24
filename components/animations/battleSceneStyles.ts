@@ -78,3 +78,35 @@ export const getSunPosition = (weatherTurns?: number): SunPosition => {
     const point = SUN_TRACK[5 - remaining];
     return { remaining, stage: point.stage, centerX: point.centerX, centerY: point.centerY };
 };
+
+export interface SandWhirlPosition {
+    /** Turnos restantes do clima, limitados à janela da travessia (1–5). */
+    remaining: number;
+    /** Etapa da travessia: 1 (surge à esquerda) a 5 (sai à direita). */
+    stage: number;
+    centerX: number;
+    /** Profundidade no palco: sobe levemente conforme avança (distância). */
+    centerY: number;
+}
+
+const SAND_WHIRL_TRACK: ReadonlyArray<{ stage: number; centerX: number; centerY: number }> = [
+    { stage: 1, centerX: 14, centerY: 46 },
+    { stage: 2, centerX: 32, centerY: 44 },
+    { stage: 3, centerX: 50, centerY: 42 },
+    { stage: 4, centerX: 68, centerY: 40 },
+    { stage: 5, centerX: 86, centerY: 38 },
+];
+
+/**
+ * Travessia do redemoinho de areia: espelho do sol, mas no sentido dos grãos
+ * de areia — surge à esquerda no primeiro turno e sai à direita no último
+ * (remaining 5 → 1). Acima de 5 (Rocha Suave de Areia, 8) fica na primeira
+ * posição; ausentes/inválidos caem na última, como os consumidores antigos.
+ * Função pura de apresentação — nenhum valor entra no motor ou no replay.
+ */
+export const getSandWhirlPosition = (weatherTurns?: number): SandWhirlPosition => {
+    const finite = typeof weatherTurns === 'number' && Number.isFinite(weatherTurns) ? weatherTurns : 1;
+    const remaining = Math.min(5, Math.max(1, Math.round(finite)));
+    const point = SAND_WHIRL_TRACK[5 - remaining];
+    return { remaining, stage: point.stage, centerX: point.centerX, centerY: point.centerY };
+};

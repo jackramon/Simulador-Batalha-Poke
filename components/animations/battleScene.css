@@ -35,8 +35,6 @@
 @keyframes snow { 0% { background-position: 0 0; } 100% { background-position: 20px 100%; } }
 .animate-snow { animation: snow 1.5s linear infinite; }
 
-@keyframes sand { 0% { background-position: 0 0; } 100% { background-position: 150% 0; } }
-.animate-sand { animation: sand 2s linear infinite; }
 
 @keyframes idle-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 .animate-idle-float { animation: idle-float 2.5s ease-in-out infinite; }
@@ -774,7 +772,18 @@
   background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 38%, #e0f2fe 62%, #f8fafc 84%);
 }
 .scene-stage[data-weather="sand"] .scene-sky {
-  background: linear-gradient(180deg, #92400e 0%, #d97706 36%, #fbbf24 58%, #fde68a 82%);
+  background: linear-gradient(180deg, #97753f 0%, #b98d4f 36%, #cfa96e 58%, #e2c98f 82%);
+}
+.scene-stage[data-weather="sand"] .scene-horizon {
+  background:
+    radial-gradient(ellipse at 28% 100%, rgba(120, 72, 20, 0.4), transparent 64%),
+    radial-gradient(ellipse at 76% 100%, rgba(146, 90, 32, 0.36), transparent 66%);
+}
+.scene-stage[data-weather="sand"] .scene-hills {
+  background:
+    radial-gradient(ellipse 46% 92% at 20% 100%, rgba(90, 58, 28, 0.55) 0 60%, transparent 62%),
+    radial-gradient(ellipse 52% 100% at 74% 100%, rgba(122, 80, 38, 0.5) 0 58%, transparent 61%),
+    radial-gradient(ellipse 32% 74% at 48% 100%, rgba(146, 104, 52, 0.42) 0 58%, transparent 61%);
 }
 
 /* Tinta de terreno: diferencia o cenário sem esconder sprites. */
@@ -1001,20 +1010,81 @@
   box-shadow: 0 0 26px rgba(253, 224, 71, 0.9);
 }
 
+/* Tempestade de Areia ao fundo: céu ocre empoeirado (mais claro no horizonte)
+   para separar o redemoinho escuro e deixar os grãos claros legíveis. */
+.weather-sand-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 108%, rgba(226, 201, 143, 0.5), transparent 62%),
+    linear-gradient(180deg, rgba(151, 117, 63, 0.3) 0%, rgba(207, 169, 110, 0.16) 45%, transparent 78%);
+}
 .weather-sand-haze {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(180, 83, 9, 0.28), rgba(251, 191, 36, 0.22));
+  background: linear-gradient(180deg, rgba(180, 83, 9, 0.18), rgba(207, 169, 110, 0.14));
 }
-.weather-sand-noise { position: absolute; inset: 0; opacity: 0.45; mix-blend-mode: overlay; }
-.weather-sand-streaks {
+
+/* Portador do redemoinho: funil e poeira viajam juntos pela travessia.
+   left/top são percentuais do palco (veem do weatherTurns, via WeatherLayer);
+   o portador ancora na BASE do funil (translate -50%, -100%). */
+.weather-sand-whirl-carrier {
   position: absolute;
-  top: 20%;
-  left: -20%;
-  width: 140%;
-  height: 40%;
-  background: repeating-linear-gradient(100deg, rgba(253, 230, 138, 0.16) 0 2px, transparent 2px 26px);
-  filter: blur(1px);
+  width: 17%;
+  max-width: 190px;
+  aspect-ratio: 1 / 1.6;
+  transform: translate(-50%, -100%);
+  transition: left 900ms ease, top 900ms ease;
+}
+.scene-stage[data-motion="reduced"] .weather-sand-whirl-carrier { transition: none; }
+@media (max-width: 767px) {
+  .weather-sand-whirl-carrier { width: 21%; }
+}
+
+/* Funil afunilando para baixo, recortado em polígono; o giro no próprio eixo
+   (scaleX) + as faixas descendo vendem a rotação sem deslocar o centro. */
+.weather-sand-whirl-funnel {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(8% 0, 92% 0, 64% 62%, 56% 100%, 44% 100%, 36% 62%);
+  background: linear-gradient(180deg, rgba(122, 80, 38, 0.62) 0%, rgba(146, 104, 52, 0.48) 45%, rgba(185, 141, 79, 0.34) 100%);
+  filter: blur(2px);
+  opacity: 0.9;
+  transform-origin: 50% 50%;
+}
+.weather-sand-whirl-funnel.animate-sand-whirl { animation: sand-whirl-axis-spin 2.4s linear infinite; }
+.weather-sand-whirl-bands {
+  position: absolute;
+  inset: -60% 0;
+  background: repeating-linear-gradient(180deg, transparent 0 26px, rgba(74, 48, 20, 0.4) 26px 32px, transparent 32px 58px);
+}
+.weather-sand-whirl-bands.animate-sand-whirl-bands { animation: sand-whirl-bands 1.8s linear infinite; }
+
+/* Poeira levantada na base do funil, onde ele toca o chão distante. */
+.weather-sand-whirl-base {
+  position: absolute;
+  left: 50%;
+  bottom: -9%;
+  width: 130%;
+  height: 18%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(185, 141, 79, 0.65), transparent 68%);
+  filter: blur(5px);
+}
+
+/* Grãos de areia em primeiro plano: pequenos, claros e translúcidos,
+   cruzando a cena da esquerda para a direita (mesmo sentido do
+   redemoinho) à frente dos Pokémon, atrás da HUD/controles. */
+.weather-sand-grain {
+  position: absolute;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(253, 230, 138, 0) 0%, rgba(253, 230, 138, 0.9) 55%, rgba(254, 243, 199, 0.45) 100%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation-name: sand-grain-blow;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 }
 
 .weather-cold-haze {
@@ -1056,6 +1126,27 @@
 @keyframes sun-rays-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+/* Redemoinho: o funil gira no próprio eixo (scaleX oscilando sem inverter
+   o recorte) e as faixas descem dentro dele, como areia em espiral. */
+@keyframes sand-whirl-axis-spin {
+  0% { transform: scaleX(1); }
+  25% { transform: scaleX(0.72); }
+  50% { transform: scaleX(1); }
+  75% { transform: scaleX(0.72); }
+  100% { transform: scaleX(1); }
+}
+@keyframes sand-whirl-bands {
+  from { transform: translateY(-58px); }
+  to { transform: translateY(0); }
+}
+/* Grãos: entram pela esquerda, cruzam para a direita com deriva vertical
+   leve e somem no fim do ciclo (o atraso negativo espalha o início). */
+@keyframes sand-grain-blow {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate3d(var(--grain-travel, 160px), var(--grain-drift, 0px), 0); opacity: 0; }
 }
 
 /* ---------- Sprites e sombras ---------- */
@@ -1692,6 +1783,7 @@
 .scene-stage[data-motion="reduced"] .weather-foreground * { animation: none !important; }
 .scene-stage[data-motion="reduced"] .weather-drop { opacity: 0.18 !important; transform: translate3d(0, 55%, 0); }
 .scene-stage[data-motion="reduced"] .weather-lightning { opacity: 0; }
+.scene-stage[data-motion="reduced"] .weather-sand-grain { opacity: 0.18 !important; transform: translate3d(var(--grain-travel, 160px), var(--grain-drift, 0px), 0); }
 .scene-stage[data-motion="reduced"] .scene-sprite--grounded .scene-sprite-art { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {

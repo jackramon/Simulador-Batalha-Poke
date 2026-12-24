@@ -1,5 +1,5 @@
 import React from 'react';
-import { getSunPosition } from './battleSceneStyles';
+import { getSandWhirlPosition, getSunPosition } from './battleSceneStyles';
 
 export interface WeatherLayerProps {
     weather: string;
@@ -9,11 +9,6 @@ export interface WeatherLayerProps {
     /** Turnos restantes do clima: posiciona o sol na travessia (só apresentação). */
     weatherTurns?: number;
 }
-
-const SAND_STYLE: React.CSSProperties = {
-    backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\' opacity=\'0.5\'/%3E%3C/svg%3E")',
-    backgroundSize: '200px 200px',
-};
 
 /**
  * Camada de clima: cada clima tem leitura própria (sol, chuva, neve/granizo,
@@ -65,14 +60,30 @@ export const WeatherLayer: React.FC<WeatherLayerProps> = ({ weather, isMaximized
                 </div>
             );
         }
-        case 'sand':
+        case 'sand': {
+            // Tempestade de Areia ao fundo: céu ocre empoeirado e um redemoinho
+            // ao longe que gira no próprio eixo e atravessa a tela da esquerda
+            // para a direita conforme os turnos restantes caem — no mesmo
+            // sentido dos grãos (WeatherForeground, à frente dos Pokémon).
+            const whirl = getSandWhirlPosition(weatherTurns);
             return (
                 <div className={`weather-layer weather-sand ${motionClass}`} aria-hidden="true">
+                    <div className="weather-sand-sky" />
                     <div className="weather-sand-haze" />
-                    <div className={`weather-sand-noise ${reducedMotion ? '' : 'animate-sand'}`} style={SAND_STYLE} />
-                    <div className="weather-sand-streaks" />
+                    <div
+                        className="weather-sand-whirl-carrier"
+                        data-sand-whirl-remaining={whirl.remaining}
+                        data-sand-whirl-stage={whirl.stage}
+                        style={{ left: `${whirl.centerX}%`, top: `${whirl.centerY}%` }}
+                    >
+                        <div className={`weather-sand-whirl-funnel ${reducedMotion ? '' : 'animate-sand-whirl'}`}>
+                            <div className={`weather-sand-whirl-bands ${reducedMotion ? '' : 'animate-sand-whirl-bands'}`} />
+                        </div>
+                        <div className="weather-sand-whirl-base" />
+                    </div>
                 </div>
             );
+        }
         case 'hail':
         case 'snow':
             return (
