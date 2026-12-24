@@ -8,7 +8,7 @@
 - Mantenha `PROJECT_CONTEXT.md` atualizado a cada alteração.
 - Para economizar tokens: inspecione somente os arquivos da tarefa e suas dependências diretas, reutilize a baseline registrada, use testes focados durante a iteração e rode a suíte completa na validação final. Não refaça auditorias globais já concluídas.
 
-**Próximo item:** roadmap concluído; novas correções entram como hotfix (última: ajuste da Tempestade de Areia — redemoinho descido 8 pontos no palco e grãos de areia dobrados para 72, só apresentação e determinístico).
+**Próximo item:** roadmap concluído; novas correções entram como hotfix (última: Neve e Granizo na cena de batalha — flocos de neve calmos caindo com balanço e pedras de gelo variadas em queda de chuva sobre céu tempestuoso, só apresentação e determinístico).
 
 ## Etapa 0 — Restaurar uma baseline confiável
 

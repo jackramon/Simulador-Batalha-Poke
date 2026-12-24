@@ -13,6 +13,17 @@
   88% { opacity: var(--drop-peak, 1); }
   100% { transform: translate3d(var(--drop-drift, -8px), 1100%, 0); opacity: 0; }
 }
+/* Floco de neve: queda calma e longa em relação à própria altura, com
+   balanço lateral (var(--flake-sway)) e rotação lenta (var(--flake-spin)). */
+@keyframes snowflake-drift {
+  0% { transform: translate3d(0, -20%, 0) rotate(0deg); opacity: 0; }
+  6% { opacity: var(--flake-opacity, 0.85); }
+  25% { transform: translate3d(calc(var(--flake-sway, 14px) * -1), 280%, 0) rotate(calc(var(--flake-spin, 160deg) * 0.25)); }
+  50% { transform: translate3d(var(--flake-sway, 14px), 560%, 0) rotate(calc(var(--flake-spin, 160deg) * 0.5)); }
+  75% { transform: translate3d(calc(var(--flake-sway, 14px) * -0.6), 840%, 0) rotate(calc(var(--flake-spin, 160deg) * 0.75)); }
+  94% { opacity: var(--flake-opacity, 0.85); }
+  100% { transform: translate3d(0, 1120%, 0) rotate(var(--flake-spin, 160deg)); opacity: 0; }
+}
 @keyframes storm-cloud-drift {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(3.5%, 1.5%, 0) scale(1.06); }
@@ -32,8 +43,7 @@
 .animate-storm-cloud { animation: storm-cloud-drift 18s ease-in-out infinite; }
 .animate-storm-cloud-slow { animation: storm-cloud-drift 26s ease-in-out infinite reverse; }
 
-@keyframes snow { 0% { background-position: 0 0; } 100% { background-position: 20px 100%; } }
-.animate-snow { animation: snow 1.5s linear infinite; }
+.animate-snow-flake { animation: snowflake-drift 6s linear infinite; }
 
 
 @keyframes idle-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
@@ -767,9 +777,18 @@
     radial-gradient(ellipse at 28% 100%, rgba(15, 23, 42, 0.45), transparent 64%),
     radial-gradient(ellipse at 76% 100%, rgba(30, 41, 59, 0.4), transparent 66%);
 }
-.scene-stage[data-weather="snow"] .scene-sky,
-.scene-stage[data-weather="hail"] .scene-sky {
+.scene-stage[data-weather="snow"] .scene-sky {
   background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 38%, #e0f2fe 62%, #f8fafc 84%);
+}
+/* Granizo: céu mais escuro e tempestuoso que o da neve — a mesma animação
+   da chuva cai sobre um céu cinza-azulado. */
+.scene-stage[data-weather="hail"] .scene-sky {
+  background: linear-gradient(180deg, #475569 0%, #334155 38%, #64748b 62%, #94a3b8 84%);
+}
+.scene-stage[data-weather="hail"] .scene-horizon {
+  background:
+    radial-gradient(ellipse at 28% 100%, rgba(51, 65, 85, 0.45), transparent 64%),
+    radial-gradient(ellipse at 76% 100%, rgba(71, 85, 105, 0.4), transparent 66%);
 }
 .scene-stage[data-weather="sand"] .scene-sky {
   background: linear-gradient(180deg, #97753f 0%, #b98d4f 36%, #cfa96e 58%, #e2c98f 82%);
@@ -1093,20 +1112,47 @@
   background: linear-gradient(180deg, rgba(224, 242, 254, 0.28), rgba(255, 255, 255, 0.12));
   mix-blend-mode: screen;
 }
-.weather-snow-field {
+/* Flocos de neve em primeiro plano: asteriscos SVG caindo devagar com
+   balanço lateral e rotação lenta à frente dos Pokémon, atrás da HUD. */
+.weather-snowflake {
   position: absolute;
-  inset: 0;
-  opacity: 0.85;
-  background-image:
-    radial-gradient(circle, #ffffff 1.5px, transparent 2px),
-    radial-gradient(circle, rgba(255, 255, 255, 0.8) 1px, transparent 1.6px);
-  background-size: 25px 25px, 41px 41px;
+  top: -6%;
+  color: #ffffff;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation-name: snowflake-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 }
-.weather-hail-streaks {
+.weather-snowflake-art {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px rgba(224, 242, 254, 0.9));
+}
+
+/* Granizo em primeiro plano: o mesmo conjunto de animações da chuva
+   (queda rápida em CSS puro); a maioria das partículas é pedra de gelo
+   de forma variada (clip-path/borda irregular inline), o resto é gota. */
+.weather-hail-particle {
   position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(105deg, rgba(255, 255, 255, 0.5) 0 1px, transparent 1px 18px);
-  opacity: 0.55;
+  top: -6%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation-name: storm-drop-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.weather-hail-particle--stone {
+  background: radial-gradient(circle at 35% 30%, rgba(240, 249, 255, 0.98) 0%, rgba(186, 230, 253, 0.9) 55%, rgba(125, 211, 252, 0.55) 100%);
+  box-shadow: 0 0 3px rgba(186, 230, 253, 0.8);
+}
+.weather-hail-particle--drop {
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0) 0%, rgba(191, 219, 254, 0.85) 55%, rgba(147, 197, 253, 0.35) 100%);
 }
 
 .weather-cloud {
@@ -1784,6 +1830,9 @@
 .scene-stage[data-motion="reduced"] .weather-drop { opacity: 0.18 !important; transform: translate3d(0, 55%, 0); }
 .scene-stage[data-motion="reduced"] .weather-lightning { opacity: 0; }
 .scene-stage[data-motion="reduced"] .weather-sand-grain { opacity: 0.18 !important; transform: translate3d(var(--grain-travel, 160px), var(--grain-drift, 0px), 0); }
+/* Movimento reduzido: flocos e pedras ficam parados no alto da cena. */
+.scene-stage[data-motion="reduced"] .weather-snowflake { opacity: 0.55 !important; transform: translate3d(0, 40%, 0); }
+.scene-stage[data-motion="reduced"] .weather-hail-particle { opacity: 0.35 !important; transform: translate3d(0, 45%, 0); }
 .scene-stage[data-motion="reduced"] .scene-sprite--grounded .scene-sprite-art { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {

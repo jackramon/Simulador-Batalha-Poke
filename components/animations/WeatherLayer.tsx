@@ -15,7 +15,7 @@ export interface WeatherLayerProps {
  * areia) sem cobrir sprites ou competir com ataques (a cena reduz a opacidade
  * ambiente durante animações). Decorativa: `aria-hidden` e pointer-events none.
  */
-export const WeatherLayer: React.FC<WeatherLayerProps> = ({ weather, isMaximized, reducedMotion, weatherTurns }) => {
+export const WeatherLayer: React.FC<WeatherLayerProps> = ({ weather, reducedMotion, weatherTurns }) => {
     const motionClass = reducedMotion ? 'weather--static' : '';
 
     switch (weather) {
@@ -86,14 +86,13 @@ export const WeatherLayer: React.FC<WeatherLayerProps> = ({ weather, isMaximized
         }
         case 'hail':
         case 'snow':
+            // Neve ao fundo: só a névoa fria; os flocos vivem em
+            // WeatherForeground. Granizo ao fundo: névoa fria sob um céu
+            // mais escuro (data-weather no palco); as pedras e gotas vivem
+            // em WeatherForeground, à frente dos Pokémon.
             return (
                 <div className={`weather-layer weather-${weather} ${motionClass}`} aria-hidden="true">
                     <div className="weather-cold-haze" />
-                    <div
-                        className={`weather-snow-field ${reducedMotion ? '' : 'animate-snow'}`}
-                        style={{ animationDuration: isMaximized || reducedMotion ? '3.5s' : '1.5s' }}
-                    />
-                    {weather === 'hail' && <div className="weather-hail-streaks" />}
                 </div>
             );
         default:
