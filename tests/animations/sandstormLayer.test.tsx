@@ -105,6 +105,7 @@ describe('Tempestade de Areia animada na cena de batalha', () => {
 
     it('move o redemoinho da esquerda para a direita conforme os turnos restantes caem de 5 a 1', () => {
         const xs: number[] = [];
+        const tops: number[] = [];
         for (const weatherTurns of [5, 4, 3, 2, 1]) {
             renderScene({ weatherTurns });
             const carrier = container.querySelector<HTMLElement>('.weather-sand-whirl-carrier');
@@ -112,6 +113,7 @@ describe('Tempestade de Areia animada na cena de batalha', () => {
             expect(carrier!.getAttribute('data-sand-whirl-remaining')).toBe(String(weatherTurns));
             expect(carrier!.getAttribute('data-sand-whirl-stage')).toBe(String(6 - weatherTurns));
             xs.push(parseFloat(carrier!.style.left));
+            tops.push(parseFloat(carrier!.style.top));
             // funil e poeira da base viajam juntos dentro do mesmo portador
             expect(carrier!.querySelector('.weather-sand-whirl-funnel')).toBeTruthy();
             expect(carrier!.querySelector('.weather-sand-whirl-base')).toBeTruthy();
@@ -121,13 +123,19 @@ describe('Tempestade de Areia animada na cena de batalha', () => {
         for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeGreaterThan(xs[i - 1]);
         expect(xs[0]).toBeLessThanOrEqual(25);
         expect(xs[4]).toBeGreaterThanOrEqual(75);
+        // Base do funil mais baixa: sobe levemente conforme avança, mas sempre
+        // na metade inferior do céu (nunca encosta no topo do palco).
+        expect(tops).toHaveLength(5);
+        for (let i = 1; i < tops.length; i++) expect(tops[i]).toBeLessThan(tops[i - 1]);
+        expect(tops[0]).toBeGreaterThanOrEqual(52);
+        expect(tops[4]).toBeGreaterThanOrEqual(44);
         const scenery = container.querySelector('[data-scene-layer="scenery"]');
         expect(scenery?.querySelector('.weather-sand-whirl-carrier')).toBeTruthy();
     });
 
     it('deriva a posição só dos turnos restantes, com fallback no último turno e teto no primeiro', () => {
-        expect(getSandWhirlPosition(5)).toMatchObject({ remaining: 5, stage: 1 });
-        expect(getSandWhirlPosition(1)).toMatchObject({ remaining: 1, stage: 5 });
+        expect(getSandWhirlPosition(5)).toMatchObject({ remaining: 5, stage: 1, centerY: 54 });
+        expect(getSandWhirlPosition(1)).toMatchObject({ remaining: 1, stage: 5, centerY: 46 });
         expect(getSandWhirlPosition(1).centerX).toBeGreaterThan(getSandWhirlPosition(5).centerX);
         // Rocha Suave de Areia (8 turnos): fica à esquerda até restarem 5.
         expect(getSandWhirlPosition(8)).toMatchObject({ remaining: 5, stage: 1 });
@@ -188,8 +196,8 @@ describe('Tempestade de Areia animada na cena de batalha', () => {
         renderScene();
         const grains = Array.from(container.querySelectorAll<HTMLElement>('.weather-foreground--sand .weather-sand-grain'));
 
-        expect(grains.length).toBeGreaterThanOrEqual(24);
-        expect(grains.length).toBeLessThanOrEqual(48);
+        // Dobro de grãos em relação à versão inicial (36 → 72).
+        expect(grains.length).toBe(72);
         expect(new Set(grains.map(g => g.style.left)).size).toBe(grains.length);
         expect(new Set(grains.map(g => g.style.top)).size).toBe(grains.length);
         expect(new Set(grains.map(g => g.style.animationDelay)).size).toBe(grains.length);

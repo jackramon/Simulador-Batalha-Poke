@@ -90,11 +90,11 @@ export interface SandWhirlPosition {
 }
 
 const SAND_WHIRL_TRACK: ReadonlyArray<{ stage: number; centerX: number; centerY: number }> = [
-    { stage: 1, centerX: 14, centerY: 46 },
-    { stage: 2, centerX: 32, centerY: 44 },
-    { stage: 3, centerX: 50, centerY: 42 },
-    { stage: 4, centerX: 68, centerY: 40 },
-    { stage: 5, centerX: 86, centerY: 38 },
+    { stage: 1, centerX: 14, centerY: 54 },
+    { stage: 2, centerX: 32, centerY: 52 },
+    { stage: 3, centerX: 50, centerY: 50 },
+    { stage: 4, centerX: 68, centerY: 48 },
+    { stage: 5, centerX: 86, centerY: 46 },
 ];
 
 /**

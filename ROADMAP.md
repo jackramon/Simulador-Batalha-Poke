@@ -8,7 +8,7 @@
 - Mantenha `PROJECT_CONTEXT.md` atualizado a cada alteração.
 - Para economizar tokens: inspecione somente os arquivos da tarefa e suas dependências diretas, reutilize a baseline registrada, use testes focados durante a iteração e rode a suíte completa na validação final. Não refaça auditorias globais já concluídas.
 
-**Próximo item:** roadmap concluído; novas correções entram como hotfix (última: Tempestade de Areia animada na cena de batalha — céu ocre empoeirado, redemoinho ao longe girando no próprio eixo e atravessando a tela da esquerda para a direita conforme os turnos restantes do clima, e grãos de areia em primeiro plano à frente dos Pokémon, só apresentação e determinístico).
+**Próximo item:** roadmap concluído; novas correções entram como hotfix (última: ajuste da Tempestade de Areia — redemoinho descido 8 pontos no palco e grãos de areia dobrados para 72, só apresentação e determinístico).
 
 ## Etapa 0 — Restaurar uma baseline confiável
 

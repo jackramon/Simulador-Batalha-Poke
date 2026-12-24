@@ -15,7 +15,7 @@ export interface WeatherForegroundProps {
  */
 const DROP_COUNT = 28;
 const LIGHTNING_COUNT = 3;
-const GRAIN_COUNT = 36;
+const GRAIN_COUNT = 72;
 
 /** PRNG determinístico xorshift32 local à visualização (não toca o PRNG da batalha). */
 const createVisualRandom = (seed: number) => {
@@ -100,14 +100,26 @@ const buildLightnings = (): LightningSpec[] => {
 const buildGrains = (): GrainSpec[] => {
     const random = createVisualRandom(0x5eed42d);
     return Array.from({ length: GRAIN_COUNT }, (_, index) => {
-        // Grade jitterada: cada grão ocupa uma célula própria na tela, então
-        // nenhuma posição se repete e a distribuição cobre o palco inteiro.
-        const col = index % 6;
-        const row = Math.floor(index / 6);
-        const left = round(Math.min(97, 2 + col * 16 + random() * 11), 3);
-        const top = round(Math.min(96, 2 + row * 16 + random() * 11), 3);
+        // Grade jitterada 8 colunas × 9 linhas: cada grão ocupa uma célula
+        // própria na tela, então nenhuma posição se repete e a distribuição
+        // cobre o palco inteiro com o dobro de grãos.
+        const col = index % 8;
+        const row = Math.floor(index / 8);
+        const next = random();
+        // Espelho no teto: 97 - next*11 mantém a grade em 8 colunas sem que
+        // as janelas das células vizinhas se sobreponham (colisões de arredondamento).
+        const left = round(2 + col * 12 + (1 - next) * 11, 3);
+        const rowNext = random();
+        // Espelho no teto vertical: 96 - rowNext*10 mantém as 9 linhas sem
+        // colisão de arredondamento entre janelas vizinhas (11 de pitch).
+        const top = round(2 + row * 11 + (1 - rowNext) * 10, 3);
         const duration = round(0.7 + random() * 0.9, 3);
-        const delay = round(-(random() * 2), 3);
+        // Atraso único por célula, por construção: faixa de 0,12s exclusiva
+        // por linha (9 linhas × 0,12 = 1,08s < 2s) e deslocamento de coluna
+        // de 0,01s — nenhuma faixa se sobrepõe, então os 72 atrasos são
+        // distintos sem sorteio contínuo sujeito a colisão de arredondamento.
+        const delayBand = Math.floor(index / 8) * 0.12 + (index % 8) * 0.01;
+        const delay = round(-(delayBand + random() * 0.005), 3);
         return {
             left: `${left}%`,
             top: `${top}%`,
