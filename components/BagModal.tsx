@@ -5,6 +5,7 @@ import { ITEMS_DATA } from '../data/items';
 import { resolvePokemonTarget } from '../utils/pokemonIdentity';
 import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
 import { getMotionAwareDelay } from '../utils/motionPreference';
+import { getAssignableMegaStones, getEquippableMegaStones, formatMegaStoneHint } from '../utils/megaStoneHints';
 
 interface BagModalProps {
   inventory: PlayerInventory;
@@ -181,13 +182,15 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
       ) : (
         filteredItems.map(item => {
             const isAiSelected = aiSelection?.itemId === item.id;
+            const megaTargets = getEquippableMegaStones(team, item.id);
+            const megaHint = megaTargets.length > 0 ? formatMegaStoneHint(megaTargets) : '';
             return (
               <button
                 type="button"
                 key={item.id}
                 disabled={!!aiSelection}
-                aria-label={`${ITEMS_DATA[item.id]?.name || item.id}, quantidade ${item.quantity}`}
-                className={`w-full text-left flex justify-between items-center p-3 border rounded-lg transition-colors group dark:border-slate-600 ${isAiSelected ? 'bg-yellow-100 border-yellow-400 ring-2 ring-yellow-400 dark:bg-yellow-900/40 dark:border-yellow-500 dark:ring-yellow-500' : 'bg-white dark:bg-slate-700 hover:bg-indigo-50 dark:hover:bg-slate-600 cursor-pointer'}`}
+                aria-label={`${ITEMS_DATA[item.id]?.name || item.id}, quantidade ${item.quantity}${megaHint ? `, ${megaHint}` : ''}`}
+                className={`w-full text-left flex justify-between items-center p-3 border rounded-lg transition-colors group dark:border-slate-600 ${isAiSelected ? 'bg-yellow-100 border-yellow-400 ring-2 ring-yellow-400 dark:bg-yellow-900/40 dark:border-yellow-500 dark:ring-yellow-500' : megaHint ? 'bg-fuchsia-50 border-fuchsia-300 dark:bg-fuchsia-900/40 dark:border-fuchsia-500 hover:bg-fuchsia-100 dark:hover:bg-fuchsia-900/60 cursor-pointer' : 'bg-white dark:bg-slate-700 hover:bg-indigo-50 dark:hover:bg-slate-600 cursor-pointer'}`}
                 onClick={() => handleItemClick(item)}
               >
                 <div className="flex items-center gap-3">
@@ -201,6 +204,7 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                         />
                     </div>
                     <span className="font-bold text-gray-800 dark:text-slate-100">{ITEMS_DATA[item.id]?.name || item.id}</span>
+                    {megaHint && <span data-mega-stone-hint className="text-[10px] font-bold text-fuchsia-700 dark:text-fuchsia-300 bg-fuchsia-100 dark:bg-fuchsia-900/60 border border-fuchsia-300 dark:border-fuchsia-700 rounded-full px-2 py-0.5 whitespace-nowrap">{megaHint}</span>}
                 </div>
                 <span className="font-bold text-gray-600 dark:text-slate-200 bg-gray-100 dark:bg-slate-600 px-2 py-1 rounded text-sm">x{item.quantity}</span>
               </button>
@@ -214,6 +218,8 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
     if (!selectedItem) return null;
     const data = ITEMS_DATA[selectedItem.id];
     const canBeUsed = data.category === 'medicine' || data.category === 'battle-item' || (data.category === 'berry' && (data as any).targetType === 'move'); // Berries agora podem ser usadas (Leppa)
+    const megaTargets = getEquippableMegaStones(team, selectedItem.id);
+    const megaHint = megaTargets.length > 0 ? formatMegaStoneHint(megaTargets) : '';
     
     return (
       <div className="flex flex-col h-full justify-between">
@@ -243,6 +249,12 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
             <p className="text-gray-700 dark:text-slate-200 italic mb-6 bg-yellow-50 dark:bg-slate-700 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800 text-sm border-l-4 border-l-yellow-400 dark:border-l-yellow-500">
                 "{data.desc}"
             </p>
+
+            {megaHint && (
+                <div data-mega-stone-hint className="mb-6 text-sm font-bold text-fuchsia-700 dark:text-fuchsia-300 bg-fuchsia-100 dark:bg-fuchsia-900/60 border border-fuchsia-300 dark:border-fuchsia-700 rounded-lg px-3 py-2 break-words">
+                    {megaHint} pode{megaTargets.length === 1 ? '' : 'm'} receber {data.name} da mochila.
+                </div>
+            )}
         </div>
         
         <div className="flex flex-col gap-3">
@@ -300,6 +312,9 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                     disabled = true; reason = "Desmaiado";
                 }
 
+                const megaStonesForTarget = selectedItem ? getAssignableMegaStones(p, inventory) : [];
+                const megaHintForTarget = megaStonesForTarget.length > 0 && !p.isFainted && megaStonesForTarget.includes(selectedItem?.id ?? '') ? formatMegaStoneHint([selectedItem?.id ?? '']) : '';
+
                 const isAiTarget = aiSelection?.targetInstanceId
                     ? aiSelection.targetInstanceId === p.instanceId
                     : aiSelection?.targetId === p?.id;
@@ -313,7 +328,7 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                         type="button"
                         key={p?.instanceId ?? `${p?.id}-${index}`}
                         disabled={disabled || !!aiSelection}
-                        aria-label={`${actionType === 'use' ? 'Usar' : 'Dar'} item em ${p?.name ?? 'Pokémon'}${reason ? ` (${reason})` : ''}`}
+                        aria-label={`${actionType === 'use' ? 'Usar' : 'Dar'} item em ${p?.name ?? 'Pokémon'}${reason ? ` (${reason})` : ''}${megaHintForTarget ? `, ${megaHintForTarget}` : ''}`}
                         className={`w-full text-left border-2 rounded-lg p-2 flex items-center gap-2 transition-all ${disabled ? 'opacity-50 border-gray-200 dark:border-slate-600 cursor-not-allowed bg-gray-100 dark:bg-slate-900/60' : `cursor-pointer ${highlightClass}`}`}
                         onClick={() => handleTargetSelect(p)}
                     >
@@ -326,7 +341,10 @@ export const BagModal: React.FC<BagModalProps> = ({ inventory, team, currentActi
                             )}
                         </div>
                         <div className="flex-1 min-w-0">
-                            <div className="text-sm font-bold text-gray-800 dark:text-slate-100 truncate">{p?.name ?? 'Pokémon'}</div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-bold text-gray-800 dark:text-slate-100 break-words">{p?.name ?? 'Pokémon'}</span>
+                                {megaHintForTarget && <span data-mega-stone-hint className="text-[10px] font-bold text-fuchsia-700 dark:text-fuchsia-300 bg-fuchsia-100 dark:bg-fuchsia-900/60 border border-fuchsia-300 dark:border-fuchsia-700 rounded-full px-2 py-0.5 whitespace-nowrap">{megaHintForTarget}</span>}
+                            </div>
                             <div className="text-xs text-gray-600 dark:text-slate-300">PV: {p?.hp ?? 0}/{p?.maxHP ?? 0}</div>
                             {p?.heldItem && <div className="text-[10px] text-amber-600 dark:text-amber-300 truncate">Item: {ITEMS_DATA[p.heldItem]?.name}</div>}
                         </div>

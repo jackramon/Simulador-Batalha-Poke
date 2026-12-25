@@ -145,13 +145,20 @@ describe('UX-04 contraste no tema escuro dos modais', () => {
     expect(contrast('#cbd5e1', SLATE_900)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('a mochila mantém apenas o truncate preexistente, agora com variante escura', () => {
-    // O truncate pré-existente das views de alvo/golpe é preservado (não é escopo da rodada),
-    // mas nenhuma linha nova de texto pode introduzi-lo.
+  it('a mochila mantém o truncate preexistente da view de golpes, com variante escura', () => {
+    // O truncate pré-existente da view de golpes é preservado (não é escopo da rodada),
+    // mas nenhuma linha nova de texto pode introduzi-lo. O nome do alvo virou break-words
+    // para o selo Mega caber ao lado sem cortar o nome. O selo Mega (whitespace-nowrap) é a
+    // única exceção intencional: mantém o rótulo curto em uma linha com par claro/escuro.
     const truncateLines = BAG_MODAL.split('\n').filter(line => line.includes('truncate'));
-    expect(truncateLines.length).toBe(2);
+    expect(truncateLines.length).toBe(1);
     for (const line of truncateLines) {
       expect(line).toMatch(/dark:text-(slate|amber)-\d{3}/);
+    }
+    const nowrapLines = BAG_MODAL.split('\n').filter(line => line.includes('whitespace-nowrap') && line.includes('data-mega-stone-hint'));
+    expect(nowrapLines.length).toBe(2);
+    for (const line of nowrapLines) {
+      expect(line).toContain('dark:text-fuchsia-300');
     }
   });
 });

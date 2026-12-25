@@ -940,7 +940,7 @@ export default function App() {
       </div>
 
       {showSwitchModal && (
-        <SwitchModal player={showSwitchModal.player} team={showSwitchModal.player === 1 ? state.team1 : state.team2} currentActive={showSwitchModal.player === 1 ? state.currentPokemon1 : state.currentPokemon2} opponent={showSwitchModal.player === 1 ? state.currentPokemon2 : state.currentPokemon1} weather={state.weather} aiHighlightId={aiHighlightingMember} onSelect={(p) => setShowDetailsModal({pokemon: p, player: showSwitchModal.player})} onCancel={() => setShowSwitchModal(null)} canCancel={showSwitchModal.canCancel} />
+        <SwitchModal player={showSwitchModal.player} team={showSwitchModal.player === 1 ? state.team1 : state.team2} currentActive={showSwitchModal.player === 1 ? state.currentPokemon1 : state.currentPokemon2} opponent={showSwitchModal.player === 1 ? state.currentPokemon2 : state.currentPokemon1} weather={state.weather} aiHighlightId={aiHighlightingMember} onSelect={(p) => setShowDetailsModal({pokemon: p, player: showSwitchModal.player})} onCancel={() => setShowSwitchModal(null)} canCancel={showSwitchModal.canCancel} inventory={showSwitchModal.player === 1 ? state.p1Inventory : state.p2Inventory} />
       )}
 
       {showDetailsModal && (

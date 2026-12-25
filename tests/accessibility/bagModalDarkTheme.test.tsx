@@ -1,5 +1,6 @@
 /** @vitest-environment happy-dom */
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -326,5 +327,11 @@ describe('modo escuro da mochila', () => {
 
     dialog.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it('expõe o selo de pedra Mega equipável com par claro/escuro (contrato estático)', () => {
+    const src = readFileSync('components/BagModal.tsx', 'utf8');
+    expect(src).toContain('data-mega-stone-hint');
+    expect(src).toContain('dark:bg-fuchsia-900/60');
   });
 });

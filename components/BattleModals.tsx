@@ -10,6 +10,8 @@ import { ABILITY_EFFECTS } from '../data/abilities';
 import { isSamePokemonInstance } from '../utils/pokemonIdentity';
 import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
 import { OpponentInfoPanel } from './OpponentInfoPanel';
+import { PlayerInventory } from '../types';
+import { getAssignableMegaStones, formatMegaStoneHint } from '../utils/megaStoneHints';
 
 interface SwitchModalProps {
   player: 1 | 2;
@@ -21,9 +23,11 @@ interface SwitchModalProps {
   onSelect: (p: Pokemon) => void;
   onCancel: () => void;
   canCancel: boolean;
+  // Mochila do jogador: permite sinalizar pedras Mega equipáveis aos Pokémon já exibidos.
+  inventory?: PlayerInventory;
 }
 
-export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentActive, opponent, weather, aiHighlightId, onSelect, onCancel, canCancel }) => {
+export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentActive, opponent, weather, aiHighlightId, onSelect, onCancel, canCancel, inventory }) => {
   const titleId = useId();
   const dialogRef = useDialogAccessibility({
     canCancel: canCancel && !aiHighlightId,
@@ -67,6 +71,8 @@ export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentA
             if (!p) return null;
             const isCurrent = isSamePokemonInstance(currentActive, p);
             const isAiHighlighted = aiHighlightId === p.id;
+            const megaStones = getAssignableMegaStones(p, inventory);
+            const megaHint = megaStones.length > 0 && !p.isFainted ? formatMegaStoneHint(megaStones) : '';
             let matchup = null;
             if (opponent && !p.isFainted) {
               const isWeak = opponent?.types?.some(t => calculateTypeEffectiveness(t, p?.types || [], p?.ability || '').multiplier >= 2);
@@ -82,7 +88,7 @@ export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentA
                 type="button"
                 key={p.instanceId ?? `${p.id}-${index}`}
                 disabled={isCurrent || p.isFainted || !!aiHighlightId}
-                aria-label={`Escolher ${p.name ?? 'Pokémon'}, ${p.hp ?? 0} de ${p.maxHP ?? 0} PV`}
+                aria-label={`Escolher ${p.name ?? 'Pokémon'}, ${p.hp ?? 0} de ${p.maxHP ?? 0} PV${megaHint ? `, ${megaHint}` : ''}`}
                 className={`w-full text-left border-2 rounded-xl p-3 flex items-center gap-3 transition-all ${isAiHighlighted ? 'btn-ai-selected scale-105 bg-white dark:bg-slate-800' : isCurrent ? 'border-indigo-500 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-950/60' : p.isFainted ? 'opacity-50 grayscale border-gray-200 bg-white dark:border-slate-600 dark:bg-slate-900/60' : 'cursor-pointer border-gray-200 bg-white hover:border-indigo-300 hover:bg-gray-50 dark:border-slate-600 dark:bg-slate-800 dark:hover:border-indigo-500 dark:hover:bg-slate-700'}`}
                 onClick={() => onSelect(p)}
               >
@@ -104,6 +110,16 @@ export const SwitchModal: React.FC<SwitchModalProps> = ({ player, team, currentA
                   {p.heldItem && (
                     <div className="text-xs text-amber-600 dark:text-amber-300 font-medium break-words">
                       Item: {ITEMS_DATA[p.heldItem]?.name || p.heldItem}
+                    </div>
+                  )}
+
+                  {/* Pedra Mega equipável: selo de apresentação, sem estado próprio. */}
+                  {megaHint && (
+                    <div
+                      data-mega-stone-hint
+                      className="text-xs font-bold text-fuchsia-700 dark:text-fuchsia-300 bg-fuchsia-100 dark:bg-fuchsia-900/60 border border-fuchsia-300 dark:border-fuchsia-700 rounded-full px-2 py-0.5 mt-1 inline-block max-w-full break-words"
+                    >
+                      {megaHint}
                     </div>
                   )}
 
