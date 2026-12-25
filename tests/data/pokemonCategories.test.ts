@@ -42,6 +42,42 @@ describe('pokemonCategories — classificação por espécie base', () => {
     expect(getPokemonCategory('deoxys-attack')).toBe('mythical');
   });
 
+  it('não deixa formas oficiais de especiais escaparem pelo sufixo desconhecido', () => {
+    // Sufixos fora da lista de formas: a base conhecida decide a categoria.
+    expect(getPokemonCategory('kyurem-white')).toBe('legendary');
+    expect(getPokemonCategory('kyurem-black')).toBe('legendary');
+    expect(getPokemonCategory('zacian-crowned')).toBe('legendary');
+    expect(getPokemonCategory('zamazenta-crowned')).toBe('legendary');
+    expect(getPokemonCategory('eternatus-eternamax')).toBe('legendary');
+    expect(getPokemonCategory('hoopa-unbound')).toBe('mythical');
+    expect(getPokemonCategory('zarude-dada')).toBe('mythical');
+    expect(isPokemonAllowed('kyurem-white', 'common')).toBe(false);
+    expect(isPokemonAllowed('kyurem-black', 'common')).toBe(false);
+    expect(isPokemonAllowed('zacian-crowned', 'common')).toBe(false);
+    expect(isPokemonAllowed('hoopa-unbound', 'common')).toBe(false);
+    // Nenhuma entrada do pool real cuja espécie-base seja especial pode
+    // passar como comum (guarda estrutural sobre a lista inteira).
+    for (const name of POKEMON_LIST) {
+      if (isSpecialPokemon(name)) {
+        expect(isPokemonAllowed(name, 'common'), name).toBe(false);
+      }
+    }
+  });
+
+  it('classifica Silvally/Type: Null, trio lendário de Kitakami e míticos da Gen VII', () => {
+    expect(getPokemonCategory('silvally')).toBe('legendary');
+    expect(getPokemonCategory('type-null')).toBe('legendary');
+    expect(getPokemonCategory('okidogi')).toBe('legendary');
+    expect(getPokemonCategory('munkidori')).toBe('legendary');
+    expect(getPokemonCategory('fezandipiti')).toBe('legendary');
+    expect(getPokemonCategory('magearna')).toBe('mythical');
+    expect(getPokemonCategory('magearna-original')).toBe('mythical');
+    expect(getPokemonCategory('marshadow')).toBe('mythical');
+    expect(getPokemonCategory('zeraora')).toBe('mythical');
+    expect(isPokemonAllowed('silvally', 'common')).toBe(false);
+    expect(isPokemonAllowed('silvally', 'legendary-mythical')).toBe(true);
+  });
+
   it('mantém os conjuntos disjuntos e a união especial coerente', () => {
     const sets = [LEGENDARY_POKEMON, MYTHICAL_POKEMON, ULTRA_BEAST_POKEMON, PARADOX_POKEMON];
     for (let i = 0; i < sets.length; i += 1) {

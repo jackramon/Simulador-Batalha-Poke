@@ -57,6 +57,7 @@ export const LEGENDARY_POKEMON: ReadonlySet<string> = asSpeciesSet([
   // Gen VII
   'tapu-koko', 'tapu-lele', 'tapu-bulu', 'tapu-fini',
   'solgaleo', 'lunala', 'necrozma',
+  'type-null', 'silvally',
   // Gen VIII
   'zacian', 'zamazenta', 'eternatus',
   'regieleki', 'regidrago', 'glastrier', 'spectrier', 'calyrex',
@@ -68,6 +69,7 @@ export const LEGENDARY_POKEMON: ReadonlySet<string> = asSpeciesSet([
   'koraidon', 'miraidon',
   'kubfu', 'urshifu',
   'ogerpon',
+  'okidogi', 'munkidori', 'fezandipiti',
   'terapagos',
 ]);
 
@@ -82,6 +84,7 @@ export const MYTHICAL_POKEMON: ReadonlySet<string> = asSpeciesSet([
   'victini',
   'keldeo', 'meloetta', 'genesect',
   'diancie', 'hoopa', 'volcanion',
+  'magearna', 'marshadow', 'zeraora',
   'meltan', 'melmetal',
   'zarude',
   'pecharunt', 'poltchageist', 'sinistcha',
@@ -184,6 +187,29 @@ export function getPokemonCategory(identifier: string | number): PokemonSpecialC
   if (MYTHICAL_POKEMON.has(base)) return 'mythical';
   if (ULTRA_BEAST_POKEMON.has(base)) return 'ultra-beast';
   if (PARADOX_POKEMON.has(base)) return 'paradox';
+  // Formas oficiais com sufixo fora da lista acima (Kyurem Branco/Preto,
+  // Zacian/Zamazenta coroados, Eternamax, Hoopa Desvinculado, Zarude Dada):
+  // se o slug CORTO (sem o sufixo) é uma espécie-base especial conhecida, a
+  // forma herda a categoria dela — nunca passa como comum. O corte só vale
+  // em fronteira de hífen e exige que o restante seja um sufixo de forma
+  // conhecido ou curto (<=2 segmentos): assim `ursaluna-bloodmoon` continua
+  // lendário pela base acima, mas um slug comum qualquer que apenas comece
+  // com o nome de um especial não é reclassificado por acidente. A regra é
+  // só-leitura sobre os conjuntos: não inventa espécie nova.
+  const normalized = String(identifier).trim().toLowerCase();
+  if (normalized && !/^\d+$/.test(normalized)) {
+    const baseSpecies = [LEGENDARY_POKEMON, MYTHICAL_POKEMON, ULTRA_BEAST_POKEMON, PARADOX_POKEMON];
+    const categories: PokemonSpecialCategory[] = ['legendary', 'mythical', 'ultra-beast', 'paradox'];
+    for (let i = 0; i < baseSpecies.length; i += 1) {
+      for (const species of baseSpecies[i]) {
+        if (normalized === species || normalized.startsWith(`${species}-`)) {
+          const remainder = normalized.slice(species.length + 1);
+          const remainderParts = remainder.split('-').filter(Boolean);
+          if (remainderParts.length <= 2) return categories[i];
+        }
+      }
+    }
+  }
   return 'common';
 }
 
