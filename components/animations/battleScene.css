@@ -1098,7 +1098,10 @@
   pointer-events: none;
   transition: opacity 350ms ease;
 }
-.scene-stage[data-scene-active="true"] .weather-layer { opacity: 0.4; }
+/* O fundo do clima (sol, nuvens de tempestade, redemoinho, névoa fria)
+   NÃO esmaece durante ataques: reduzir a opacidade da .weather-layer
+   revelava o céu base (Clima Normal) por trás do clima atual.
+   Só as partículas em primeiro plano (.weather-foreground) atenuam. */
 
 .weather-storm-sky {
   position: absolute;
