@@ -824,9 +824,7 @@
     linear-gradient(180deg, rgba(244, 114, 182, 0.16), rgba(252, 231, 243, 0.26));
 }
 .scene-stage[data-terrain="psychic"] .scene-terrain-tint {
-  background:
-    repeating-radial-gradient(circle at 50% 110%, rgba(255, 255, 255, 0.08) 0 2px, transparent 2px 38px),
-    linear-gradient(180deg, rgba(49, 46, 129, 0.34), rgba(126, 34, 206, 0.28));
+  background: linear-gradient(180deg, rgba(49, 46, 129, 0.34), rgba(126, 34, 206, 0.28));
 }
 
 .scene-ground-surface {
@@ -854,9 +852,7 @@
     linear-gradient(180deg, #f9a8d4 0%, #f472b6 45%, #be185d 100%);
 }
 .scene-stage[data-terrain="psychic"] .scene-ground-surface {
-  background:
-    repeating-radial-gradient(circle at 50% 120%, transparent 0 34px, rgba(255, 255, 255, 0.09) 35px 37px, transparent 38px 40px),
-    linear-gradient(180deg, #4338ca 0%, #6d28d9 42%, #3b0764 100%);
+  background: linear-gradient(180deg, #4338ca 0%, #6d28d9 42%, #3b0764 100%);
 }
 
 /* ---------- Campo Elétrico: grade em perspectiva + arcos voltaicos ----------
@@ -1055,6 +1051,43 @@
   44% { opacity: 1; transform: scale(1.12) rotate(var(--grassy-sway, 0deg)); }
   72% { opacity: 0.9; transform: scale(1.04) rotate(calc(var(--grassy-sway, 0deg) * -0.6)); }
   100% { opacity: 0; transform: scale(0.5) rotate(calc(var(--grassy-sway, 0deg) * -0.3)); }
+}
+
+/* ---------- Campo Psíquico: ondas se expandindo a partir do centro ----------
+   O chão roxo permanece como base (sem os arcos brancos estáticos);
+   anéis ovais em tons de roxo e rosa nascem no centro do terreno
+   (50% × 82%) e se expandem por todo o campo, em CSS puro e com specs
+   determinísticos (PsychicTerrainField.tsx) — só apresentação. */
+.psychic-terrain-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.psychic-terrain-wave {
+  position: absolute;
+  width: 34cqw;
+  aspect-ratio: 3 / 1;
+  border-radius: 50%;
+  border: 2px solid var(--psychic-wave-color, #c084fc);
+  box-shadow:
+    0 0 6px var(--psychic-wave-color, #c084fc),
+    inset 0 0 6px var(--psychic-wave-color, #c084fc),
+    0 0 18px 2px color-mix(in srgb, var(--psychic-wave-color, #c084fc) 45%, transparent);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.animate-psychic-wave {
+  animation: psychic-wave-expand var(--psychic-duration, 5s) linear infinite;
+}
+/* A onda nasce transparente e pequena no centro, atinge o pico de
+   opacidade já expandida e some ao fim do ciclo — o ciclo se repete
+   durante toda a duração do terreno. */
+@keyframes psychic-wave-expand {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(var(--psychic-wave-start, 0.2)); }
+  16% { opacity: var(--psychic-peak, 0.7); transform: translate(-50%, -50%) scale(calc(var(--psychic-wave-end, 2) * 0.45)); }
+  55% { opacity: var(--psychic-peak, 0.7); transform: translate(-50%, -50%) scale(calc(var(--psychic-wave-end, 2) * 0.75)); }
+  82% { opacity: calc(var(--psychic-peak, 0.7) * 0.45); transform: translate(-50%, -50%) scale(calc(var(--psychic-wave-end, 2) * 0.92)); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(var(--psychic-wave-end, 2)); }
 }
 
 /* ---------- Camada de clima ---------- */
@@ -2057,6 +2090,7 @@
    some com o movimento removido. */
 .scene-stage[data-motion="reduced"] .grassy-terrain-field .grassy-terrain-sprout { animation: none !important; opacity: 1; }
 .scene-stage[data-motion="reduced"] .grassy-terrain-field .grassy-terrain-flower { animation: none !important; opacity: 1; }
+.scene-stage[data-motion="reduced"] .psychic-terrain-field .psychic-terrain-wave { animation: none !important; }
 .scene-stage[data-motion="reduced"] .scene-sprite--grounded .scene-sprite-art { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -22,6 +22,7 @@ import { WeatherForeground } from './animations/WeatherForeground';
 import { ElectricTerrainField } from './animations/ElectricTerrainField';
 import { GrassyTerrainField } from './animations/GrassyTerrainField';
 import { MistyTerrainBackdrop, MistyTerrainFrontier } from './animations/MistyTerrainField';
+import { PsychicTerrainField } from './animations/PsychicTerrainField';
 import { BattleHud } from './animations/BattleHud';
 import { AttackEffect } from './animations/AttackEffect';
 import { ImpactEffect } from './animations/ImpactEffect';
@@ -330,6 +331,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                     <ElectricTerrainField terrain={terrain} reducedMotion={reducedMotion} />
                     <GrassyTerrainField terrain={terrain} reducedMotion={reducedMotion} />
                     <MistyTerrainBackdrop terrain={terrain} reducedMotion={reducedMotion} />
+                    <PsychicTerrainField terrain={terrain} reducedMotion={reducedMotion} />
                 </div>
 
                 {/* 3. Pokémon */}
