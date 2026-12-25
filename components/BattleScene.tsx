@@ -20,6 +20,7 @@ import { useStatChangeMonitor } from './animations/sceneHooks';
 import { WeatherLayer } from './animations/WeatherLayer';
 import { WeatherForeground } from './animations/WeatherForeground';
 import { ElectricTerrainField } from './animations/ElectricTerrainField';
+import { MistyTerrainField } from './animations/MistyTerrainField';
 import { BattleHud } from './animations/BattleHud';
 import { AttackEffect } from './animations/AttackEffect';
 import { ImpactEffect } from './animations/ImpactEffect';
@@ -326,6 +327,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                     <div className="scene-terrain-tint" />
                     <div className="scene-ground-surface" />
                     <ElectricTerrainField terrain={terrain} reducedMotion={reducedMotion} />
+                    <MistyTerrainField terrain={terrain} reducedMotion={reducedMotion} />
                 </div>
 
                 {/* 3. Pokémon */}
