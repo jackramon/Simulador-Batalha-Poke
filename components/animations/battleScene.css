@@ -845,9 +845,7 @@
   background: linear-gradient(180deg, #fde047 0%, #facc15 34%, #a16207 100%);
 }
 .scene-stage[data-terrain="grassy"] .scene-ground-surface {
-  background:
-    radial-gradient(circle at 20% 40%, rgba(255, 255, 255, 0.16) 0 2px, transparent 3px) 0 0 / 28px 22px,
-    linear-gradient(180deg, #86efac 0%, #22c55e 36%, #15803d 100%);
+  background: linear-gradient(180deg, #86efac 0%, #22c55e 36%, #15803d 100%);
 }
 .scene-stage[data-terrain="misty"] .scene-ground-surface {
   background:
@@ -993,6 +991,70 @@
   55% { opacity: min(0.3, var(--mist-peak-front, 0.2)); transform: translate3d(calc(var(--mist-travel-x, 10cqw) * 0.55), calc(var(--mist-travel-y, 0cqw) * 0.55), 0) scale(1.06); }
   82% { opacity: calc(min(0.3, var(--mist-peak-front, 0.2)) * 0.45); transform: translate3d(calc(var(--mist-travel-x, 10cqw) * 0.82), calc(var(--mist-travel-y, 0cqw) * 0.82), 0) scale(1.1); }
   100% { opacity: 0; transform: translate3d(var(--mist-travel-x, 10cqw), var(--mist-travel-y, 0cqw), 0) scale(1.14); }
+}
+
+/* ---------- Campo Gramado: mudas e flores crescendo pelo chão ----------
+   O chão verde permanece como base (sem os círculos brancos estáticos);
+   mudas e flores em SVG nascem da base, crescem com balanço leve e
+   desaparecem, em CSS puro e com specs determinísticos
+   (GrassyTerrainField.tsx) — só apresentação. */
+.grassy-terrain-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.grassy-terrain-sprout,
+.grassy-terrain-flower {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 50% bottom;
+  will-change: opacity, transform;
+}
+.grassy-terrain-sprout svg,
+.grassy-terrain-flower svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.grassy-terrain-sprout .grassy-stem,
+.grassy-terrain-flower .grassy-stem {
+  fill: none;
+  stroke: var(--grassy-sprout-color, #15803d);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.grassy-terrain-sprout .grassy-leaf,
+.grassy-terrain-flower .grassy-leaf {
+  fill: var(--grassy-sprout-color, #15803d);
+}
+.grassy-terrain-flower .grassy-petal {
+  fill: var(--grassy-flower-color, #f472b6);
+}
+.grassy-terrain-flower .grassy-heart {
+  fill: #facc15;
+}
+.animate-grassy-grow {
+  animation: grassy-grow var(--grassy-duration, 6s) linear infinite;
+}
+.animate-grassy-bloom {
+  animation: grassy-bloom var(--grassy-duration, 8s) linear infinite;
+}
+/* Muda: nasce pequena da base, cresce até o tamanho pleno balançando e
+   some — o ciclo se repete durante toda a duração do terreno. */
+@keyframes grassy-grow {
+  0% { opacity: 0; transform: scale(0.25) rotate(calc(var(--grassy-sway, 0deg) * -0.4)); }
+  16% { opacity: 1; transform: scale(1) rotate(calc(var(--grassy-sway, 0deg) * 0.6)); }
+  48% { opacity: 1; transform: scale(1.06) rotate(var(--grassy-sway, 0deg)); }
+  78% { opacity: 0.9; transform: scale(1.02) rotate(calc(var(--grassy-sway, 0deg) * -0.6)); }
+  100% { opacity: 0; transform: scale(0.5) rotate(calc(var(--grassy-sway, 0deg) * -0.3)); }
+}
+/* Flor: mesmo ciclo da muda, com um respiro de escala a mais no auge. */
+@keyframes grassy-bloom {
+  0% { opacity: 0; transform: scale(0.25) rotate(calc(var(--grassy-sway, 0deg) * -0.4)); }
+  16% { opacity: 1; transform: scale(1) rotate(calc(var(--grassy-sway, 0deg) * 0.6)); }
+  44% { opacity: 1; transform: scale(1.12) rotate(var(--grassy-sway, 0deg)); }
+  72% { opacity: 0.9; transform: scale(1.04) rotate(calc(var(--grassy-sway, 0deg) * -0.6)); }
+  100% { opacity: 0; transform: scale(0.5) rotate(calc(var(--grassy-sway, 0deg) * -0.3)); }
 }
 
 /* ---------- Camada de clima ---------- */
@@ -1990,6 +2052,11 @@
    sobre o chão rosado, sem deriva nova — visíveis nas duas camadas. */
 .scene-stage[data-motion="reduced"] .misty-terrain-field .misty-terrain-wisp { animation: none !important; opacity: 0.85; }
 .scene-stage[data-motion="reduced"] .misty-terrain-frontier .misty-terrain-wisp--front { animation: none !important; opacity: 0.35; }
+/* Movimento reduzido do Campo Gramado: mudas e flores ficam paradas e
+   visíveis pelo chão, sem crescer nem sumir — a presença do terreno não
+   some com o movimento removido. */
+.scene-stage[data-motion="reduced"] .grassy-terrain-field .grassy-terrain-sprout { animation: none !important; opacity: 1; }
+.scene-stage[data-motion="reduced"] .grassy-terrain-field .grassy-terrain-flower { animation: none !important; opacity: 1; }
 .scene-stage[data-motion="reduced"] .scene-sprite--grounded .scene-sprite-art { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
