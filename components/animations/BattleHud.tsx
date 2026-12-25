@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Pokemon } from '../../types';
 import { getRawStat } from '../../services/battleUtils';
+import { ITEMS_DATA } from '../../data/items';
 import { AnimatedHealthBar } from './HealthBar';
 
 export interface BattleHudProps {
@@ -58,10 +59,17 @@ export const BattleHud: React.FC<BattleHudProps> = ({
     const speed = getRawStat(pokemon, 'speed', weather, terrain, false, opponentAbility);
     const activeStatuses = Object.keys(pokemon.statusEffects || {}).filter(status => STATUS_ICONS[status]);
     const remaining = (team || []).filter(member => !member.isFainted).length;
+    // Item equipado visível no card maximizado (ícone + nome; nome e efeito na
+    // tooltip `title`, mesmo padrão de `PokemonCard`/`OpponentInfoPanel`).
+    // Sem item (ou após consumo, quando `heldItem` volta a `null`) nenhum chip aparece.
+    const itemData = pokemon.heldItem ? ITEMS_DATA[pokemon.heldItem] : undefined;
+    const itemName = pokemon.heldItem ? (itemData?.name ?? pokemon.heldItem) : null;
+    const itemDesc = pokemon.heldItem ? (itemData?.desc ?? pokemon.heldItem) : null;
+    const itemTooltip = itemName && itemDesc ? `${itemName} — ${itemDesc}` : null;
 
     return (
         <div
-            className={`scene-hud ${isPlayer ? 'scene-hud--p1' : 'scene-hud--p2'}`}
+            className={`scene-hud ${isPlayer ? 'scene-hud--p1 scene-hud--corner-tl' : 'scene-hud--p2 scene-hud--corner-br'}`}
             data-hud={isPlayer ? 'p1' : 'p2'}
         >
             <div className="hud-header">
@@ -102,6 +110,17 @@ export const BattleHud: React.FC<BattleHudProps> = ({
                 <span className="hud-speed" data-hud-speed="">
                     Vel: {speed}
                 </span>
+                {pokemon.heldItem && itemTooltip && (
+                    <span
+                        className="hud-item"
+                        data-hud-item=""
+                        tabIndex={0}
+                        title={itemTooltip}
+                        aria-label={`Item equipado: ${itemName}. ${itemDesc}`}
+                    >
+                        <span aria-hidden="true">🎁</span> {itemName}
+                    </span>
+                )}
                 <span className="hud-team" aria-label={`${remaining} Pokémon restantes`}>
                     {(team || []).map((member, index) => (
                         <span

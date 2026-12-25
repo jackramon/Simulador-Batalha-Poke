@@ -711,7 +711,8 @@
 .scene-ground { z-index: 2; overflow: hidden; }
 .scene-pokemon-layer { z-index: 3; }
 .scene-effects-layer { z-index: 5; }
-.scene-hud-layer { z-index: 6; }
+.scene-hud-layer { z-index: 6; pointer-events: none; }
+.scene-hud-layer .scene-hud { pointer-events: auto; }
 .scene-controls-layer { z-index: 7; }
 
 /* Compacto: a HUD integrada é omitida — os cards abaixo já exibem HP, status, nome, nível, velocidade e time. */
@@ -1930,8 +1931,29 @@
   user-select: none;
   overflow: hidden;
 }
-.scene-hud--p2 { top: 4%; left: 3%; }
-.scene-hud--p1 { bottom: 5%; right: 3%; }
+/* Troca de cantos no maximizado: cada card acompanha o lado do sprite do seu
+   Pokémon (P1 à esquerda → superior esquerdo; P2 à direita → inferior direito).
+   O layout normal (sem maximizar) mantém o cruzamento atual — compacto/normal
+   intocados. A troca vale apenas sob .battle-scene-root--maximized, por isso as
+   regras base continuam valendo fora dela apenas porque o HUD só monta maximizado
+   (ver BattleScene, `isMaximized && hudP*`); o topo esquerdo fica livre do botão
+   Minimizar (canto superior direito) e o P2 não cobre esse botão. */
+.battle-scene-root--maximized .scene-hud--p1 {
+  top: 4%;
+  left: 3%;
+  right: auto;
+  bottom: auto;
+}
+.battle-scene-root--maximized .scene-hud--p2 {
+  bottom: 5%;
+  right: 3%;
+  top: auto;
+  left: auto;
+}
+/* Âncoras dos cantos (mesmo lado do sprite): classes explícitas de BattleHud,
+   mantêm a intenção legível sem depender só das classes --p1/--p2 acima. */
+.battle-scene-root--maximized .scene-hud--corner-tl { top: 4%; left: 3%; }
+.battle-scene-root--maximized .scene-hud--corner-br { bottom: 5%; right: 3%; }
 .hud-header {
   display: flex;
   align-items: center;
@@ -2000,7 +2022,25 @@
   font-size: 0.82em;
   color: #bfdbfe;
 }
-.hud-team { display: inline-flex; gap: 3px; }
+.hud-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  background: rgba(113, 63, 18, 0.38);
+  color: #fde68a;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: help;
+}
+.hud-item:focus-visible { outline: 2px solid #fde047; outline-offset: 1px; }
+.hud-team { display: inline-flex; gap: 3px; flex-shrink: 0; }
 .team-dot {
   display: inline-block;
   width: 6px;
