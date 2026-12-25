@@ -877,7 +877,9 @@
   right: -30%;
   top: 55%;
   bottom: -30%;
-  perspective: 260px;
+  /* Perspective em unidade do contêiner (cqw): a distorção é proporcional ao
+     palco, então o tamanho da célula não muda entre compacto e maximizado. */
+  perspective: 38cqw;
   perspective-origin: 50% 0%;
   pointer-events: none;
   overflow: hidden;
@@ -894,21 +896,16 @@
   top: -140%;
   bottom: 0;
   background:
-    repeating-linear-gradient(90deg, rgba(120, 53, 15, 0.18) 0 1px, transparent 1px 34px),
-    repeating-linear-gradient(0deg, rgba(120, 53, 15, 0.14) 0 1px, transparent 1px 26px);
+    repeating-linear-gradient(90deg, rgba(120, 53, 15, 0.18) 0 1px, transparent 1px 5cqw),
+    repeating-linear-gradient(0deg, rgba(120, 53, 15, 0.14) 0 1px, transparent 1px 3.8cqw);
   /* A borda distante dissolve no horizonte em vez de terminar em corte. */
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.4) 5%, #000 14%);
   mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.4) 5%, #000 14%);
   transform: rotateX(62deg);
   transform-origin: 50% 100%;
   pointer-events: none;
-  animation: electric-grid-slide 2.4s linear infinite;
 }
-/* Energia correndo pela grade: as linhas deslizam um ciclo completo e voltam. */
-@keyframes electric-grid-slide {
-  from { background-position: 0 0, 0 0; }
-  to { background-position: 34px 26px, 34px 26px; }
-}
+/* O quadriculado é estático: só os arcos voltaicos são animados. */
 
 .electric-terrain-arc {
   position: absolute;
@@ -1931,10 +1928,9 @@
 /* Movimento reduzido: nuvens do Céu Limpo param espalhadas pelo céu. */
 .weather--static .weather-cloud { transform: translate3d(var(--cloud-touch, 10%), 0, 0); }
 .scene-stage[data-motion="reduced"] .weather-cloud { transform: translate3d(var(--cloud-touch, 10%), 0, 0); }
-/* Movimento reduzido do Campo Elétrico: a grade inclinada fica parada (a
-   inclinação é geometria, não movimento) e os arcos não crepitam. */
-.electric-terrain-field--static .electric-terrain-plane { animation: none; }
-.scene-stage[data-motion="reduced"] .electric-terrain-plane { animation: none; }
+/* Movimento reduzido do Campo Elétrico: o quadriculado é estático por
+   construção (geometria, não movimento) e os arcos não crepitam. */
+.scene-stage[data-motion="reduced"] .electric-terrain-field .electric-terrain-arc { animation: none !important; }
 .scene-stage[data-motion="reduced"] .scene-sprite--grounded .scene-sprite-art { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {

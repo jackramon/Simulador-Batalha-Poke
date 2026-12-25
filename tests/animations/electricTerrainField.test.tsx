@@ -124,17 +124,19 @@ describe('Campo Elétrico com grade em perspectiva e arcos voltaicos na cena de 
         expect(parent?.className).toContain('electric-terrain-perspective--tilted');
 
         // Inclinação real no CSS: rotateX com ponto de fuga e grade convergindo.
+        // Perspective e pitches em unidades do contêiner (cqw): o tamanho da célula
+        // é proporcional ao palco e NÃO encolhe ao maximizar a janela.
         expect(CSS).toMatch(/\.electric-terrain-plane\s*\{[^}]*transform:[^}]*rotateX\(/);
-        expect(CSS).toMatch(/\.electric-terrain-perspective\s*\{[^}]*perspective:/);
-        expect(CSS).toMatch(/\.electric-terrain-plane\s*\{[^}]*repeating-linear-gradient\(90deg/);
-        expect(CSS).toMatch(/\.electric-terrain-plane\s*\{[^}]*repeating-linear-gradient\(0deg/);
+        expect(CSS).toMatch(/\.electric-terrain-perspective\s*\{[^}]*perspective:\s*[\d.]+cqw/);
+        expect(CSS).toMatch(/\.electric-terrain-plane\s*\{[^}]*repeating-linear-gradient\(90deg[^}]*cqw/);
+        expect(CSS).toMatch(/\.electric-terrain-plane\s*\{[^}]*repeating-linear-gradient\(0deg[^}]*cqw/);
         expect(CSS).toMatch(/\.electric-terrain-plane\s*\{[^}]*pointer-events:\s*none/);
         // O amarelo atual (fundo do chão) é preservado; a grade saiu do fundo.
         expect(CSS).toMatch(/\.scene-stage\[data-terrain="electric"\]\s+\.scene-ground-surface\s*\{[^}]*#fde047[^}]*#facc15[^}]*#a16207/);
         expect(CSS).not.toMatch(/\.scene-stage\[data-terrain="electric"\]\s+\.scene-ground-surface\s*\{[^}]*repeating-linear-gradient/);
-        // A grade não é mais estática: ela se desloca (energia correndo no campo).
-        expect(CSS).toMatch(/@keyframes\s+electric-grid-slide/);
-        expect(CSS).toMatch(/\.electric-terrain-plane\s*\{[^}]*animation:[^}]*electric-grid-slide[^}]*linear[^}]*infinite/);
+        // O quadriculado é estático: nenhuma animação no plano e nenhum keyframe dele.
+        expect(CSS).not.toMatch(/\.electric-terrain-plane\s*\{[^}]*animation:/);
+        expect(CSS).not.toMatch(/@keyframes\s+electric-grid-slide/);
         // Linha da grade marrom atual preservada no plano inclinado.
         expect(CSS).toMatch(/rgba\(120,\s*53,\s*15,\s*0\.18\)/);
     });
@@ -267,10 +269,11 @@ describe('Campo Elétrico com grade em perspectiva e arcos voltaicos na cena de 
         // O plano inclinado continua presente (a inclinação é geometria, não movimento).
         expect(plane()).not.toBeNull();
         expect(container.querySelector('.electric-terrain-perspective')?.className).toContain('electric-terrain-perspective--tilted');
-        // Sem deslizamento da grade quando reduzido.
-        expect(plane()?.className).not.toContain('animate-electric-grid');
-        expect(CSS).toMatch(/\.electric-terrain-field--static\s+\.electric-terrain-plane\s*\{[^}]*animation:\s*none/);
-        expect(CSS).toMatch(/\[data-motion="reduced"\]\s+\.electric-terrain-plane\s*\{[^}]*animation:\s*none/);
+        // O quadriculado é estático por construção (não há animação a congelar);
+        // o que para em movimento reduzido são os arcos — `weather--static`,
+        // `data-motion="reduced"` e a media query, sem nenhuma classe de animação.
+        expect(CSS).not.toMatch(/\.electric-terrain-plane\s*\{[^}]*animation:/);
+        expect(CSS).toMatch(/\[data-motion="reduced"\]\s+\.electric-terrain-field/);
         expect(CSS).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
     });
 
