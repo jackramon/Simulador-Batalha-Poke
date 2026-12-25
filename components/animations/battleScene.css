@@ -940,8 +940,18 @@
 
 /* Plataformas removidas: a sombra do próprio sprite acompanha a animação. */
 
-/* ---------- Campo de Névoa Mística: fiapos de névoa rosada ---------- */
+/* ---------- Campo de Névoa Mística: névoa rosada escura em duas camadas ----------
+   Bancada (ground, atrás dos Pokémon): rosa escuro/saturado para contrastar
+   com o chão pastel — a primeira versão clara era quase imperceptível.
+   Frontal (effects, à frente dos Pokémon): mesma família de cor, mas com
+   opacidade baixa por construção (pico ≤ 0,30 via --mist-peak-front e teto
+   min(0.3, …) no keyframe) para passar sem esconder os sprites. */
 .misty-terrain-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.misty-terrain-frontier {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -950,20 +960,38 @@
   position: absolute;
   aspect-ratio: 3 / 1;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(249, 168, 212, 0.55) 0%, rgba(244, 114, 182, 0.28) 55%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(219, 39, 119, 0.62) 0%, rgba(236, 72, 153, 0.34) 55%, transparent 72%);
   filter: blur(6px);
   pointer-events: none;
+  will-change: opacity, transform;
+}
+.misty-terrain-wisp--front {
+  background: radial-gradient(ellipse at center, rgba(219, 39, 119, 0.42) 0%, rgba(236, 72, 153, 0.22) 55%, transparent 72%);
+  filter: blur(8px);
+  will-change: opacity, transform;
 }
 .animate-mist-drift {
   animation: mist-drift var(--mist-duration, 18s) linear infinite;
+}
+.animate-mist-drift-front {
+  animation: mist-drift-front var(--mist-duration, 18s) linear infinite;
 }
 /* Deriva lenta pelo campo: entra transparente, atinge o pico no meio e sai
    transparente — o deslocamento é em cqw, proporcional ao palco. */
 @keyframes mist-drift {
   0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.92); }
-  18% { opacity: var(--mist-peak, 0.5); transform: translate3d(calc(var(--mist-travel-x, 10cqw) * 0.18), calc(var(--mist-travel-y, 0cqw) * 0.18), 0) scale(1); }
-  55% { opacity: var(--mist-peak, 0.5); transform: translate3d(calc(var(--mist-travel-x, 10cqw) * 0.55), calc(var(--mist-travel-y, 0cqw) * 0.55), 0) scale(1.06); }
-  82% { opacity: calc(var(--mist-peak, 0.5) * 0.45); transform: translate3d(calc(var(--mist-travel-x, 10cqw) * 0.82), calc(var(--mist-travel-y, 0cqw) * 0.82), 0) scale(1.1); }
+  18% { opacity: var(--mist-peak, 0.55); transform: translate3d(calc(var(--mist-travel-x, 10cqw) * 0.18), calc(var(--mist-travel-y, 0cqw) * 0.18), 0) scale(1); }
+  55% { opacity: var(--mist-peak, 0.55); transform: translate3d(calc(var(--mist-travel-x, 10cqw) * 0.55), calc(var(--mist-travel-y, 0cqw) * 0.55), 0) scale(1.06); }
+  82% { opacity: calc(var(--mist-peak, 0.55) * 0.45); transform: translate3d(calc(var(--mist-travel-x, 10cqw) * 0.82), calc(var(--mist-travel-y, 0cqw) * 0.82), 0) scale(1.1); }
+  100% { opacity: 0; transform: translate3d(var(--mist-travel-x, 10cqw), var(--mist-travel-y, 0cqw), 0) scale(1.14); }
+}
+/* Frontal: mesma deriva, mas o pico é tetado em 0,30 — a névoa fica sobre os
+   sprites sem escondê-los, mesmo quando um fiapo cruza o centro do palco. */
+@keyframes mist-drift-front {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.92); }
+  18% { opacity: min(0.3, var(--mist-peak-front, 0.2)); transform: translate3d(calc(var(--mist-travel-x, 10cqw) * 0.18), calc(var(--mist-travel-y, 0cqw) * 0.18), 0) scale(1); }
+  55% { opacity: min(0.3, var(--mist-peak-front, 0.2)); transform: translate3d(calc(var(--mist-travel-x, 10cqw) * 0.55), calc(var(--mist-travel-y, 0cqw) * 0.55), 0) scale(1.06); }
+  82% { opacity: calc(min(0.3, var(--mist-peak-front, 0.2)) * 0.45); transform: translate3d(calc(var(--mist-travel-x, 10cqw) * 0.82), calc(var(--mist-travel-y, 0cqw) * 0.82), 0) scale(1.1); }
   100% { opacity: 0; transform: translate3d(var(--mist-travel-x, 10cqw), var(--mist-travel-y, 0cqw), 0) scale(1.14); }
 }
 
@@ -1959,8 +1987,9 @@
    construção (geometria, não movimento) e os arcos não crepitam. */
 .scene-stage[data-motion="reduced"] .electric-terrain-field .electric-terrain-arc { animation: none !important; }
 /* Movimento reduzido do Campo de Névoa Mística: os fiapos ficam parados
-   sobre o chão rosado, sem deriva nova. */
-.scene-stage[data-motion="reduced"] .misty-terrain-field .misty-terrain-wisp { animation: none !important; }
+   sobre o chão rosado, sem deriva nova — visíveis nas duas camadas. */
+.scene-stage[data-motion="reduced"] .misty-terrain-field .misty-terrain-wisp { animation: none !important; opacity: 0.85; }
+.scene-stage[data-motion="reduced"] .misty-terrain-frontier .misty-terrain-wisp--front { animation: none !important; opacity: 0.35; }
 .scene-stage[data-motion="reduced"] .scene-sprite--grounded .scene-sprite-art { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {

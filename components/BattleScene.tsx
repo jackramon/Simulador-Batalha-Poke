@@ -20,7 +20,7 @@ import { useStatChangeMonitor } from './animations/sceneHooks';
 import { WeatherLayer } from './animations/WeatherLayer';
 import { WeatherForeground } from './animations/WeatherForeground';
 import { ElectricTerrainField } from './animations/ElectricTerrainField';
-import { MistyTerrainField } from './animations/MistyTerrainField';
+import { MistyTerrainBackdrop, MistyTerrainFrontier } from './animations/MistyTerrainField';
 import { BattleHud } from './animations/BattleHud';
 import { AttackEffect } from './animations/AttackEffect';
 import { ImpactEffect } from './animations/ImpactEffect';
@@ -327,7 +327,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                     <div className="scene-terrain-tint" />
                     <div className="scene-ground-surface" />
                     <ElectricTerrainField terrain={terrain} reducedMotion={reducedMotion} />
-                    <MistyTerrainField terrain={terrain} reducedMotion={reducedMotion} />
+                    <MistyTerrainBackdrop terrain={terrain} reducedMotion={reducedMotion} />
                 </div>
 
                 {/* 3. Pokémon */}
@@ -338,6 +338,9 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
 
                 {/* 4. Efeitos */}
                 <div data-scene-layer="effects" className="scene-layer scene-effects-layer" aria-hidden="true">
+                    {/* Névoa frontal do Campo de Névoa Mística: à frente dos Pokémon,
+                        suave (opacidade baixa), atrás da HUD/controles e dos efeitos de golpe */}
+                    <MistyTerrainFrontier terrain={terrain} reducedMotion={reducedMotion} />
                     {/* Chuva de tempestade (gotas e relâmpagos) à frente dos Pokémon e atrás da HUD/controles */}
                     <WeatherForeground weather={weather} reducedMotion={reducedMotion} />
                     {transP2.phase === 'throwing' && <PokeballThrow side="p2" reducedMotion={reducedMotion} />}
