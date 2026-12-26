@@ -137,7 +137,7 @@ export const HIDDEN_STATUSES = [
     'tantrum-boost', 'facade-boost', 'secret-power-effect', 'hidden-power-type', 
     'thunder-fang-effect', 'ice-fang-effect', 'brine-boost', 'all-stats-up', 
     'incinerate-effect', 'wake-up-slap', 'trailblaze-effect', 'superpower-drop', 
-    'close-combat-drop', 'self-atk-def-down', 'self-spAttack-down-2', 'burning-jealousy',
+    'close-combat-drop', 'v-create-drop', 'self-spAttack-down-2', 'burning-jealousy',
     'scorching-sands', 'breaking-swipe', 'alluring-voice'
 ];
 

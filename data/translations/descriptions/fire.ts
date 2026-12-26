@@ -35,5 +35,6 @@ export const fireDescriptions: Record<string, string> = {
   'fusion-flare': 'O usuário incinera tudo com uma chama gigante. O poder dobra se usado logo após o Raio de Fusão.',
   'fire-lash': 'O usuário ataca com um chicote de chamas ardentes. Reduz a Defesa do alvo.',
   'blue-flare': 'O alvo é engolido por uma intensa e bela chama azul. Pode deixar o alvo queimado.',
-  'raging-fury': 'O usuário ataca furiosamente por 2 a 3 turnos e depois fica confuso.'
+  'raging-fury': 'O usuário ataca furiosamente por 2 a 3 turnos e depois fica confuso.',
+  'v-create': 'Com uma chama ardente na testa, o usuário se lança contra o alvo. Isso reduz as estatísticas de Defesa, Defesa Especial e Velocidade do usuário.'
 };

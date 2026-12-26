@@ -10,5 +10,5 @@ export const fireMoves: Record<string, string> = {
   'burning-jealousy': 'Inveja Ardente', 'burn-up': 'Combustão', 'torch-song': 'Canção da Tocha', 'temper-flare': 'Chama de Fúria',
   'fire-pledge': 'Voto de Fogo', 'fiery-dance': 'Dança de Fogo', 'shell-trap': 'Armadilha de Concha',
   'fusion-flare': 'Chama de Fusão', 'fire-lash': 'Chicote de Fogo', 'blue-flare': 'Chama Azul',
-  'raging-fury': 'Fúria Ardente'
+  'raging-fury': 'Fúria Ardente', 'v-create': 'Criação V'
 };

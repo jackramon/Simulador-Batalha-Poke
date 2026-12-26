@@ -7,7 +7,8 @@ import { Pokemon, Move } from '../../../../types';
 const NON_BOOSTED_EFFECTS = [
     'superpower-drop',      // Superpower (Self drop)
     'self-spAttack-down-2', // Overheat, Draco Meteor (Self drop)
-    'self-atk-def-down',    // V-create, Close Combat (Self drop)
+    'self-atk-def-down',    // (legado, sem golpes atuais)
+    'v-create-drop',        // V-create (Self drop: Defesa/Def. Esp./Velocidade)
     'self-faint',           // Explosion, Self-Destruct
     'switch-self',          // U-turn, Volt Switch (Primary mechanic)
     'parting-shot-effect',  // Parting Shot (Status move, but explicitly listed for safety)

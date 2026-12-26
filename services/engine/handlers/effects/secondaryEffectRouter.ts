@@ -144,6 +144,19 @@ export function handleSecondaryEffects(
       return {};
   }
 
+  // V-create: a queda de Defesa/Def. Esp./Velocidade é do USUÁRIO e é regra
+  // principal do golpe, não efeito secundário — acontece mesmo quando o
+  // Substituto absorve o dano e não é bloqueada por Sheer Force, Shield Dust
+  // nem Overcoat do defensor. Consome exatamente 1 sorteio (chance 100),
+  // igual ao caminho genérico, e retorna sem rodar o Stench no fim.
+  if (move.name === 'v-create' && move.effect?.status === 'v-create-drop') {
+      nextBattleRandom(state, prng);
+      StatChanges.applyMoveStatChange(attacker, 'defense-down', logs, false, false, move.name, state);
+      StatChanges.applyMoveStatChange(attacker, 'spDefense-down', logs, false, false, move.name, state);
+      StatChanges.applyMoveStatChange(attacker, 'speed-down', logs, false, false, move.name, state);
+      return {};
+  }
+
   if (SheerForce.shouldBlockSecondaryEffects(attacker, move)) {
       return {};
   }
@@ -405,9 +418,13 @@ export function handleSecondaryEffects(
       else if (move.effect?.status === 'trailblaze-effect') {
           Trailblaze.handleTrailblazeEffect(attacker, logs, state);
       }
-      else if (move.effect?.status === 'self-atk-def-down') {
-          StatChanges.applyMoveStatChange(attacker, 'attack-down', logs, false, false, move.name, state);
+      else if (move.effect?.status === 'v-create-drop') {
+          // V-create é roteado por nome antes dos bloqueios (regra principal do
+          // usuário); este ramo fica só como rede de segurança para chamadas
+          // que não passaram pela rota antecipada.
           StatChanges.applyMoveStatChange(attacker, 'defense-down', logs, false, false, move.name, state);
+          StatChanges.applyMoveStatChange(attacker, 'spDefense-down', logs, false, false, move.name, state);
+          StatChanges.applyMoveStatChange(attacker, 'speed-down', logs, false, false, move.name, state);
       }
       else if (move.name === 'fleur-cannon') {
           FleurCannon.handleFleurCannonEffect(attacker, logs, state);
