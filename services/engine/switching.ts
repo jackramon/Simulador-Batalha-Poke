@@ -3,6 +3,7 @@ import { BattleState, Pokemon, LogEntry } from '../../types';
 import * as Effects from '../effectHandlers';
 import { log } from './utils';
 import * as NaturalCure from './handlers/abilities/natural_cure';
+import * as Forecast from './handlers/abilities/forecast';
 import * as ZeroToHero from './handlers/abilities/zero_to_hero';
 import * as JawLock from './handlers/moves/jawLock';
 import * as Hazards from './handlers/hazards';
@@ -131,6 +132,11 @@ function performSwitchDraft(
 
     // Gatilho modular de habilidades ao sair (Switch Out)
     NaturalCure.handleNaturalCure(oldPokemon, logs);
+
+    // Castform (Previsão): fora de campo volta sempre à forma base Normal.
+    // A reentrada já chama handleForecast via handleEntryAbilities, então
+    // voltar sob sol/chuva/neve entra direto na forma do clima.
+    Forecast.resetCastformForm(oldPokemon, logs);
 
     if (oldPokemon.ability === 'regenerator' && !oldPokemon.isFainted) {
        const heal = Math.floor(oldPokemon.maxHP / 3);

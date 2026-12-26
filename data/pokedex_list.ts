@@ -44,7 +44,7 @@ export const POKEMON_LIST = [
   "roselia", "gulpin", "swalot", "carvanha", "sharpedo", "wailmer", "wailord", "numel", "camerupt", "torkoal",
   "spoink", "grumpig", "spinda", "trapinch", "vibrava", "flygon", "cacnea", "cacturne", "swablu", "altaria",
   "zangoose", "seviper", "lunatone", "solrock", "barboach", "whiscash", "corphish", "crawdaunt", "baltoy", "claydol",
-  "lileep", "cradily", "anorith", "armaldo", "feebas", "milotic", "castform", "castform-sunny", "castform-rainy", "castform-snowy",
+  "lileep", "cradily", "anorith", "armaldo", "feebas", "milotic", "castform",
   "kecleon", "shuppet", "banette", "duskull", "dusclops", "tropius", "chimecho", "absol", "wynaut",
   "snorunt", "glalie", "spheal", "sealeo", "walrein", "clamperl", "huntail", "gorebyss", "relicanth", "luvdisc", "bagon", "shelgon", "salamence",
   "beldum", "metang", "metagross", "regirock", "regice", "registeel", "latias", "latios", "kyogre", "kyogre-primal", "groudon", "groudon-primal", "rayquaza",

@@ -15,6 +15,15 @@ import { normalizeTeamInstanceIds } from '../../utils/pokemonIdentity';
 export const MAX_POKEMON_ID = 1025;
 const MOVE_FETCH_CAP = 60; // Increased to ensure variety
 
+/** Formas sazonais do Castform: nunca são espécie inicial — nascem da Previsão em batalha. */
+export const CASTFORM_BATTLE_FORM_SLUGS = new Set(['castform-sunny', 'castform-rainy', 'castform-snowy']);
+
+/** Resolve slugs legados de forma de Castform para a espécie base `castform`. */
+export function resolveCastformBaseIdentifier(identifier: string | number): string | number {
+  if (typeof identifier !== 'string') return identifier;
+  return CASTFORM_BATTLE_FORM_SLUGS.has(identifier.toLowerCase()) ? 'castform' : identifier;
+}
+
 function getRandomInt(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -45,7 +54,7 @@ export async function fetchPokemonData(
     itemsEnabled: boolean = true,
     forcedShiny?: boolean
 ): Promise<Pokemon> {
-  const data = await fetchRawPokemonData(identifier);
+  const data = await fetchRawPokemonData(resolveCastformBaseIdentifier(identifier));
 
   if (!data || !data.types) {
       console.error("INVALID DATA FOR", identifier, data);
@@ -484,7 +493,12 @@ export async function fetchTeam(
             'morpeko-hangry',
             'eternatus-eternamax',
             'terapagos-terastal',
-            'terapagos-stellar'
+            'terapagos-stellar',
+            // Castform: as formas sazonais nascem da Previsão em batalha;
+            // só a base `castform` entra no time inicial.
+            'castform-sunny',
+            'castform-rainy',
+            'castform-snowy'
         ];
 
         if (category === 'all') {
@@ -544,7 +558,8 @@ export async function fetchTeam(
     } else {
         const names = input.split(',').map(s => s.trim()).filter(s => s.length > 0);
         // If manual/builder, we fetch exactly what is asked.
-        const promises = names.map(name => fetchPokemonData(name, false, randomIvs, randomLevels, megaEnabled, itemsEnabled));
+        // Castform sazonal nunca é espécie inicial: slug legado vira a base.
+        const promises = names.map(name => fetchPokemonData(resolveCastformBaseIdentifier(name), false, randomIvs, randomLevels, megaEnabled, itemsEnabled));
         const team = await Promise.all(promises);
         return normalizeTeamInstanceIds(team, playerNum);
     }

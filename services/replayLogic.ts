@@ -41,7 +41,13 @@ export const REPLAY_FORMAT_VERSION = 1;
 // do parceiro na troca; o estado pós-turno (e o hash do checkpoint) muda. Replays gravados em revisões
 // anteriores foram produzidos com as regras antigas e podem divergir na reprodução: a
 // divergência é real e continua sendo reportada, sem tolerância que a esconda.
-export const REPLAY_ENGINE_REVISION = '4.6.8';
+// A 4.6.9 deu forma canônica completa ao Castform (Previsão): nome exibido, tipo e os
+// três sprites (arte, costas e pixel) passam a seguir o clima em campo, com reversão
+// à forma base ao sair ou quando a habilidade é suprimida. O estado pós-turno muda
+// (types/backSpriteUrl/pixelSpriteUrl entram no hash); as formas sazonais deixam de ser
+// espécie inicial selecionável/sorteável. Replays antigos com Castform divergem de forma
+// real na reprodução, sem tolerância que a esconda.
+export const REPLAY_ENGINE_REVISION = '4.6.9';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.

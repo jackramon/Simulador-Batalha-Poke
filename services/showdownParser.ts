@@ -435,9 +435,14 @@ async function resolveSet(set: ParsedSet): Promise<Pokemon> {
     }
 
     const expectedApiName = POKEAPI_NAME_MAP[set.species] ?? set.species;
+    // Castform sazonal é apelido de espécie, nunca espécie inicial: o slug
+    // informado (castform-sunny/-rainy/-snowy) resolve para a base castform.
+    const isCastformFormSlug = /^castform-(sunny|rainy|snowy)$/.test(expectedApiName);
     // A PokeAPI pode devolver a forma canônica mais específica (ex.: "mimikyu" -> "mimikyu-disguised"),
     // mas nunca uma espécie-base no lugar de uma forma inexistente: esse fallback silencioso é rejeitado.
-    const speciesMatches = base.speciesId
+    const speciesMatches = isCastformFormSlug
+        ? base.speciesId === 'castform'
+        : base.speciesId
         ? base.speciesId === expectedApiName || base.speciesId.startsWith(`${expectedApiName}-`)
         : true;
     if (!speciesMatches) {
@@ -541,8 +546,10 @@ const titleFromSlug = (slug: string): string =>
         .join(' ');
 
 const speciesDisplayName = (pokemon: Pokemon): string => {
-    const slug = (pokemon.speciesId ?? pokemon.name ?? '').trim();
-    return slug
+    // Castform sazonal nunca é exportado como espécie: a base manda sempre.
+    const rawSlug = (pokemon.speciesId ?? pokemon.name ?? '').trim();
+    const baseSlug = /^castform-(sunny|rainy|snowy)$/i.test(rawSlug) ? 'castform' : rawSlug;
+    return baseSlug
         .split('-')
         .map(word => (word ? word.charAt(0).toUpperCase() + word.slice(1) : word))
         .join('-');

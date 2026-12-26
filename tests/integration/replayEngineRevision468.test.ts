@@ -91,7 +91,7 @@ const buildTeams = () => {
 
 describe('4.6.8 revisão semântica do replay', () => {
   it('avança a revisão do motor sem mudar o formato', () => {
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.8');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.9');
     expect(REPLAY_FORMAT_VERSION).toBe(1);
   });
 
@@ -102,7 +102,7 @@ describe('4.6.8 revisão semântica do replay', () => {
       prngState: createBattlePRNGState(SEED),
     });
     const replay = createBattleReplay(liveState, CONFIG, SEED);
-    expect(replay.engineRevision).toBe('4.6.8');
+    expect(replay.engineRevision).toBe('4.6.9');
 
     const liveActions = {
       p1Action: { type: 'move', data: jawLock, user: attacker, playerNum: 1 } as Action,

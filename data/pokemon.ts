@@ -169,9 +169,9 @@ export const NAME_SUFFIX_TRANSLATIONS: Record<string, string> = {
   '-own-tempo': ' Tempo Próprio', // Rockruff
   '-core': ' Núcleo', // Minior
   '-meteor': ' Meteoro', // Minior
-  '-sunny': ' Forma Solar', // Castform
-  '-rainy': ' Forma de Chuva', // Castform
-  '-snowy': ' Forma de Neve', // Castform
+  '-sunny': ' Forma Ensolarada', // Castform (forma de batalha, nunca espécie inicial)
+  '-rainy': ' Forma Chuvosa', // Castform (forma de batalha, nunca espécie inicial)
+  '-snowy': ' Forma de Neve', // Castform (forma de batalha, nunca espécie inicial)
   '-east': ' Mar Leste', // Gastrodon
   '-west': ' Mar Oeste', // Gastrodon
   '-terastal': ' Terastal', // Terapagos

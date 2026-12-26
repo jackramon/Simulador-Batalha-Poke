@@ -2,6 +2,7 @@
 import { Pokemon, LogEntry } from '../../../../types';
 import { log } from '../../utils';
 import { BATTLE_MESSAGES } from '../../../../data/battleMessages';
+import * as Forecast from '../abilities/forecast';
 
 // Habilidades que não podem ser suprimidas (Gen 9)
 const UNSUPPRESSABLE_ABILITIES = [
@@ -36,7 +37,10 @@ export function handleGastroAcid(
         return;
     }
 
-    // 3. Aplica o efeito
+    // Aplica o efeito
     defender.statusEffects['gastro-acid'] = { turns: -1 };
     log(logs, `A habilidade de ${defender.name} foi suprimida!`, 'text-purple-600 font-bold italic');
+
+    // Castform (Previsão suprimida, Gen V+): reverte na hora à forma base.
+    Forecast.resetCastformForm(defender, logs);
 }
