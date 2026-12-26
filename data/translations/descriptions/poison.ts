@@ -10,7 +10,7 @@ export const poisonDescriptions: Record<string, string> = {
   'poison-jab': 'O usuário apunhala o alvo com um braço venenoso. Pode envenenar.',
   'poison-fang': 'Morde com presas tóxicas. Pode envenenar gravemente.',
   'cross-poison': 'Um golpe cortante venenoso. Alta chance de crítico e pode envenenar.',
-  'gunk-shot': 'Tiro de Sujeira',
+  'gunk-shot': 'O usuário atira lixo sujo no alvo para atacar. Também pode envenenar o alvo.',
   'venoshock': 'Causa o dobro de dano se o alvo já estiver envenenado.',
   'sludge-wave': 'O usuário ataca com uma onda de lodo. Pode envenenar.',
   'acid-spray': 'Spray Ácido',
