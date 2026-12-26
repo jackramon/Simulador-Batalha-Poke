@@ -23,7 +23,8 @@ export function isTrapped(pokemon: Pokemon | null, opponent: Pokemon | null, sta
     const trappingStatuses = [
         'bind', 'wrap', 'fire-spin', 'whirlpool', 'clamp', 
         'sand-tomb', 'magma-storm', 'infestation', 'snap-trap', 'thunder-cage',
-        'cant-escape' // Adicionado para Thousand Waves / Anchor Shot
+        'cant-escape', // Adicionado para Thousand Waves / Anchor Shot
+        'ingrain' // Enraizar: o usuário não pode trocar enquanto estiver enraizado
     ];
     if (trappingStatuses.some(status => !!pokemon.statusEffects[status])) {
         return true;

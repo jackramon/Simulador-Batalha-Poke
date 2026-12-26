@@ -14,6 +14,7 @@ import * as Wish from './handlers/moves/wish';
 import * as Yawn from './handlers/moves/yawn';
 import * as LuckyChant from './handlers/moves/luckyChant';
 import * as TemporaryEffectTicks from './handlers/moves/temporaryEffectTicks';
+import * as PsychicNoise from './handlers/moves/psychicNoise';
 import { acquireBattleDraft, releaseBattleDraft } from './stateTransactions';
 import { BattlePRNG } from '../../utils/prng';
 
@@ -283,7 +284,7 @@ function processTurnEndDraft(currentState: BattleState, config: BattleConfig, pr
   // Enraizar e Maldição são processados após os efeitos padrão, preservando a ordem das mensagens.
   allActive.forEach(p => {
     if (p && !p.isFainted) {
-      if (p.statusEffects['ingrain'] && p.hp < p.maxHP) {
+      if (p.statusEffects['ingrain'] && p.hp < p.maxHP && !PsychicNoise.isHealBlocked(p)) {
         let healAmount = Math.floor(p.maxHP / 16) || 1;
 
         if (p.heldItem === 'big-root' && !Klutz.isItemSuppressed(p, state)) {

@@ -31,6 +31,7 @@ const STATUS_ICONS: Record<string, string> = {
     'thunder-cage': '🕸️',
     infestation: '🕸️',
     'cant-escape': '⚓',
+    'ingrain': '🌱',
     'fire-spin': '🌪️',
     'magma-storm': '🌪️',
     whirlpool: '🌀',
