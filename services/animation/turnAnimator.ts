@@ -90,6 +90,9 @@ export class TurnAnimator {
                     const moveClass = moveUsedEvent?.moveClass ?? normalizeMoveClass(selected?.damageClass);
                     const moveType = moveUsedEvent?.moveType ?? selected?.type;
                     const moveName = moveUsedEvent?.moveName ?? selected?.name;
+                    // O turno de recarga/descanso (Hiper Raio etc.) não é ataque:
+                    // o Pokémon apenas passa a vez, sem animação de ataque nem de impacto.
+                    if (moveName === 'recharge') return;
                     const attackState: BattleAnimationState = { id: actorId, type: 'attack' };
                     if (moveClass) attackState.moveClass = moveClass;
                     if (moveType) attackState.moveType = moveType;

@@ -4,7 +4,6 @@ import { ITEMS_DATA } from './data/items';
 import { canMegaEvolveForPokemon } from './services/megaProfile';
 import { useBattleController } from './hooks/useBattleController';
 import * as BattleEngine from './services/engine'; 
-import { createRechargeActionData } from './services/engine/temporaryActions';
 import { useDynamicBGM } from './hooks/useDynamicBGM'; // Novo Hook
 import { useDarkMode } from './hooks/useDarkMode';
 
@@ -889,9 +888,9 @@ export default function App() {
                                                     )}
                                                 </div>
                                             ) : currentActive?.mustRecharge ? (
-                                                <button className="bg-gray-600 text-white font-bold py-4 rounded-lg w-auto mx-auto block px-12 shadow-lg" onClick={() => handlePlayerAction(currentPlayer, 'move', createRechargeActionData())}>
-                                                    {`O ${currentActive?.name ?? 'Pokémon'} precisa descansar. (Clique aqui!)`}
-                                                </button>
+                                                <p className="text-gray-600 dark:text-slate-300 font-bold text-center py-4" data-recharge-status="">
+                                                    {`O ${currentActive?.name ?? 'Pokémon'} está descansando...`}
+                                                </p>
                                             ) : (
                                                 <div className={isSceneMaximized ? 'space-y-4' : 'space-y-2'}>
                                                     <div className={`grid grid-cols-2 ${isSceneMaximized ? 'gap-4' : 'gap-2'} max-w-lg mx-auto`}>

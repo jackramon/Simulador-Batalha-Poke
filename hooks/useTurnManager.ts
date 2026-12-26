@@ -12,6 +12,7 @@ import { removerItem } from '../utils/safeStorage';
 import { isPokemonOnTeam, resolvePokemonTarget } from '../utils/pokemonIdentity';
 import { appendReplayCheckpointSnapshot, createBattleReplayEvent, createReplayCheckpoint } from '../services/replayLogic';
 import { BattleSession, type TurnResolutionToken } from '../services/battleSession';
+import { createRechargeActionData } from '../services/engine/temporaryActions';
 
 interface TurnManagerProps {
     state: BattleState;
@@ -544,6 +545,48 @@ export const useTurnManager = ({
             battleSession.finishResolution(resolution);
         }
     };
+
+    // Recarga automática: golpes que causam dano no primeiro turno e exigem descanso
+    // no seguinte (Hiper Raio, Giga Impacto etc.) passam a vez sem clique. Usa a mesma
+    // ação `recharge` da IA e do replay, preservando estado, logs e determinismo.
+    useEffect(() => {
+        if (!state.isBattleInProgress || state.winner || state.waitingForAction) return;
+        const sessionId = battleSession.sessionId;
+        const turn = state.turn;
+        const rechargePlayers: Array<{ player: 1 | 2; instanceId: string | undefined }> = [];
+        if (!p1Action && state.currentPokemon1?.mustRecharge && !state.currentPokemon1.isFainted) {
+            rechargePlayers.push({ player: 1, instanceId: state.currentPokemon1.instanceId });
+        }
+        // No modo automático do oponente, a IA já decide a recarga; só agimos no manual.
+        if (!p2Action && configRef.current.opponentMode === 'manual'
+            && state.currentPokemon2?.mustRecharge && !state.currentPokemon2.isFainted) {
+            rechargePlayers.push({ player: 2, instanceId: state.currentPokemon2.instanceId });
+        }
+        if (rechargePlayers.length === 0) return;
+
+        const cancelTimer = battleSession.schedule(sessionId, () => {
+            if (!battleSession.isCurrent(sessionId) || battleSession.activeResolution) return;
+            if (stateRef.current.turn !== turn || stateRef.current.waitingForAction) return;
+            for (const { player, instanceId } of rechargePlayers) {
+                const active = player === 1 ? stateRef.current.currentPokemon1 : stateRef.current.currentPokemon2;
+                if (!active || active.instanceId !== instanceId || !active.mustRecharge || active.isFainted) continue;
+                handlePlayerAction(player, 'move', createRechargeActionData());
+            }
+        }, 600);
+        return () => { cancelTimer?.(); };
+    }, [
+        state.turn,
+        state.isBattleInProgress,
+        state.winner,
+        state.waitingForAction,
+        state.currentPokemon1?.instanceId,
+        state.currentPokemon1?.mustRecharge,
+        state.currentPokemon2?.instanceId,
+        state.currentPokemon2?.mustRecharge,
+        config.opponentMode,
+        p1Action,
+        p2Action,
+    ]);
 
     // Auto-Move Trigger
     useEffect(() => {
