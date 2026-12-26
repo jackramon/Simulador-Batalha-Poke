@@ -3,6 +3,8 @@ import { Pokemon, Move, BattleState, Action } from '../../../../types';
 import { log } from '../../utils';
 import { BATTLE_MESSAGES } from '../../../../data/battleMessages';
 import * as TerrainPulse from '../moves/terrainPulse';
+import * as WeatherBall from '../moves/weatherBall';
+import * as AirLock from '../abilities/air_lock';
 import * as Normal from './normal';
 import * as Fire from './fire';
 import * as Water from './water';
@@ -62,6 +64,19 @@ export function calculateBasePower(
             log(logs, BATTLE_MESSAGES.TERRAIN_PULSE_BOOST(), 'text-purple-600 font-bold italic');
         }
         return res.power;
+    }
+
+    if (move.name === 'weather-ball') {
+        // O pipeline já reescreveu `move.type` para o tipo efetivo do clima,
+        // então o despacho por tipo nunca chegaria ao handler normal: o poder
+        // dobrado é resolvido aqui pelo nome, com o clima efetivo (Air Lock
+        // suspende). Sem clima, volta ao caminho normal abaixo (50).
+        const weather = AirLock.isWeatherSuppressed(state) ? 'none' : (state?.weather || 'none');
+        const boosted = WeatherBall.getPower(move.power, weather);
+        if (boosted !== move.power && hitIndex === 0) {
+            log(logs, `A Bola Climática mudou de tipo e dobrou de força!`, 'text-indigo-600 font-bold italic');
+        }
+        return boosted;
     }
 
     const handler = typeHandlers[move.type];

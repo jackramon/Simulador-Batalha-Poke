@@ -47,7 +47,12 @@ export const REPLAY_FORMAT_VERSION = 1;
 // (types/backSpriteUrl/pixelSpriteUrl entram no hash); as formas sazonais deixam de ser
 // espécie inicial selecionável/sorteável. Replays antigos com Castform divergem de forma
 // real na reprodução, sem tolerância que a esconda.
-export const REPLAY_ENGINE_REVISION = '4.6.9';
+// A 4.6.10 corrigiu a Bola Climática (Weather Ball): tipo e poder passam a seguir o
+// clima efetivo (Air Lock/Cloud Nine suspendem para Normal/50) nos dois caminhos de
+// dano e na prévia do botão; antes, o poder lia o clima cru do estado e a prévia
+// ignorava o efeito. Replays antigos com o golpe sob clima suprimido divergem de
+// forma real na reprodução, sem tolerância que a esconda.
+export const REPLAY_ENGINE_REVISION = '4.6.10';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.

@@ -10,6 +10,7 @@ import * as Pixilate from '../services/engine/handlers/abilities/pixilate';
 import * as LiquidVoice from '../services/engine/handlers/abilities/liquid_voice';
 import * as HiddenPower from '../services/engine/handlers/moves/hiddenPower';
 import * as TerrainPulse from '../services/engine/handlers/moves/terrainPulse';
+import * as WeatherBall from '../services/engine/handlers/moves/weatherBall';
 import * as TeraBlast from '../services/engine/handlers/moves/teraBlast';
 import * as TeraStarstorm from '../services/engine/handlers/moves/teraStarstorm';
 import * as Klutz from '../services/engine/handlers/abilities/klutz';
@@ -53,6 +54,9 @@ export const MoveButton: React.FC<MoveButtonProps> = ({ move, user, target, weat
     if (move.name === 'terrain-pulse') {
         t = TerrainPulse.getEffectiveType(simulationUser, currentTerrain);
     }
+    if (move.name === 'weather-ball') {
+        t = WeatherBall.getEffectiveType(weather);
+    }
     t = HiddenPower.getEffectiveType(simulationUser, { ...move, type: t });
     t = LiquidVoice.getModifiedType(simulationUser, { ...move, type: t });
     t = Refrigerate.getEffectiveMoveType(simulationUser, { ...move, type: t });
@@ -64,6 +68,9 @@ export const MoveButton: React.FC<MoveButtonProps> = ({ move, user, target, weat
   const displayPower = (() => {
       if (move.name === 'terrain-pulse') {
           return TerrainPulse.getTerrainPulsePower(simulationUser, move.power, currentTerrain).power;
+      }
+      if (move.name === 'weather-ball') {
+          return WeatherBall.getPower(move.power, weather);
       }
       return move.power;
   })();

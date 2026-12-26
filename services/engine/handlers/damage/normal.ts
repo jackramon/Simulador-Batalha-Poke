@@ -9,6 +9,7 @@ import * as Retaliate from '../moves/retaliate';
 import * as Stomp from '../moves/stomp';
 import * as HpBased from '../moves/hpBased';
 import * as SmellingSalts from '../moves/smellingSalts';
+import * as AirLock from '../abilities/air_lock';
 import * as HornAttack from '../moves/hornAttack';
 import * as WringOut from '../moves/wringOut';
 import * as QuickAttack from '../moves/quickAttack';
@@ -46,7 +47,10 @@ export function getNormalMovePower(
         case 'echoed-voice':
             return EchoedVoice.getEchoedVoicePower(attacker, basePower);
         case 'weather-ball': {
-            const weather = state?.weather || 'none';
+            // Poder segue o clima EFETIVO: Air Lock/Cloud Nine suspendem o
+            // clima (Normal/50) mesmo com weather ativo no estado — a mesma
+            // regra que o pipeline aplica ao tipo do golpe.
+            const weather = AirLock.isWeatherSuppressed(state) ? 'none' : (state?.weather || 'none');
             basePower = WeatherBall.getPower(basePower, weather);
             if (hitIndex === 0 && weather !== 'none') {
                 log(logs, `A Bola Climática mudou de tipo e dobrou de força!`, 'text-indigo-600 font-bold italic');
