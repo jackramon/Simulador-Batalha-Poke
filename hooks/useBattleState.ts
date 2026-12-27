@@ -4,7 +4,7 @@ import { BattleState, BattleConfig, Pokemon, PlayerInventory, BattleReplay, Batt
 import { fetchTeam, clearApiCache, fetchRawPokemonData } from '../services/api';
 import { ITEMS_DATA } from '../data/items';
 import { getMegaStonesForPokemon } from '../data/items/megaStones';
-import { buildMegaProfile, resolveMegaTarget } from '../services/megaProfile';
+import { buildMegaProfile, preserveMegaProfiles, resolveMegaTarget } from '../services/megaProfile';
 import * as Effects from '../services/effectHandlers';
 import { createBattlePRNGState } from '../utils/prng';
 import { removerItem } from '../utils/safeStorage';
@@ -286,8 +286,11 @@ export const useBattleState = () => {
       if (!canWrite()) return;
       // Reserva uma única entrega terminal antes do terminate; a invalidação troca a sessão e a revoga.
       if (isTerminal && resolution && !battleSession.authorizeTerminalResolution(resolution)) return;
+      // O snapshot do motor foi montado antes da hidratação Mega concluir; sem a
+      // preservação, este commit apagaria o perfil e a Mega seguinte usaria o
+      // fallback JIT (sprite da espécie base nas espécies de Z-A/DLC).
       setState(prev => canCommit()
-          ? { ...newState, logs: [...prev.logs, ...logs] }
+          ? preserveMegaProfiles(prev, { ...newState, logs: [...prev.logs, ...logs] })
           : prev);
   };
 

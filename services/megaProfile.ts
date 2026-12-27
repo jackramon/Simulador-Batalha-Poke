@@ -1,5 +1,7 @@
-import type { Pokemon } from '../types';
+import type { BattleState, Pokemon } from '../types';
+import { MEGA_NO_SHINY_ART, MEGA_SPRITE_IDS } from '../data/items/megaSpriteIds';
 import { getMegaApiName, getMegaProfileName, resolveMegaStoneId } from '../data/items/megaStones';
+import { isSamePokemonInstance, restoreActivePokemonIdentity } from '../utils/pokemonIdentity';
 
 /**
  * Construção única do perfil Mega.
@@ -102,4 +104,86 @@ export function buildMegaProfile(
     pixelSpriteUrl,
     weight: megaData.weight || 500,
   };
+}
+
+const SPRITE_ROOT = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+
+export interface MegaSpriteUrls {
+  spriteUrl: string;
+  backSpriteUrl: string;
+  pixelSpriteUrl: string;
+}
+
+/**
+ * URLs de sprite da forma Mega a partir do id da PokeAPI (fallback JIT do motor,
+ * quando a evolução acontece sem `megaProfile` hidratado).
+ *
+ * As regras de shiny são as mesmas de `buildMegaProfile`: arte shiny quando a
+ * PokeAPI publica, senão o sprite pixel shiny; costas shiny variante a variante.
+ * Devolve `null` quando o `apiName` não está na tabela — o chamador mantém o
+ * sprite atual da instância.
+ */
+export function buildMegaSpriteUrls(apiName: string, isShiny?: boolean): MegaSpriteUrls | null {
+  const id = MEGA_SPRITE_IDS[apiName];
+  if (!id) return null;
+
+  if (!isShiny) {
+    return {
+      spriteUrl: `${SPRITE_ROOT}/other/official-artwork/${id}.png`,
+      backSpriteUrl: `${SPRITE_ROOT}/back/${id}.png`,
+      pixelSpriteUrl: `${SPRITE_ROOT}/${id}.png`,
+    };
+  }
+
+  return {
+    spriteUrl: MEGA_NO_SHINY_ART.has(apiName)
+      ? `${SPRITE_ROOT}/shiny/${id}.png`
+      : `${SPRITE_ROOT}/other/official-artwork/shiny/${id}.png`,
+    backSpriteUrl: `${SPRITE_ROOT}/back/shiny/${id}.png`,
+    pixelSpriteUrl: `${SPRITE_ROOT}/shiny/${id}.png`,
+  };
+}
+
+const isTransformedPokemon = (pokemon: Pokemon): boolean =>
+  !!(pokemon.statusEffects?.['transformed'] || pokemon.statusEffects?.['imposter']);
+
+const findProfileSource = (prev: BattleState, target: Pokemon): Pokemon | null => {
+  const candidates = [...prev.team1, ...prev.team2, prev.currentPokemon1, prev.currentPokemon2];
+  return candidates.find(candidate => !!candidate?.megaProfile && isSamePokemonInstance(candidate, target)) ?? null;
+};
+
+/**
+ * Preserva o `megaProfile` hidratado em segundo plano nos commits do motor.
+ *
+ * A hidratação é assíncrona e pode concluir no meio de um turno; o snapshot que o
+ * coordinator devolve foi montado antes e não sabe do perfil. Sem esta
+ * preservação, o commit seguinte apaga o perfil e a Mega Evolução seguinte cai no
+ * fallback JIT — que exibia o sprite da espécie base nas espécies de Legends:
+ * Z-A/DLC (mapa antigo cobria só as Megas clássicas).
+ *
+ * Regras: só repõe o perfil quando a instância é a mesma, a pedra continua
+ * compatível e é a MESMA de quando o perfil foi construído — pedra removida,
+ * trocada ou transformação/Ilusão mantêm a limpeza intencional. A entrada nunca é
+ * mutada; quando nada há a restaurar, `next` é devolvido como está.
+ */
+export function preserveMegaProfiles(prev: BattleState, next: BattleState): BattleState {
+  let restored = false;
+
+  const mergeTeam = (team: Pokemon[]): Pokemon[] => team.map(pokemon => {
+    if (pokemon.megaProfile || isTransformedPokemon(pokemon)) return pokemon;
+    const source = findProfileSource(prev, pokemon);
+    if (!source?.megaProfile) return pokemon;
+    const sourceTarget = resolveMegaTarget(source);
+    const nextTarget = resolveMegaTarget(pokemon);
+    if (!sourceTarget || !nextTarget || sourceTarget.stoneId !== nextTarget.stoneId) return pokemon;
+    restored = true;
+    return { ...pokemon, megaProfile: source.megaProfile };
+  });
+
+  const team1 = mergeTeam(next.team1);
+  const team2 = mergeTeam(next.team2);
+  if (!restored) return next;
+
+  // O ativo precisa continuar sendo o objeto canônico da equipe atualizada.
+  return restoreActivePokemonIdentity({ ...next, team1, team2 });
 }

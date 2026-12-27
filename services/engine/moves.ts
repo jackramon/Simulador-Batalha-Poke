@@ -23,58 +23,9 @@ import * as NaturePower from './handlers/moves/naturePower';
 import * as Pipeline from './movePipeline';
 import * as SkyDrop from './handlers/moves/skyDrop';
 import { acquireBattleDraft, preserveBattleDraftState, rehydrateAction, rehydrateMove, rehydratePokemon, releaseBattleDraft } from './stateTransactions';
+import { buildMegaSpriteUrls, resolveMegaTarget } from '../megaProfile';
+import { getMegaProfileName } from '../../data/items/megaStones';
 import { BattlePRNG } from '../../utils/prng';
-
-// --- MAPA ESTÁTICO DE SPRITES MEGA (Fallback para JIT) ---
-// Fonte da Verdade para IDs de arte oficial da PokeAPI (Formas Mega)
-const STATIC_MEGA_SPRITES: Record<string, number> = {
-    'venusaur': 10033,
-    'charizard': 10034, // Default X (Y tratado via item check)
-    'blastoise': 10036,
-    'alakazam': 10037,
-    'gengar': 10038,
-    'kangaskhan': 10039,
-    'pinsir': 10040,
-    'gyarados': 10041,
-    'aerodactyl': 10042,
-    'mewtwo': 10043, // Default X
-    'ampharos': 10045,
-    'scizor': 10046,
-    'heracross': 10047,
-    'houndoom': 10048,
-    'tyranitar': 10049,
-    'blaziken': 10050,
-    'gardevoir': 10051,
-    'mawile': 10052,
-    'aggron': 10053,
-    'medicham': 10054,
-    'manectric': 10055,
-    'banette': 10056,
-    'absol': 10057,
-    'garchomp': 10058,
-    'lucario': 10059,
-    'abomasnow': 10060,
-    'beedrill': 10090,
-    'pidgeot': 10073,
-    'slowbro': 10071,
-    'steelix': 10072,
-    'sceptile': 10065,
-    'swampert': 10064, // ID Correto PokeAPI (estava invertido com Altaria)
-    'sableye': 10066,
-    'sharpedo': 10070,
-    'camerupt': 10087,
-    'altaria': 10067, // ID Correto PokeAPI
-    'glalie': 10074,
-    'salamence': 10089,
-    'metagross': 10076,
-    'latias': 10062,
-    'latios': 10063,
-    'rayquaza': 10079,
-    'lopunny': 10088,
-    'gallade': 10068,
-    'audino': 10069,
-    'diancie': 10075
-};
 
 export function executeMove(
   currentState: BattleState,
@@ -157,30 +108,23 @@ function executeMoveDraft(
           let profile = attacker.megaProfile;
 
           if (!profile) {
-             // Fallback Síncrono para garantir que não trave e mostre o sprite correto
-             const lowerName = attacker.name.toLowerCase().trim();
-             let fallbackSprite = attacker.spriteUrl;
-             
-             // 1. Tenta pegar do mapa estático
-             if (STATIC_MEGA_SPRITES[lowerName]) {
-                 const id = STATIC_MEGA_SPRITES[lowerName];
-                 fallbackSprite = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
-             }
-
-             // 2. Ajuste manual para formas Y (Charizard/Mewtwo) se o item indicar
-             if (lowerName === 'charizard' && attacker.heldItem?.includes('y')) {
-                 fallbackSprite = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10035.png`; // Charizard Mega Y
-             } else if (lowerName === 'mewtwo' && attacker.heldItem?.includes('y')) {
-                 fallbackSprite = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10044.png`; // Mewtwo Mega Y
-             }
+             // Fallback Síncrono para garantir que não trave: monta o sprite da forma
+             // pelo MESMO resolvedor da fábrica/hidratação (espécie + pedra), cobrindo
+             // Legends: Z-A/DLC e apelidos — o mapa antigo era por nome exibido e só
+             // continha as Megas clássicas (exibia a espécie base nas novas).
+             const target = resolveMegaTarget(attacker);
+             const urls = target ? buildMegaSpriteUrls(target.apiName, attacker.isShiny) : null;
+             const fallbackSprite = urls?.spriteUrl ?? attacker.spriteUrl;
 
              profile = {
-                 name: `Mega ${attacker.name}`,
+                 name: target
+                     ? getMegaProfileName(attacker.name, target.stoneId)
+                     : `Mega ${attacker.name}`,
                  spriteUrl: fallbackSprite,
-                 // CRUCIAL: Usamos o sprite frontal (fallbackSprite) também para o backSprite.
-                 // A BattleScene inverte (espelha) automaticamente se não detectar "/back/" na URL.
-                 backSpriteUrl: fallbackSprite, 
-                 pixelSpriteUrl: attacker.pixelSpriteUrl,
+                 // Sem URL de costas própria, a BattleScene espelha a frontal
+                 // (só há espelhamento quando a URL não contém "/back/").
+                 backSpriteUrl: urls?.backSpriteUrl ?? fallbackSprite,
+                 pixelSpriteUrl: urls?.pixelSpriteUrl ?? attacker.pixelSpriteUrl,
                  types: attacker.types, // Mantém tipos (fallback seguro)
                  ability: attacker.ability, // Mantém habilidade (fallback seguro)
                  weight: attacker.weight,
