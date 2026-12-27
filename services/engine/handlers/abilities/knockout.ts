@@ -10,6 +10,7 @@ import * as FellStinger from '../moves/fellStinger';
 import * as Grudge from '../moves/grudge';
 import * as AsOneSpectrier from './as_one_spectrier';
 import * as BattleBond from './battle_bond';
+import * as Eelevate from './eelevate';
 
 export function handleKnockoutAbilities(attacker: Pokemon, defender: Pokemon, move: Move, logs: LogEntry[], defenderInitialHp: number = 0, state?: BattleState) {
     // --- GATILHO DE MOVIMENTO: Rancor (Grudge) ---
@@ -68,6 +69,10 @@ export function handleKnockoutAbilities(attacker: Pokemon, defender: Pokemon, mo
                 log(logs, `O Ultra Impulso de ${attacker.name} aumentou seu ${STAT_NAMES_PT[highestStatKey]}!`, 'text-indigo-600 font-bold');
             }
         }
+
+        // Elevação (Eelevate): ao nocautear com o golpe, aumenta em 1 estágio
+        // o atributo mais alto do portador (efeito de Ultra Impulso).
+        Eelevate.handleEelevateKnockoutBoost(attacker, logs, state);
 
         // Verifica efeito do Ferrão Mortal
         FellStinger.handleFellStinger(attacker, move, logs);

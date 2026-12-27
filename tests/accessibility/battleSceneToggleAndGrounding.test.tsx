@@ -319,6 +319,17 @@ describe('BattleScene — toggle sem relançamento e apoio no chão', () => {
         expect(el2?.className).toContain('animate-idle-float-delay');
     });
 
+    it('Elevação (Eelevate) flutua como a Levitação', () => {
+        const elevado = p1Terrestre({ types: ['electric'], ability: 'eelevate' });
+        mountScene({ p1: elevado, p2: p2Terrestre(), isMaximized: true });
+
+        const el1 = sprite('p1');
+        expect(el1?.className).toContain('scene-sprite--aerial');
+        expect(el1?.className).not.toContain('scene-sprite--grounded');
+        expect(el1?.className).toContain('animate-idle-float');
+        expect(el1?.getAttribute('data-grounded')).toBeNull();
+    });
+
     it('voo de golpe em andamento (chargingMove) mantém a classe airborne atual', () => {
         const emVoo = p1Terrestre({ chargingMove: 'fly' });
         mountScene({ p1: emVoo, p2: p2Terrestre(), isMaximized: true });

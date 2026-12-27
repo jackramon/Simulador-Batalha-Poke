@@ -52,16 +52,11 @@ export function isGrounded(pokemon: Pokemon, state?: BattleState): boolean {
         }
     }
 
-    // Habilidade Levitate (Levitação)
-    // Verifica se a habilidade está ativa e não suprimida (ex: Gás Neutralizante, Mold Breaker)
-    if (pokemon?.ability === 'levitate') {
-        // Se temos o estado da batalha, podemos verificar o Gás Neutralizante
-        if (state) {
-            if (NeutralizingGas.canAbilityTrigger(pokemon, state)) {
-                return false;
-            }
-        } else {
-            // Sem estado (fallback seguro), assume que a habilidade funciona
+    // Habilidades de levitação: Levitate (Levitação) e Eelevate (Elevação).
+    // `canAbilityTrigger` cobre Ácido Gástrico mesmo sem estado e o Gás
+    // Neutralizante quando o estado está disponível.
+    if (pokemon?.ability === 'levitate' || pokemon?.ability === 'eelevate') {
+        if (NeutralizingGas.canAbilityTrigger(pokemon, state)) {
             return false;
         }
     }

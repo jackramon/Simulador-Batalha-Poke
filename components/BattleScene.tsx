@@ -85,7 +85,7 @@ const STATUS_ANIMATION_TYPES = new Set([
  * apenas de apresentação — nenhum valor é consumido pelo motor.
  */
 const isAerialPokemon = (pokemon: Pokemon): boolean =>
-    pokemon.types.includes('flying') || pokemon.ability === 'levitate'
+    pokemon.types.includes('flying') || pokemon.ability === 'levitate' || pokemon.ability === 'eelevate'
     || hidesSpriteWhileCharging(pokemon.chargingMove);
 
 export const BattleScene: React.FC<BattleSceneProps> = ({

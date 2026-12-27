@@ -505,6 +505,17 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
         const defenderStatus = { ...defender.statusEffects, isTerastallized: defender.isTerastallized };
         const eff = calculateTypeEffectiveness(effectiveType, defenderTypes, defender.ability, attacker.ability, move.name, defenderStatus);
 
+        // Gravidade suprime a levitação (Levitação/Elevação): sem este recálculo, a
+        // imunidade seria aplicada no bloco `eff.immunityType` abaixo, antes da
+        // correção de aterramento, e o golpe de Terra nunca acertaria sob Gravidade.
+        if (state.gravity && effectiveType === 'ground' && eff.immunityType && (defender.ability === 'levitate' || defender.ability === 'eelevate')) {
+            const groundedEff = calculateTypeEffectiveness(effectiveType, defenderTypes, 'none', attacker.ability, move.name, defenderStatus);
+            eff.multiplier = groundedEff.multiplier;
+            eff.message = groundedEff.message;
+            eff.color = groundedEff.color;
+            eff.immunityType = groundedEff.immunityType;
+        }
+
         // Balão de Ar: imunidade aos golpes de Terra enquanto intacto.
         if (AirBalloon.blocksGroundMove(defender, effectiveType, move.name, state)) {
             eff.multiplier = 0;
@@ -562,12 +573,13 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
 
         let finalMultiplier = eff.multiplier;
         if (state.gravity && effectiveType === 'ground' && finalMultiplier === 0) {
-            if (defender.types.includes('flying') || defender.ability === 'levitate') {
+            const hasLevitation = defender.ability === 'levitate' || defender.ability === 'eelevate';
+            if (defender.types.includes('flying') || hasLevitation) {
                 const groundedTypes = defenderTypes.filter(t => t !== 'flying');
                 if (groundedTypes.length === 0) {
                     finalMultiplier = 1.0;
                 } else {
-                    const newEff = calculateTypeEffectiveness(effectiveType, groundedTypes, defender.ability === 'levitate' ? 'none' : defender.ability, attacker.ability, move.name, defenderStatus);
+                    const newEff = calculateTypeEffectiveness(effectiveType, groundedTypes, hasLevitation ? 'none' : defender.ability, attacker.ability, move.name, defenderStatus);
                     finalMultiplier = newEff.multiplier;
                 }
             }

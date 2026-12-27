@@ -16,6 +16,7 @@ export const GROUP_D_F: Record<string, any> = {
   'dry-skin': { name: 'Pele Seca', type: 'passive', desc: 'Recupera HP na chuva e com água, mas sofre mais com fogo e sol.' },
   'early-bird': { name: 'Madrugador', type: 'passive', desc: 'O Pokémon acorda do sono duas vezes mais rápido.' },
   'earth-eater': { name: 'Comedor de Terra', type: 'absorb', value: 'ground', desc: 'Cura HP ao ser atingido por Terra.' },
+  'eelevate': { name: 'Elevação', type: 'immunity', value: 'ground', desc: 'O Pokémon flutua no ar, tornando-se imune a golpes do tipo Terra e aos efeitos de Espinhos, Espinhos Tóxicos, Teia Pegajosa e Armadilha de Arena. Quando nocauteia um oponente com um golpe, aumenta em 1 estágio seu atributo mais alto.' },
   'effect-spore': { name: 'Esporos de Efeito', type: 'onContact', desc: 'Pode paralisar, envenenar ou adormecer o atacante ao contato.' },
   'electric-surge': { name: 'Eletrogênese', type: 'onEntry', desc: 'Cria um Terreno Elétrico ao entrar em batalha.' },
   'electromorphosis': { name: 'Eletromorfose', type: 'onHit', desc: 'Torna-se carregado ao receber dano, aumentando o poder do próximo golpe Elétrico.' },

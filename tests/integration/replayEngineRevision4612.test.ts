@@ -85,7 +85,7 @@ const buildTeams = () => {
 
 describe('4.6.9 revisão semântica do replay — Castform', () => {
   it('avança a revisão do motor sem mudar o formato', () => {
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.11');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.12');
     expect(REPLAY_FORMAT_VERSION).toBe(1);
   });
 
@@ -95,7 +95,7 @@ describe('4.6.9 revisão semântica do replay — Castform', () => {
       prngState: createBattlePRNGState(SEED),
     });
     const replay = createBattleReplay(liveState, CONFIG, SEED);
-    expect(replay.engineRevision).toBe('4.6.11');
+    expect(replay.engineRevision).toBe('4.6.12');
 
     const liveActions = {
       p1Action: {

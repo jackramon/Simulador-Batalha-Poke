@@ -162,7 +162,7 @@ function checkMoveFailsCondition(move: Move, attacker: Pokemon, defender: Pokemo
 
         // Habilidades de imunidade conhecidas
         const ability = defender.ability;
-        if (ability === 'levitate' && move.type === 'ground') return true;
+        if ((ability === 'levitate' || ability === 'eelevate') && move.type === 'ground') return true;
         if (ability === 'water-absorb' && move.type === 'water') return true;
         if (ability === 'volt-absorb' && move.type === 'electric') return true;
         if (ability === 'sap-sipper' && move.type === 'grass') return true;
@@ -221,7 +221,7 @@ function estimateDamage(attacker: Pokemon, defender: Pokemon, move: Move, weathe
     // Ajustes simples de habilidades
     if (attacker.ability === 'technician' && power <= 60) damage *= 1.5;
     if (defender.ability === 'thick-fat' && (moveType === 'fire' || moveType === 'ice')) damage *= 0.5;
-    if (defender.ability === 'levitate' && moveType === 'ground') damage = 0;
+    if ((defender.ability === 'levitate' || defender.ability === 'eelevate') && moveType === 'ground') damage = 0;
     if (defender.ability === 'flash-fire' && moveType === 'fire') damage = 0;
     if (defender.ability === 'water-absorb' && moveType === 'water') damage = 0;
     if (defender.ability === 'volt-absorb' && moveType === 'electric') damage = 0;

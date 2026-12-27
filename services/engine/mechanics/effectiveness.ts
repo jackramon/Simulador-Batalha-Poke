@@ -50,9 +50,10 @@ export function calculateTypeEffectiveness(
   }
 
   if (!ignoresAbilities) {
-      // EXCEÇÃO: Ataque de Areia ignora Levitação
-      if (defenderAbility === 'levitate' && moveTypeLower === 'ground' && moveName !== 'sand-attack') {
-          return { multiplier: 0, message: 'Imune (Levitação)', color: 'text-gray-500 italic', immunityType: 'levitate' };
+      // EXCEÇÃO: Ataque de Areia ignora Levitação/Elevação
+      if ((defenderAbility === 'levitate' || defenderAbility === 'eelevate') && moveTypeLower === 'ground' && moveName !== 'sand-attack') {
+          const levitationLabel = defenderAbility === 'eelevate' ? 'Elevação' : 'Levitação';
+          return { multiplier: 0, message: `Imune (${levitationLabel})`, color: 'text-gray-500 italic', immunityType: defenderAbility };
       }
       
       if (defenderAbility === 'volt-absorb' && moveTypeLower === 'electric') return { multiplier: 0, message: 'Absorvido!', color: 'text-green-500', immunityType: 'volt-absorb' };
