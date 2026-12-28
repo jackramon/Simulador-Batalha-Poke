@@ -93,17 +93,29 @@ export class TurnAnimator {
                     // O turno de recarga/descanso (Hiper Raio etc.) não é ataque:
                     // o Pokémon apenas passa a vez, sem animação de ataque nem de impacto.
                     if (moveName === 'recharge') return;
-                    const attackState: BattleAnimationState = { id: actorId, type: 'attack' };
-                    if (moveClass) attackState.moveClass = moveClass;
-                    if (moveType) attackState.moveType = moveType;
-                    if (moveName) attackState.moveName = moveName;
-                    // Movimentos de dois turnos: o primeiro turno só carrega (sem dano/deslocamento),
-                    // a liberação acontece no turno seguinte (chargingMove já armado no estado).
-                    const chargePhase = getTwoTurnPhase(actor, moveName, step.state);
-                    if (chargePhase) attackState.chargePhase = chargePhase;
-                    setAnimation(attackState);
-                    if (!await wait(ATTACK_PHASE_MS / playbackSpeed)) return;
-                    setAnimation(null);
+                    // Sob recuo (flinch) o golpe é bloqueado na execução
+                    // (preMoveValidation): sem animação de ataque — apenas a de
+                    // recuo, detectada pelo impedimento de status logo abaixo.
+                    // No passo vivo do coordenador o recuo ainda está em
+                    // `actor.isFlinched`; o log estruturado cobre passos que já
+                    // o trazem no próprio passo.
+                    const flinched = actor?.isFlinched === true || step.logs.some(logEntry => {
+                        const block = readStatusBlockLog(logEntry);
+                        return block?.type === 'flinch' && block.targetId === actorId;
+                    });
+                    if (!flinched) {
+                        const attackState: BattleAnimationState = { id: actorId, type: 'attack' };
+                        if (moveClass) attackState.moveClass = moveClass;
+                        if (moveType) attackState.moveType = moveType;
+                        if (moveName) attackState.moveName = moveName;
+                        // Movimentos de dois turnos: o primeiro turno só carrega (sem dano/deslocamento),
+                        // a liberação acontece no turno seguinte (chargingMove já armado no estado).
+                        const chargePhase = getTwoTurnPhase(actor, moveName, step.state);
+                        if (chargePhase) attackState.chargePhase = chargePhase;
+                        setAnimation(attackState);
+                        if (!await wait(ATTACK_PHASE_MS / playbackSpeed)) return;
+                        setAnimation(null);
+                    }
                 }
             }
 
