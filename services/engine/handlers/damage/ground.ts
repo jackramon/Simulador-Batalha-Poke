@@ -1,5 +1,5 @@
 
-import { Pokemon, Move, BattleState } from '../../../../types';
+import { Pokemon, Move, BattleState, Action } from '../../../../types';
 import { log } from '../../utils';
 import { BATTLE_MESSAGES } from '../../../../data/battleMessages';
 import * as StompingTantrum from '../moves/stompingTantrum';
@@ -15,6 +15,7 @@ export function getGroundMovePower(
     state: BattleState | undefined,
     hitIndex: number,
     logs: {message: string, color: string}[],
+    defenderAction?: Action,
     prng?: BattlePRNG
 ): number {
     let basePower = move.power;

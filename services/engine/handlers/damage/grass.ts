@@ -32,6 +32,18 @@ export function getGrassMovePower(
             }
             return basePower;
         }
+        case 'grav-apple': {
+            // Maçã Gravítica: poder +50% sob Gravidade (a redução de Defesa
+            // é o efeito secundário genérico, chance 100).
+            if (state?.gravity) {
+                const boosted = Math.floor(basePower * 1.5);
+                if (hitIndex === 0) {
+                    log(logs, `A Gravidade aumentou o poder da Maçã Gravítica!`, 'text-purple-600 text-xs italic');
+                }
+                return boosted;
+            }
+            return basePower;
+        }
         case 'grass-pledge': {
             // Voto de Grama (Grass Pledge)
             return GrassPledge.getGrassPledgePower(attacker, basePower);

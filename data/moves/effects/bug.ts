@@ -18,4 +18,5 @@ export const bugEffects = {
   'steamroller': { status: 'stomp-effect', chance: 30 },
   'rage-powder': { status: 'rage-powder', chance: 100 },
   'attack-order': { status: 'high-crit', chance: 100 },
+  'spider-web': { status: 'cant-escape', chance: 100 },
 };

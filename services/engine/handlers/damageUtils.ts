@@ -124,6 +124,25 @@ export function calculateDamage(
         effectiveCategory = TeraBlast.getTeraBlastCategory(attacker, effectiveWeather, isGasActive);
     }
 
+    // Braço de Concha Lateral (Shell Side Arm): a categoria é a que causa
+    // mais dano ao alvo — compara as razões ataque/defesa calculadas dos
+    // dois lados (estágios, itens e clima já embutidos em calculateStat).
+    if (move.name === 'shell-side-arm') {
+        const atk = calculateStat(attacker, 'attack', effectiveWeather, isGasActive, false, currentTerrain, false, isWonderRoom, defender.ability);
+        const spa = calculateStat(attacker, 'spAttack', effectiveWeather, isGasActive, false, currentTerrain, false, isWonderRoom, defender.ability);
+        const def = calculateStat(defender, 'defense', effectiveWeather, isGasActive, false, currentTerrain, false, isWonderRoom, attacker.ability);
+        const spd = calculateStat(defender, 'spDefense', effectiveWeather, isGasActive, false, currentTerrain, false, isWonderRoom, attacker.ability);
+        effectiveCategory = atk / Math.max(1, def) >= spa / Math.max(1, spd) ? 'physical' : 'special';
+    }
+
+    // Geiser de Fótons (Photon Geyser): usa o maior entre Ataque e Atq.
+    // Especial calculados do usuário (ignora habilidades via MoongeistBeam).
+    if (move.name === 'photon-geyser') {
+        const atk = calculateStat(attacker, 'attack', effectiveWeather, isGasActive, false, currentTerrain, false, isWonderRoom, defender.ability);
+        const spa = calculateStat(attacker, 'spAttack', effectiveWeather, isGasActive, false, currentTerrain, false, isWonderRoom, defender.ability);
+        effectiveCategory = atk >= spa ? 'physical' : 'special';
+    }
+
     effectiveMoveType = HiddenPower.getEffectiveType(attacker, { ...move, type: effectiveMoveType });
 
     if (move.name === 'weather-ball') {

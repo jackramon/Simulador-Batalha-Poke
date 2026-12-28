@@ -55,14 +55,14 @@ export const REPLAY_FORMAT_VERSION = 1;
 // dano e na prévia do botão; antes, o poder lia o clima cru do estado e a prévia
 // ignorava o efeito. Replays antigos com o golpe sob clima suprimido divergem de
 // forma real na reprodução, sem tolerância que a esconda.
-// A 4.6.12 implementou Elevação (Eelevate), habilidade da Mega Eelektross: o portador
+// A 4.6.13 implementou Elevação (Eelevate), habilidade da Mega Eelektross: o portador
 // flutua (imune a golpes de Terra e aos hazards de chão, como a Levitação, perdendo a
 // imunidade sob Gravidade/Enraizar/Derrubada e com Ácido Gástrico/Gás Neutralizante
 // suprimindo) e, ao nocautear um oponente com um golpe, aumenta em 1 estágio o seu
 // atributo mais alto (como o Ultra Impulso, com teto de +6 e sem draw de PRNG).
 // O estado pós-turno (estágios de atributo) e a resolução de golpes de Terra mudam;
 // replays antigos com a habilidade em campo divergem de forma real, sem tolerância.
-export const REPLAY_ENGINE_REVISION = '4.6.12';
+export const REPLAY_ENGINE_REVISION = '4.6.13';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.

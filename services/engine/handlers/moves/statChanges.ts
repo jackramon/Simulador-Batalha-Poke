@@ -138,7 +138,7 @@ export function applyMoveStatChange(
             const magnitudeTwoMoves = [
                 'swords-dance', 'nasty-plot', 'iron-defense', 'amnesia', 'agility', 
                 'rock-polish', 'autotomize', 'barrier', 'acid-armor', 
-                'victory-dance', 'shell-smash', 'shift-gear',
+                'shell-smash', 'shift-gear',
                 'acid-spray', 'screech', 'minimize', 'swagger', 'charm', 'feather-dance',
                 'overheat', 'draco-meteor', 'leaf-storm', 'fleur-cannon', 'psycho-boost',
                 'captivate', 'sweet-scent', 'stuff-cheeks', 'eerie-impulse', 'acupressure',

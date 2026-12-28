@@ -161,7 +161,7 @@ export const processTurnEndEffects = (pokemonList: (Pokemon | null)[], weather: 
             const protectionStatuses = [
                 'protect', 'detect', 'endure', 'spiky-shield', 'kings-shield', 
                 'baneful-bunker', 'obstruct', 'silk-trap', 'burning-bulwark',
-                'plasma-fists', 'electrify'
+                'plasma-fists', 'electrify', 'mat-block'
             ];
             
             protectionStatuses.forEach(s => {

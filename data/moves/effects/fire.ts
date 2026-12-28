@@ -28,4 +28,5 @@ export const fireEffects = {
   'blaze-kick': { status: 'burn', chance: 10 },
   'raging-fury': { status: 'raging-fury-lock', chance: 100 },
   'v-create': { status: 'v-create-drop', chance: 100 },
+  'searing-shot': { status: 'burn', chance: 30 },
 };

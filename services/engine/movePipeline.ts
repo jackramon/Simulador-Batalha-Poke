@@ -69,6 +69,9 @@ import * as TeraBlast from './handlers/moves/teraBlast';
 import * as TeraStarstorm from './handlers/moves/teraStarstorm';
 import * as NaturalGift from './handlers/moves/naturalGift';
 import * as MoongeistBeam from './handlers/moves/moongeistBeam';
+import * as TechnoBlast from './handlers/moves/technoBlast';
+import * as MultiAttack from './handlers/moves/multiAttack';
+import * as RevelationDance from './handlers/moves/revelationDance';
 import * as SpikyShield from './handlers/moves/spikyShield';
 import * as MindBlown from './handlers/moves/mindBlown';
 import * as SteelBeam from './handlers/moves/steelBeam';
@@ -228,6 +231,18 @@ export function resolveEffectiveType(ctx: MovePipelineContext): MovePipelineCont
         effectiveMoveType = TerrainPulse.getEffectiveType(attacker, state.terrain);
     }
 
+    if (move.name === 'revelation-dance') {
+        effectiveMoveType = RevelationDance.getEffectiveType(attacker);
+    }
+
+    if (move.name === 'multi-attack') {
+        effectiveMoveType = MultiAttack.getEffectiveType(attacker);
+    }
+
+    if (move.name === 'techno-blast') {
+        effectiveMoveType = TechnoBlast.getEffectiveType(attacker);
+    }
+
     if (move.name === 'natural-gift') {
         const consumed = attacker.consumedItem;
         if (consumed) {
@@ -278,7 +293,8 @@ function targetsOpponent(attacker: Pokemon, move: Move): boolean {
         'tickle', 'noble-roar', 'play-nice', 'tearful-look', 'confide', 'sweet-scent', 'charm',
         'captivate', 'eerie-impulse', 'feather-dance', 'flash', 'after-you', 'quash', 'toxic-thread',
         'bestow', 'corrosive-gas', 'guard-split', 'guard-swap', 'power-swap', 'venom-drench',
-        'reflect-type', 'speed-swap', 'trick-or-treat', 'ion-deluge'
+        'reflect-type', 'speed-swap', 'trick-or-treat', 'ion-deluge',
+        'spider-web', 'miracle-eye'
     ];
     
     if (opponentTargetMoves.includes(move.name)) return true;
@@ -402,7 +418,7 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
     
     HyperDrill.handleProtectionBreak(attacker, defender, move, logs);
 
-    const protectStatuses = ['protect', 'detect', 'spiky-shield', 'kings-shield', 'baneful-bunker', 'obstruct', 'silk-trap', 'burning-bulwark', 'quick-guard'];
+    const protectStatuses = ['protect', 'detect', 'spiky-shield', 'kings-shield', 'baneful-bunker', 'obstruct', 'silk-trap', 'burning-bulwark', 'quick-guard', 'mat-block'];
     const isProtected = protectStatuses.some(s => defender.statusEffects[s]);
 
     if (isProtected) {
@@ -508,7 +524,7 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
         // Gravidade suprime a levitação (Levitação/Elevação): sem este recálculo, a
         // imunidade seria aplicada no bloco `eff.immunityType` abaixo, antes da
         // correção de aterramento, e o golpe de Terra nunca acertaria sob Gravidade.
-        if (state.gravity && effectiveType === 'ground' && eff.immunityType && (defender.ability === 'levitate' || defender.ability === 'eelevate')) {
+        if ((state.gravity || defender.statusEffects['grounded']) && effectiveType === 'ground' && eff.immunityType && (defender.ability === 'levitate' || defender.ability === 'eelevate')) {
             const groundedEff = calculateTypeEffectiveness(effectiveType, defenderTypes, 'none', attacker.ability, move.name, defenderStatus);
             eff.multiplier = groundedEff.multiplier;
             eff.message = groundedEff.message;
@@ -572,7 +588,9 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
         }
 
         let finalMultiplier = eff.multiplier;
-        if (state.gravity && effectiveType === 'ground' && finalMultiplier === 0) {
+        // Gravidade e o aterramento do Thousand Arrows ('grounded') têm o
+        // mesmo efeito: golpe de Terra acerta Voador/Levitação.
+        if ((state.gravity || defender.statusEffects['grounded']) && effectiveType === 'ground' && finalMultiplier === 0) {
             const hasLevitation = defender.ability === 'levitate' || defender.ability === 'eelevate';
             if (defender.types.includes('flying') || hasLevitation) {
                 const groundedTypes = defenderTypes.filter(t => t !== 'flying');

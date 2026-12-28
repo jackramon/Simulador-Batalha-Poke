@@ -32,4 +32,5 @@ export const electricEffects = {
   'magnetic-flux': { status: 'stats-up', chance: 100 },
   'ion-deluge': { status: 'ion-deluge', chance: 100 },
   'plasma-fists': { status: 'plasma-fists', chance: 100 },
+  'zing-zap': { status: 'flinch', chance: 30 },
 };

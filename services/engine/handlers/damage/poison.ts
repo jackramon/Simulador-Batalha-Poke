@@ -22,6 +22,13 @@ export function getPoisonMovePower(
             }
             return res.power;
         }
+        case 'barb-barrage': {
+            // Barragem de Farpas: poder dobrado se o alvo já estiver
+            // envenenado (veneno ou veneno grave). O envenenamento em si é
+            // o efeito secundário genérico (50%).
+            const poisoned = defender.statusEffects?.['poison'] || defender.statusEffects?.['toxic'] || defender.statusEffects?.['bad-poison'];
+            return poisoned ? basePower * 2 : basePower;
+        }
         default:
             return basePower;
     }

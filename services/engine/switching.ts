@@ -70,6 +70,21 @@ function performSwitchDraft(
         }
     });
 
+    // Dança Lunar (Lunar Dance): o usuário desmaiou para curar o substituto
+    // por completo — HP e PP restaurados e condições de status removidas.
+    if (oldPokemon.statusEffects['lunar-dance']) {
+        newPokemon.hp = newPokemon.maxHP;
+        for (const move of newPokemon.moves ?? []) {
+            move.uses = move.maxUses;
+            move.pp = move.maxUses;
+        }
+        for (const status of ['burn', 'poison', 'toxic', 'paralysis', 'sleep', 'freeze']) {
+            delete newPokemon.statusEffects[status];
+        }
+        delete oldPokemon.statusEffects['lunar-dance'];
+        log(logs, `${newPokemon.name} foi totalmente curado pela Dança Lunar!`, 'text-green-600 font-bold italic');
+    }
+
     // LÓGICA DE BATON PASS vs TROCA NORMAL
     if (isBatonPass) {
         // Herda Stat Stages

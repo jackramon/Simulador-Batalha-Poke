@@ -121,5 +121,6 @@ export const statusTranslations: Record<string, { name: string; desc: string }> 
   'cant-escape': { name: 'Sem Fuga', desc: 'O Pokémon não pode fugir nem trocar de lugar enquanto o efeito durar.' },
   'ingrain': { name: 'Enraizar', desc: 'O usuário lança raízes que restauram HP a cada turno, mas o impedem de fugir.' },
   'jaw-lock-trap': { name: 'Trava Mútua', desc: 'A mordida prende o usuário e o alvo até que um dos dois saia de campo.' },
+  'spirit-shackle-trap': { name: 'Grilhão Espiritual', desc: 'A sombra costurada impede o alvo de fugir ou trocar de Pokémon enquanto o usuário estiver em campo.' },
   'v-create-drop': { name: 'Def/Vel ↓', desc: 'Reduz a Defesa, a Defesa Especial e a Velocidade do usuário em 1 estágio.' }
 };

@@ -315,6 +315,6 @@ describe('Elevação (Eelevate)', () => {
     const checkpoint = withCheckpoint.checkpoints!.find((entry) => entry.turn === 1)!;
     expect(hashBattleReplayState(replayed.finalState)).toBe(checkpoint.stateHash);
     expect(replayed.randomDraws).toBe(checkpoint.prngState.cursor);
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.12');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.13');
   });
 });

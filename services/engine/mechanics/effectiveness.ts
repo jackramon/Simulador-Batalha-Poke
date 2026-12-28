@@ -51,7 +51,7 @@ export function calculateTypeEffectiveness(
 
   if (!ignoresAbilities) {
       // EXCEÇÃO: Ataque de Areia ignora Levitação/Elevação
-      if ((defenderAbility === 'levitate' || defenderAbility === 'eelevate') && moveTypeLower === 'ground' && moveName !== 'sand-attack') {
+      if ((defenderAbility === 'levitate' || defenderAbility === 'eelevate') && moveTypeLower === 'ground' && moveName !== 'sand-attack' && moveName !== 'thousand-arrows') {
           const levitationLabel = defenderAbility === 'eelevate' ? 'Elevação' : 'Levitação';
           return { multiplier: 0, message: `Imune (${levitationLabel})`, color: 'text-gray-500 italic', immunityType: defenderAbility };
       }
@@ -94,6 +94,9 @@ export function calculateTypeEffectiveness(
   // Verifica se o alvo está sob efeito de Profecia (Foresight)
   const isForesightActive = defenderStatus && defenderStatus['foresight'];
 
+  // Olho Milagroso (Miracle Eye): golpes Psíquicos acertam tipos Sombrios
+  const isMiracleEyeActive = defenderStatus && defenderStatus['miracle-eye'];
+
   // Verifica se o alvo está sob efeito de Trick-or-Treat (Gostosuras ou Travessuras)
   const isTrickOrTreatActive = defenderStatus && defenderStatus['trick-or-treat'];
 
@@ -124,6 +127,16 @@ export function calculateTypeEffectiveness(
     
     // EXCEÇÃO: Ataque de Areia atinge tipo Voador
     if (moveName === 'sand-attack' && moveTypeLower === 'ground' && defenderType.toLowerCase() === 'flying') {
+        eff = 1.0;
+    }
+
+    // EXCEÇÃO: Mil Flechas (Thousand Arrows) atinge Voadores e os aterra
+    if (moveName === 'thousand-arrows' && moveTypeLower === 'ground' && defenderType.toLowerCase() === 'flying') {
+        eff = 1.0;
+    }
+
+    // Olho Milagroso: Psíquico acerta Sombrio
+    if (eff === 0.0 && defenderType.toLowerCase() === 'dark' && moveTypeLower === 'psychic' && isMiracleEyeActive) {
         eff = 1.0;
     }
     

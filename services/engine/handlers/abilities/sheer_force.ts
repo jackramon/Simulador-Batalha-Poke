@@ -29,7 +29,8 @@ const NON_BOOSTED_EFFECTS = [
     'comeuppance',          // Comeuppance
     'memento',              // Memento
     'rapid-spin-effect',    // Correction: Rapid Spin IS boosted in Gen 5+. Keeping it out of this list means it IS boosted.
-    'jaw-lock-trap'         // Trava de Mandíbula: aprisionamento mútuo é regra principal, não efeito secundário.
+    'jaw-lock-trap',        // Trava de Mandíbula: aprisionamento mútuo é regra principal, não efeito secundário.
+    'spirit-shackle-trap'   // Grilhão Espiritual: aprisionamento é regra principal, não efeito secundário.
 ];
 
 /**

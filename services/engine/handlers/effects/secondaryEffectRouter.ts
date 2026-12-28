@@ -144,6 +144,37 @@ export function handleSecondaryEffects(
       return {};
   }
 
+  // Grilhão Espiritual (Spirit Shackle): o aprisionamento do alvo é a regra
+  // principal do golpe, não efeito secundário — mesma rota do Jaw Lock
+  // (antes de Sheer Force, sem sorteio). Tipos Fantasma são imunes ao
+  // aprisionamento (handleTrapping já cobre).
+  if (move.name === 'spirit-shackle') {
+      if (!hitSubstituteOnLastHit) {
+          ThousandWaves.handleTrapping(defender, logs);
+      }
+      return {};
+  }
+
+  // Mil Flechas (Thousand Arrows): aterra o alvo atingido ('grounded'),
+  // que passa a ser acertado por golpes de Terra (pipeline). Sem sorteio.
+  if (move.name === 'thousand-arrows') {
+      if (!hitSubstituteOnLastHit && !defender.statusEffects['grounded']) {
+          defender.statusEffects['grounded'] = { turns: -1, isVolatile: true, sourceMoveName: 'thousand-arrows' };
+          log(logs, `${defender.name} foi derrubado ao chão!`, 'text-amber-600 font-bold italic');
+      }
+      return {};
+  }
+
+  // Ária Brilhante (Sparkling Aria): cura a queimadura do alvo atingido.
+  // É a regra principal do golpe, não efeito secundário — sem sorteio.
+  if (move.name === 'sparkling-aria') {
+      if (!hitSubstituteOnLastHit && defender.statusEffects['burn']) {
+          delete defender.statusEffects['burn'];
+          log(logs, `A queimadura de ${defender.name} foi curada!`, 'text-green-600 font-bold italic');
+      }
+      return {};
+  }
+
   // V-create: a queda de Defesa/Def. Esp./Velocidade é do USUÁRIO e é regra
   // principal do golpe, não efeito secundário — acontece mesmo quando o
   // Substituto absorve o dano e não é bloqueada por Sheer Force, Shield Dust

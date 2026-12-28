@@ -15,4 +15,5 @@ export const ghostEffects = {
   'lick': { status: 'paralysis', chance: 30 },
   'grudge': { status: 'grudge', chance: 100 },
   'trick-or-treat': { status: 'none', chance: 100 },
+  'spirit-shackle': { status: 'spirit-shackle-trap', chance: 100 },
 };

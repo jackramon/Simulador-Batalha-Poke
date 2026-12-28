@@ -111,6 +111,13 @@ import * as AcidArmor from '../moves/acidArmor';
 import * as DragonCheer from '../moves/dragonCheer';
 import * as TrickOrTreat from '../moves/trickOrTreat';
 import * as Refresh from '../moves/refresh';
+import * as MeanLook from '../moves/meanLook';
+import * as MatBlock from '../moves/matBlock';
+import * as VictoryDance from '../moves/victoryDance';
+import * as TidyUp from '../moves/tidyUp';
+import * as LunarDance from '../moves/lunarDance';
+import * as MiracleEye from '../moves/miracleEye';
+import * as TakeHeart from '../moves/takeHeart';
 import * as HoneClaws from '../moves/honeClaws';
 import * as Howl from '../moves/howl';
 import * as MilkDrink from '../moves/milkDrink';
@@ -705,6 +712,62 @@ export const STATUS_MOVE_REGISTRY: readonly StatusMoveRoute[] = [
     defineStatusMoveRoute(
         ['tail-glow'],
         TailGlow.handleTailGlow,
+        (handler, { state, attacker, logs }) => {
+            handler(attacker, logs, state);
+        },
+    ),
+
+    defineStatusMoveRoute(
+        ['spider-web'],
+        MeanLook.handleMeanLook,
+        (handler, { attacker, defender, logs }) => {
+            handler(attacker, defender, logs, 'spider-web');
+        },
+    ),
+
+    defineStatusMoveRoute(
+        ['mat-block'],
+        MatBlock.handleMatBlock,
+        (handler, { attacker, logs }) => {
+            handler(attacker, logs);
+        },
+    ),
+
+    defineStatusMoveRoute(
+        ['victory-dance'],
+        VictoryDance.handleVictoryDance,
+        (handler, { state, attacker, logs }) => {
+            handler(attacker, logs, state);
+        },
+    ),
+
+    defineStatusMoveRoute(
+        ['tidy-up'],
+        TidyUp.handleTidyUp,
+        (handler, { state, attacker, logs }) => {
+            handler(state, attacker, logs);
+        },
+    ),
+
+    defineStatusMoveRoute(
+        ['lunar-dance'],
+        LunarDance.handleLunarDance,
+        (handler, { attacker, logs }) => {
+            handler(attacker, logs);
+        },
+    ),
+
+    defineStatusMoveRoute(
+        ['miracle-eye'],
+        MiracleEye.handleMiracleEye,
+        (handler, { attacker, defender, logs }) => {
+            handler(attacker, defender, logs);
+        },
+    ),
+
+    defineStatusMoveRoute(
+        ['take-heart'],
+        TakeHeart.handleTakeHeart,
         (handler, { state, attacker, logs }) => {
             handler(attacker, logs, state);
         },

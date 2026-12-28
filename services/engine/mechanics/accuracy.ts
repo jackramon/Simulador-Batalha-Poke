@@ -143,11 +143,12 @@ export function calculateHitChance(move: Move, attacker: Pokemon, defender: Poke
   }
 
   // Habilidades/Moves que ignoram evasiva positiva
-  const attackerIgnoresEvasion = attacker.ability === 'keen-eye' || 
-                                 attacker.ability === 'minds-eye' || 
+  const attackerIgnoresEvasion = attacker.ability === 'keen-eye' ||
+                                 attacker.ability === 'minds-eye' ||
                                  attacker.ability === 'illuminate' ||
                                  ignoresAbilities ||
-                                 ChipAway.shouldIgnoreDefensiveStats(move);
+                                 ChipAway.shouldIgnoreDefensiveStats(move) ||
+                                 !!defender.statusEffects['miracle-eye'];
 
   if (attackerIgnoresEvasion && evaStage > 0) {
       evaStage = 0;

@@ -11,6 +11,7 @@ export const statusOnlyEffects = {
   'hypnosis': { status: 'sleep', chance: 100 },
   'sleep-powder': { status: 'sleep', chance: 100 },
   'spore': { status: 'sleep', chance: 100 },
+  'lovely-kiss': { status: 'sleep', chance: 100 },
   'confuse-ray': { status: 'confusion', chance: 100 },
   'supersonic': { status: 'confusion', chance: 100 },
   'sweet-kiss': { status: 'confusion', chance: 100 },
