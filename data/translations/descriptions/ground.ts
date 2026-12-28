@@ -22,5 +22,7 @@ export const groundDescriptions: Record<string, string> = {
   'shore-up': 'O usuário restaura seu próprio HP. A quantidade restaurada aumenta significativamente em uma tempestade de areia.',
   'spikes': 'O usuário espalha espinhos no chão do oponente. Oponentes que entram na batalha sofrem dano.',
   'mud-sport': 'O usuário cobre o campo com lama, enfraquecendo golpes elétricos por 5 turnos.',
-  'sandsear-storm': 'O usuário ataca com uma tempestade de areia quente. Pode deixar o alvo queimado.'
+  'sandsear-storm': 'O usuário ataca com uma tempestade de areia quente. Pode deixar o alvo queimado.',
+  'magnitude': 'O usuário ataca com uma magnitude variável, cuja intensidade muda a cada uso.',
+  'thousand-arrows': 'O usuário gera inúmeras flechas de sua energia interna e as faz chover sobre o alvo. Acerta até Pokémon Voadores.',
 };

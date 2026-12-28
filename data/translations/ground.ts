@@ -6,5 +6,7 @@ export const groundMoves: Record<string, string> = {
   'high-horsepower': 'Alta Potência', 'scorching-sands': 'Areais Escaldantes', 'sand-tomb': 'Tumba de Areia',
   'headlong-rush': 'Investida Temerária', 'bone-rush': 'Ataque de Osso', 'bonemerang': 'Ossomerangue',
   'thousand-waves': 'Mil Ondas', 'shore-up': 'Reforçar', 'spikes': 'Espinhos', 'mud-sport': 'Esporte de Lama',
-  'sandsear-storm': 'Tempestade de Areia Escaldante'
+  'sandsear-storm': 'Tempestade de Areia Escaldante',
+  'magnitude': 'Magnitude',
+  'thousand-arrows': 'Mil Flechas',
 };

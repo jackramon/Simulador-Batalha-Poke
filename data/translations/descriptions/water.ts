@@ -34,5 +34,7 @@ export const waterDescriptions: Record<string, string> = {
   'life-dew': 'O usuário espalha água mágica que restaura 25% do HP dele e dos aliados.',
   'crabhammer': 'O alvo é martelado com uma pinça gigante. Tem alta chance de acerto crítico.',
   'water-sport': 'O usuário cobre o campo com água, enfraquecendo golpes de fogo por 5 turnos.',
-  'steam-eruption': 'O usuário cobre o alvo com vapor superaquecido. Pode causar queimaduras.'
+  'steam-eruption': 'O usuário cobre o alvo com vapor superaquecido. Pode causar queimaduras.',
+  'sparkling-aria': 'O usuário canta emitindo muitas bolhas. Pokémon queimados são curados pelo toque dessas bolhas.',
+  'surging-strikes': 'O usuário, mestre do estilo Aquático, golpeia o alvo três vezes em sequência fluida. Sempre acerta crítico.',
 };

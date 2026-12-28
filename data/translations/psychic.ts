@@ -15,5 +15,10 @@ export const psychicMoves: Record<string, string> = {
   'wonder-room': 'Sala Maravilhosa', 'ally-switch': 'Troca de Aliado', 'psychic-terrain': 'Terreno Psíquico',
   'guard-swap': 'Troca de Guarda', 'heal-block': 'Bloqueio de Cura', 'magic-coat': 'Casaco Mágico',
   'heal-pulse': 'Pulso de Cura', 'guard-split': 'Divisão de Guarda', 'power-swap': 'Troca de Poder',
-  'magic-room': 'Sala Mágica', 'speed-swap': 'Troca de Velocidade'
+  'magic-room': 'Sala Mágica', 'speed-swap': 'Troca de Velocidade',
+  'lunar-dance': 'Dança Lunar',
+  'luster-purge': 'Purga Lustre',
+  'miracle-eye': 'Olho Milagroso',
+  'photon-geyser': 'Geiser de Fótons',
+  'take-heart': 'Tomar Coragem',
 };

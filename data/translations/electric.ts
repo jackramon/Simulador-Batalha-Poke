@@ -12,5 +12,6 @@ export const electricMoves: Record<string, string> = {
   'overdrive': 'Sobrecarga', 'eerie-impulse': 'Impulso Estranho', 'electrify': 'Eletrificar',
   'magnetic-flux': 'Fluxo Magnético',
   'ion-deluge': 'Dilúvio de Íons',
-  'plasma-fists': 'Punhos de Plasma'
+  'plasma-fists': 'Punhos de Plasma',
+  'zing-zap': 'Zing-Zap',
 };

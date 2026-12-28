@@ -5,5 +5,6 @@ export const ghostMoves: Record<string, string> = {
   'shadow-claw': 'Garra Sombria', 'shadow-sneak': 'Sombra Furtiva', 'ominous-wind': 'Vento Funesto',
   'hex': 'Feitiço', 'phantom-force': 'Força Fantasma', 'moongeist-beam': 'Raio da Lua Sombria',
   'poltergeist': 'Poltergeist', 'astral-barrage': 'Barragem Astral', 'astonish': 'Espantar', 'shadow-force': 'Força das Sombras',
-  'spite': 'Rancor', 'nightmare': 'Pesadelo', 'grudge': 'Rancor', 'trick-or-treat': 'Gostosuras ou Travessuras'
+  'spite': 'Rancor', 'nightmare': 'Pesadelo', 'grudge': 'Rancor', 'trick-or-treat': 'Gostosuras ou Travessuras',
+  'spirit-shackle': 'Grilhão Espiritual',
 };

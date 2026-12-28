@@ -36,5 +36,6 @@ export const fireDescriptions: Record<string, string> = {
   'fire-lash': 'O usuário ataca com um chicote de chamas ardentes. Reduz a Defesa do alvo.',
   'blue-flare': 'O alvo é engolido por uma intensa e bela chama azul. Pode deixar o alvo queimado.',
   'raging-fury': 'O usuário ataca furiosamente por 2 a 3 turnos e depois fica confuso.',
-  'v-create': 'Com uma chama ardente na testa, o usuário se lança contra o alvo. Isso reduz as estatísticas de Defesa, Defesa Especial e Velocidade do usuário.'
+  'v-create': 'Com uma chama ardente na testa, o usuário se lança contra o alvo. Isso reduz as estatísticas de Defesa, Defesa Especial e Velocidade do usuário.',
+  'searing-shot': 'O usuário incinera tudo ao redor num inferno de chamas escarlates. Pode queimar quem for atingido.',
 };

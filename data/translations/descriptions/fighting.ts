@@ -43,5 +43,7 @@ export const fightingDescriptions: Record<string, string> = {
   'storm-throw': 'O usuário ataca o alvo com um arremesso poderoso. Este ataque sempre resulta em um acerto crítico.',
   'meteor-assault': 'O usuário ataca com um escudo grosso e duro. O usuário deve descansar no próximo turno.',
   'quick-guard': 'Protege o usuário e aliados de movimentos de prioridade.',
-  'coaching': 'O usuário treina o corpo e a mente, aumentando seu Ataque e Defesa (Adaptação 1v1).'
+  'coaching': 'O usuário treina o corpo e a mente, aumentando seu Ataque e Defesa (Adaptação 1v1).',
+  'mat-block': 'Usando um tapete como escudo, o usuário se protege de golpes de dano. Não bloqueia golpes de status.',
+  'victory-dance': 'O usuário executa uma dança intensa que aumenta seu Ataque, Defesa e Velocidade.',
 };

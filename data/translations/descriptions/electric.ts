@@ -35,5 +35,6 @@ export const electricDescriptions: Record<string, string> = {
   'electrify': 'Se o alvo ainda não tiver agido, o movimento usado por ele torna-se do tipo Elétrico.',
   'magnetic-flux': 'Aumenta a Defesa e a Defesa Especial do usuário e aliados com as habilidades Plus ou Minus.',
   'ion-deluge': 'O usuário eletrifica o campo de batalha. Todos os golpes Normais tornam-se Elétricos neste turno.',
-  'plasma-fists': 'O usuário ataca com punhos elétricos. Transforma golpes Normais em Elétricos pelo resto do turno.'
+  'plasma-fists': 'O usuário ataca com punhos elétricos. Transforma golpes Normais em Elétricos pelo resto do turno.',
+  'zing-zap': 'O usuário colide com o alvo entregando um poderoso choque elétrico. Pode fazer o alvo recuar.',
 };

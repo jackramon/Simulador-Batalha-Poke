@@ -21,7 +21,7 @@ export const psychicDescriptions: Record<string, string> = {
   'cosmic-power': 'Absorve poder místico do espaço para aumentar as defesas.',
   'extrasensory': 'Ataca com um poder estranho e invisível. Pode fazer recuar.',
   'psycho-boost': 'Ataca com força total, mas reduz drasticamente o Atq. Especial.',
-  'zen-headbutt': 'Cabeçada Zen', 'psyshock': 'Materializa uma onda psíquica. Causa dano físico usando Atq. Especial.',
+  'zen-headbutt': 'O usuário ataca o alvo com a cabeça envolta em poder psíquico. Pode fazer o alvo recuar.', 'psyshock': 'Materializa uma onda psíquica. Causa dano físico usando Atq. Especial.',
   'stored-power': 'Ataca o alvo com poder acumulado. Mais forte quanto mais stats tiver.',
   'expanding-force': 'Expande força psíquica. Mais forte no Terreno Psíquico.',
   'trick-room': 'Distorce as dimensões. Pokémon lentos atacam primeiro por 5 turnos.',
@@ -52,5 +52,10 @@ export const psychicDescriptions: Record<string, string> = {
   'guard-split': 'O usuário usa poder psíquico para calcular a média de Defesa e Def. Esp com o alvo e dividir entre si.',
   'power-swap': 'O usuário troca suas alterações de Ataque e Ataque Especial com o alvo.',
   'magic-room': 'Cria uma área bizarra onde os itens perdem seus efeitos por 5 turnos.',
-  'speed-swap': 'O usuário troca sua Velocidade com o alvo.'
+  'speed-swap': 'O usuário troca sua Velocidade com o alvo.',
+  'lunar-dance': 'O usuário desmaia. Em troca, o Pokémon que entra em seu lugar tem HP e PP restaurados e é curado de condições de status.',
+  'luster-purge': 'O usuário ataca liberando uma luz ofuscante. Pode reduzir a Def. Especial do alvo.',
+  'miracle-eye': 'O usuário mira no alvo com um olho místico, ignorando seus aumentos de Evasiva e permitindo acertos de golpes Psíquicos em tipos Sombrios.',
+  'photon-geyser': 'O usuário ataca o alvo com um pilar de luz. Causa dano usando o maior entre Ataque e Atq. Especial do usuário.',
+  'take-heart': 'O usuário levanta seu ânimo, curando suas próprias condições de status e aumentando seu Atq. Especial e sua Def. Especial.',
 };

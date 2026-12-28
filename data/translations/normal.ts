@@ -27,7 +27,7 @@ export const normalMoves: Record<string, string> = {
   'memento': 'Memento', 'smelling-salts': 'Sais de Cheiro', 'thrash': 'Tumulto', 'synchronoise': 'Sincrorruído',
   'power-trip': 'Orgulho Próprio', 'confide': 'Confidência', 'dizzy-punch': 'Soco Atordoante', 'false-swipe': 'Golpe Falso',
   'spike-cannon': 'Canhão de Espinhos', 'teeter-dance': 'Dança Cambaleante', 'terrain-pulse': 'Pulso de Terreno',
-  'original-color': 'Cor Original', 'scary-face': 'Cara Assustadora', 'last-resort': 'Último Recurso', 'round': 'Rodada',
+  'scary-face': 'Cara Assustadora', 'last-resort': 'Último Recurso', 'round': 'Rodada',
   'snore': 'Ronco', 'tail-slap': 'Tapa de Cauda', 'strength': 'Força', 'headbutt': 'Cabeçada', 'double-team': 'Time Duplo',
   'minimize': 'Minimizar', 'growth': 'Crescimento', 'bind': 'Amarrar', 'wrap': 'Embrulho', 'bide': 'Aguentar',
   'rock-climb': 'Escalada', 'secret-power': 'Poder Secreto', 'smokescreen': 'Cortina de Fumaça', 'stomping-tantrum': 'Chilique',
@@ -45,5 +45,10 @@ export const normalMoves: Record<string, string> = {
   'mind-reader': 'Leitura Mental', 'lock-on': 'Trava de Mira', 'lucky-chant': 'Canção da Sorte', 'laser-focus': 'Foco Laser',
   'acupressure': 'Acupressão', 'bestow': 'Presentear', 'egg-bomb': 'Ovo Bomba',
   'reflect-type': 'Refletir Tipo', 'refresh': 'Renovação',
-  'perish-song': 'Canção do Perecer'
+  'perish-song': 'Canção do Perecer',
+  'lovely-kiss': 'Beijo Adorável',
+  'multi-attack': 'Ataque Múltiplo',
+  'revelation-dance': 'Dança da Revelação',
+  'techno-blast': 'Techno Explosão',
+  'tidy-up': 'Arrumação',
 };

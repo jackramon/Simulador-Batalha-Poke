@@ -23,5 +23,8 @@ export const bugDescriptions: Record<string, string> = {
   'silk-trap': 'O usuário tece uma teia para se proteger. Se atingido por contato, reduz a Velocidade do atacante.',
   'steamroller': 'O usuário esmaga o oponente rolando sobre ele. Causa dano dobrado e nunca erra se o alvo usou Minimizar. Pode fazer recuar.',
   'rage-powder': 'O usuário espalha um pó irritante que atrai a atenção dos oponentes, forçando-os a atacá-lo.',
-  'attack-order': 'O usuário convoca seus subordinados para atacar o alvo. Tem alta chance de acerto crítico.'
+  'attack-order': 'O usuário convoca seus subordinados para atacar o alvo. Tem alta chance de acerto crítico.',
+  'heal-order': 'O usuário se cura, recuperando seu HP.',
+  'spider-web': 'O usuário lança uma teia pegajosa que impede o alvo de fugir ou trocar de Pokémon.',
+  'tail-glow': 'O usuário mira em luzes piscantes para concentrar a mente, aumentando drasticamente o Atq. Especial.',
 };

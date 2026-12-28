@@ -13,5 +13,6 @@ export const grassMoves: Record<string, string> = {
   'flower-trick': 'Truque Floral', 'grass-knot': 'Nó de Grama', 'absorb': 'Absorver', 'branch-poke': 'Cutucada de Galho',
   'leaf-tornado': 'Tornado de Folhas', 'trop-kick': 'Chute Tropical', 'syrup-bomb': 'Bomba de Xarope', 'cotton-guard': 'Proteção de Algodão',
   'ingrain': 'Enraizar', 'worry-seed': 'Semente da Preocupação', 'spiky-shield': 'Escudo de Espinhos',
-  'strength-sap': 'Drenagem de Força', 'seed-flare': 'Clarão de Sementes'
+  'strength-sap': 'Drenagem de Força', 'seed-flare': 'Clarão de Sementes',
+  'grav-apple': 'Maçã Gravítica',
 };

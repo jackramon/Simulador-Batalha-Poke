@@ -8,5 +8,7 @@ export const waterMoves: Record<string, string> = {
   'water-shuriken': 'Shuriken d\'Água', 'flip-turn': 'Virada', 'wave-crash': 'Onda de Colisão', 'razor-shell': 'Concha Navalha',
   'aqua-cutter': 'Cortador Aquático', 'bubble': 'Bolhas', 'aqua-step': 'Aqua-Passo', 'whirlpool': 'Turbilhão',
   'water-pledge': 'Voto de Água', 'octazooka': 'Octazooka', 'chilling-water': 'Água Arrepiante', 'life-dew': 'Gota de Vida',
-  'crabhammer': 'Martelo Caranguejo', 'water-sport': 'Esporte de Água', 'steam-eruption': 'Erupção de Vapor'
+  'crabhammer': 'Martelo Caranguejo', 'water-sport': 'Esporte de Água', 'steam-eruption': 'Erupção de Vapor',
+  'sparkling-aria': 'Ária Brilhante',
+  'surging-strikes': 'Golpes Ondulantes',
 };

@@ -35,5 +35,6 @@ export const darkDescriptions: Record<string, string> = {
   'embargo': 'Impede que o oponente use itens por 5 turnos.',
   'switcheroo': 'O usuário troca de item com o oponente mais rápido que os olhos podem ver.',
   'obstruct': 'Protege o usuário de todos os ataques. Se um oponente fizer contato, sua Defesa cai drasticamente.',
-  'hone-claws': 'O usuário afia suas garras para aumentar seu Ataque e Precisão.'
+  'hone-claws': 'O usuário afia suas garras para aumentar seu Ataque e Precisão.',
+  'wicked-torque': 'O usuário gira com força carregada de energia venenosa e ataca o alvo.',
 };

@@ -47,5 +47,6 @@ export const grassDescriptions: Record<string, string> = {
   'worry-seed': 'Planta uma semente que causa preocupação. Muda a habilidade do alvo para Insônia.',
   'spiky-shield': 'Protege de ataques. Se atingido por contato, causa dano ao atacante.',
   'strength-sap': 'Restaura o HP do usuário na mesma quantidade do Ataque do alvo e então reduz o Ataque do alvo.',
-  'seed-flare': 'O usuário emite uma onda de choque do corpo. Pode reduzir drasticamente a Def. Especial do alvo.'
+  'seed-flare': 'O usuário emite uma onda de choque do corpo. Pode reduzir drasticamente a Def. Especial do alvo.',
+  'grav-apple': 'O usuário ataca com uma maçã gravítica pesada. Também reduz a Defesa do alvo.',
 };

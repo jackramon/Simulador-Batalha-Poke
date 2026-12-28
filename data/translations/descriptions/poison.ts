@@ -13,7 +13,7 @@ export const poisonDescriptions: Record<string, string> = {
   'gunk-shot': 'O usuário atira lixo sujo no alvo para atacar. Também pode envenenar o alvo.',
   'venoshock': 'Causa o dobro de dano se o alvo já estiver envenenado.',
   'sludge-wave': 'O usuário ataca com uma onda de lodo. Pode envenenar.',
-  'acid-spray': 'Spray Ácido',
+  'acid-spray': 'O usuário ataca cuspindo um fluido cáustico no alvo. Também reduz a Def. Especial dele.',
   'coil': 'O usuário se enrola, aumentando Ataque, Defesa e Precisão.',
   'toxic-spikes': 'Espalha espinhos tóxicos no campo do oponente. Envenena Pokémon que entrarem em batalha.',
   'baneful-bunker': 'Protege de ataques. Envenena quem fizer contato.',
@@ -27,5 +27,8 @@ export const poisonDescriptions: Record<string, string> = {
   'gastro-acid': 'O usuário cospe ácido estomacal no alvo, suprimindo a habilidade dele.',
   'toxic-thread': 'O usuário atira um fio venenoso que reduz a Velocidade do alvo e o envenena.',
   'corrosive-gas': 'Envolve o alvo com gás ácido que derrete e inutiliza o item segurado.',
-  'venom-drench': 'Encharca o alvo com um líquido venenoso. Reduz Atk, Atq. Esp. e Velocidade se estiver envenenado.'
+  'venom-drench': 'Encharca o alvo com um líquido venenoso. Reduz Atk, Atq. Esp. e Velocidade se estiver envenenado.',
+  'shell-side-arm': 'O usuário ataca com um braço de concha, físico ou especial, o que causar mais dano. Pode envenenar o alvo.',
+  'barb-barrage': 'O usuário ataca com uma barragem de farpas venenosas. Pode envenenar o alvo.',
+  'noxious-torque': 'O usuário gira com força tóxica e ataca o alvo. Pode envenená-lo.',
 };

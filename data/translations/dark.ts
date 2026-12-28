@@ -11,5 +11,6 @@ export const darkMoves: Record<string, string> = {
   'feint-attack': 'Ataque Furtivo', 'fling': 'Arremesso', 'quash': 'Adiar', 'torment': 'Tormento',
   'flatter': 'Adulação', 'embargo': 'Embargo', 'switcheroo': 'Troca-Troca',
   'obstruct': 'Obstruir',
-  'hone-claws': 'Afiar Garras'
+  'hone-claws': 'Afiar Garras',
+  'wicked-torque': 'Torque Maligno',
 };

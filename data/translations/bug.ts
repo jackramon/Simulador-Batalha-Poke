@@ -6,5 +6,8 @@ export const bugMoves: Record<string, string> = {
   'sticky-web': 'Teia Pegajosa', 'first-impression': 'Primeira Impressão', 'pollen-puff': 'Bola de Pólen',
   'pounce': 'Salto', 'skitter-smack': 'Tapa Rasteiro', 'string-shot': 'Tiro de Teia', 'struggle-bug': 'Teimosia Inseto',
   'lunge': 'Bote', 'silk-trap': 'Armadilha de Seda', 'steamroller': 'Rolo Compressor', 'rage-powder': 'Pó de Raiva',
-  'attack-order': 'Ordem de Ataque'
+  'attack-order': 'Ordem de Ataque',
+  'heal-order': 'Ordem de Cura',
+  'spider-web': 'Teia de Aranha',
+  'tail-glow': 'Brilho da Cauda',
 };

@@ -20,5 +20,6 @@ export const ghostDescriptions: Record<string, string> = {
   'spite': 'O usuário libera seu rancor sobre o último movimento usado pelo alvo, reduzindo seu PP em 4.',
   'nightmare': 'O alvo adormecido sofre pesadelos que reduzem 1/4 do HP máximo a cada turno.',
   'grudge': 'Se o usuário desmaiar devido a um ataque direto, o movimento usado pelo atacante perderá todo o PP.',
-  'trick-or-treat': 'O usuário convida o alvo para uma festa de Halloween, adicionando o tipo Fantasma a ele.'
+  'trick-or-treat': 'O usuário convida o alvo para uma festa de Halloween, adicionando o tipo Fantasma a ele.',
+  'spirit-shackle': 'O usuário ataca costurando a sombra do alvo ao chão, impedindo que ele fuja.',
 };

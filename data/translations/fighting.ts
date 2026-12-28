@@ -12,5 +12,7 @@ export const fightingMoves: Record<string, string> = {
   'low-kick': 'Chute Baixo', 'force-palm': 'Palma da Força', 'arm-thrust': 'Empurrão de Braço',
   'detect': 'Detectar', 'flying-press': 'Prensa Voadora', 'triple-kick': 'Chute Triplo',
   'storm-throw': 'Arremesso de Tempestade', 'meteor-assault': 'Assalto de Meteoro',
-  'quick-guard': 'Guarda Rápida', 'coaching': 'Instrução'
+  'quick-guard': 'Guarda Rápida', 'coaching': 'Instrução',
+  'mat-block': 'Bloqueio de Esteira',
+  'victory-dance': 'Dança da Vitória',
 };
