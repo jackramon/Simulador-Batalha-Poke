@@ -152,6 +152,11 @@ export const useTurnManager = ({
 
         aiRequestIdsRef.current[player] += 1;
         if (player === 1) {
+            // Uma ação de P1 (manual, recarga automática ou decisão da própria IA)
+            // invalida qualquer decisão pendente; limpar os destaques evita que
+            // `p1AiSelectedMove` fique preso e bloqueie a IA nos turnos seguintes.
+            uiActions.setP1AiSelectedMove(null);
+            uiActions.setAiHighlightingMember(null);
             setP1Action(act);
             if (configRef.current.opponentMode === 'auto') triggerAI();
         } else setP2Action(act);
@@ -554,7 +559,9 @@ export const useTurnManager = ({
         const sessionId = battleSession.sessionId;
         const turn = state.turn;
         const rechargePlayers: Array<{ player: 1 | 2; instanceId: string | undefined }> = [];
-        if (!p1Action && state.currentPokemon1?.mustRecharge && !state.currentPokemon1.isFainted) {
+        // Com a IA do P1 ativa, ela própria decide a recarga (decideAIAction);
+        // agendar a recarga por fora invalidava a decisão pendente da IA.
+        if (!config.p1AutoMode && !p1Action && state.currentPokemon1?.mustRecharge && !state.currentPokemon1.isFainted) {
             rechargePlayers.push({ player: 1, instanceId: state.currentPokemon1.instanceId });
         }
         // No modo automático do oponente, a IA já decide a recarga; só agimos no manual.
@@ -584,6 +591,7 @@ export const useTurnManager = ({
         state.currentPokemon2?.instanceId,
         state.currentPokemon2?.mustRecharge,
         config.opponentMode,
+        config.p1AutoMode,
         p1Action,
         p2Action,
     ]);
