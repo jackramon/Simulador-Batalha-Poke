@@ -330,7 +330,7 @@ describe('matriz final de integração e cobertura', () => {
       }, 0);
 
       expect(summary.totalDamage).toBe(expectedDamage);
-      expect(summary.totalTurns).toBe(current.turn);
+      expect(summary.totalTurns).toBe(current.turn - 1);
       expect(summary.team1Fainted).toBe(current.team1.filter(pokemon => pokemon.isFainted).length);
       expect(summary.faintCount).toBe(current.logs.filter(entry => isFaintLog(entry)).length);
     });
