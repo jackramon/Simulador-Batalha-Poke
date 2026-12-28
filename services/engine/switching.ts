@@ -6,6 +6,7 @@ import * as NaturalCure from './handlers/abilities/natural_cure';
 import * as Forecast from './handlers/abilities/forecast';
 import * as ZeroToHero from './handlers/abilities/zero_to_hero';
 import * as JawLock from './handlers/moves/jawLock';
+import * as Illusion from './handlers/abilities/illusion';
 import * as Hazards from './handlers/hazards';
 import { acquireBattleDraft, rehydratePokemon, releaseBattleDraft } from './stateTransactions';
 import { BattlePRNG } from '../../utils/prng';
@@ -43,6 +44,10 @@ function performSwitchDraft(
   let lastPokemonSnapshot: Pokemon | null = null;
   
   if (oldPokemon) {
+      // Ilusão acaba ao sair de campo: restaura a identidade real na reserva
+      // antes de qualquer efeito de saída ou de uma futura reentrada.
+      Illusion.breakIllusion(oldPokemon, logs, { silent: true });
+
       // Trava de Mandíbula acabou para o parceiro: ninguém continua preso sozinho.
       // A limpeza usa o `sourceId` guardado pelo handler; o `cant-escape` do Pokémon que
       // sai é volátil e ainda será removido pela limpeza padrão abaixo.

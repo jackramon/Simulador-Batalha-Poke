@@ -1,6 +1,7 @@
 
 import { Pokemon, LogEntry } from '../../../../types';
 import { log } from '../../utils';
+import * as Illusion from '../abilities/illusion';
 
 /**
  * Habilidades que não podem ser substituídas por Worry Seed (Gen 9).
@@ -31,8 +32,9 @@ export function handleWorrySeed(
         return;
     }
 
-    // 2. Aplica a mudança
+    // 2. Aplica a mudança (Ilusão acaba quando a habilidade é alterada)
     defender.ability = 'insomnia';
+    Illusion.breakIllusion(defender, logs);
 
     log(logs, `${defender.name} adquiriu a Habilidade Insônia!`, 'text-green-600 font-bold italic');
 }

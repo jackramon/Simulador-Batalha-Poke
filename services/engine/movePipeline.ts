@@ -723,11 +723,14 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
         MoveEffects.handleRecoil(attacker, move, appliedDamage, i, logs, state);
         MoveEffects.handleOnHit(attacker, defender, move, logs, state, initialDefenderHp, isCrit);
         MoveEffects.handleDrain(attacker, defender, move, appliedDamage, i, logs);
-        if (defender.hp === 0 || attacker.hp === 0) break;
-    }
 
-    if (totalDamage > 0 && Illusion.isUnderIllusion(defender)) {
-        Illusion.breakIllusion(defender, logs);
+        // Só o dano direto no Pokémon quebra a Ilusão (dano indireto e Substituto não
+        // quebram); em golpes múltiplos, quebra já no primeiro acerto que causa dano.
+        if (hitLandsOnPokemon && appliedDamage > 0 && Illusion.isUnderIllusion(defender)) {
+            Illusion.breakIllusion(defender, logs);
+        }
+
+        if (defender.hp === 0 || attacker.hp === 0) break;
     }
 
     Electromorphosis.consumeChargedEffect(attacker, effectiveType);
@@ -779,12 +782,14 @@ export function executeDamageMoveStep(ctx: MovePipelineContext): void {
     Effects.checkShieldsDown(defender, logs);
 
     if (attacker.hp === 0) { 
+        if (Illusion.isUnderIllusion(attacker)) Illusion.breakIllusion(attacker, logs);
         attacker.isFainted = true; 
         logFaint(logs, attacker);
         ctx.fainted = true; 
         AudioManager.playSfx('faint'); // SFX Hook
     }
     if (defender.hp === 0) { 
+        if (Illusion.isUnderIllusion(defender)) Illusion.breakIllusion(defender, logs);
         defender.isFainted = true; 
         logFaint(logs, defender);
         AudioManager.playSfx('faint'); // SFX Hook

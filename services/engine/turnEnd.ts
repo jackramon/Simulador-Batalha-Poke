@@ -5,6 +5,7 @@ import { BATTLE_MESSAGES } from '../../data/battleMessages';
 import * as Effects from '../effectHandlers';
 import { log } from './utils';
 import { logFaint } from '../../utils/battleLogEvents';
+import * as Illusion from './handlers/abilities/illusion';
 import * as Forecast from './handlers/abilities/forecast';
 import * as Klutz from './handlers/abilities/klutz';
 import * as Embargo from './handlers/moves/embargo';
@@ -301,6 +302,7 @@ function processTurnEndDraft(currentState: BattleState, config: BattleConfig, pr
         log(logs, `${p.name} sofreu com a maldição!`, 'text-purple-800 font-bold italic');
 
         if (p.hp === 0) {
+          if (Illusion.isUnderIllusion(p)) Illusion.breakIllusion(p, logs);
           p.isFainted = true;
           logFaint(logs, p);
         }

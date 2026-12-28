@@ -1,6 +1,7 @@
 
 import { Pokemon, LogEntry } from '../../../../types';
 import { log } from '../../utils';
+import * as Illusion from '../abilities/illusion';
 
 const BANNED_TARGET_ABILITIES = [
     'simple', 'truant', 'multitype', 'stance-change', 'schooling',
@@ -24,5 +25,6 @@ export function handleSimpleBeam(
     }
 
     defender.ability = 'simple';
+    Illusion.breakIllusion(defender, logs);
     log(logs, `${defender.name} adquiriu a Habilidade Simples!`, 'text-indigo-600 font-bold italic');
 }

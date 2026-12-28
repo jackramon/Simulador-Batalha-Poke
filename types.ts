@@ -218,6 +218,9 @@ export interface Pokemon {
   illusionData?: {
     originalName: string;
     originalSprite: string;
+    originalBackSprite?: string;
+    originalPixelSprite?: string;
+    originalFallbackUrls?: string[];
     originalGender: 'male' | 'female' | 'genderless';
   };
 }

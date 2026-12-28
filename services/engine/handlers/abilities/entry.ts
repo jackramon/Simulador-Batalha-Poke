@@ -107,9 +107,11 @@ export function handleEntryAbilities(
     Multitype.handleMultitype(pokemon, logs);
     RKSSystem.handleRKSSystem(pokemon, logs);
 
-    // Tenta aplicar Ilusão imediatamente
-    const team = getPokemonPlayerNum(state, pokemon) === 1 ? state.team1 : state.team2;
-    Illusion.applyIllusion(pokemon, team, logs);
+    // Tenta aplicar Ilusão imediatamente (suprimida por Gás Neutralizante/Ácido Gástrico)
+    if (NeutralizingGas.canAbilityTrigger(pokemon, state)) {
+        const team = getPokemonPlayerNum(state, pokemon) === 1 ? state.team1 : state.team2;
+        Illusion.applyIllusion(pokemon, team, logs);
+    }
 
     // Se o Pokémon que entra tem Gás Neutralizante, anuncia imediatamente
     if (pokemon.ability === 'neutralizing-gas') {

@@ -2,6 +2,7 @@
 import { Pokemon, LogEntry } from '../../../../types';
 import { log } from '../../utils';
 import { BATTLE_MESSAGES } from '../../../../data/battleMessages';
+import * as Illusion from '../abilities/illusion';
 
 // Habilidades que não podem ser suprimidas (Gen 9)
 const UNSUPPRESSABLE_ABILITIES = [
@@ -34,6 +35,7 @@ export function handleCoreEnforcerEffect(
         // Aplica o status de supressão (usando a chave padrão 'gastro-acid' para compatibilidade)
         if (!defender.statusEffects['gastro-acid']) {
             defender.statusEffects['gastro-acid'] = { turns: -1 };
+            Illusion.breakIllusion(defender, logs);
             log(logs, BATTLE_MESSAGES.ABILITY_SUPPRESSED(defender.name), 'text-purple-600 font-bold italic');
         }
     }

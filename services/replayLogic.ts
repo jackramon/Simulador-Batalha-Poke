@@ -62,7 +62,12 @@ export const REPLAY_FORMAT_VERSION = 1;
 // atributo mais alto (como o Ultra Impulso, com teto de +6 e sem draw de PRNG).
 // O estado pós-turno (estágios de atributo) e a resolução de golpes de Terra mudam;
 // replays antigos com a habilidade em campo divergem de forma real, sem tolerância.
-export const REPLAY_ENGINE_REVISION = '4.6.13';
+// A 4.6.14 corrigiu a Ilusão (Illusion): o disfarce copia também os sprites de costas/pixel
+// usados na cena, quebra ao sair de campo (sem contaminar a identidade original na reentrada),
+// só quebra com dano direto no Pokémon (Substituto/dano indireto não quebram), revela ao
+// desmaiar e é desfeito quando a habilidade é suprimida/alterada. O estado pós-turno
+// (presença de illusionData/gênero) muda; replays antigos com Ilusão divergem de forma real.
+export const REPLAY_ENGINE_REVISION = '4.6.14';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.

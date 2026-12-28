@@ -41,6 +41,7 @@ import * as Nightmare from '../engine/handlers/moves/nightmare';
 import * as MirrorArmor from '../engine/handlers/abilities/mirror_armor';
 import * as GuardDog from '../engine/handlers/abilities/guard_dog';
 import * as PowerConstruct from '../engine/handlers/abilities/power_construct';
+import * as Illusion from '../engine/handlers/abilities/illusion';
 
 export const processTurnEndEffects = (pokemonList: (Pokemon | null)[], weather: BattleState['weather'], weatherEnabled: boolean, logs: LogEntry[], state?: BattleState, prng?: BattlePRNG) => {
     const isWeatherSuppressed = AirLock.isWeatherSuppressed(state);
@@ -169,7 +170,11 @@ export const processTurnEndEffects = (pokemonList: (Pokemon | null)[], weather: 
             });
 
             checkConsumableItems(p, logs, state);
-            if (p.hp === 0) { p.isFainted = true; logFaint(logs, p, "text-indigo-800 font-bold"); }
+            if (p.hp === 0) {
+                if (Illusion.isUnderIllusion(p)) Illusion.breakIllusion(p, logs as any);
+                p.isFainted = true;
+                logFaint(logs, p, "text-indigo-800 font-bold");
+            }
         }
     });
 };
