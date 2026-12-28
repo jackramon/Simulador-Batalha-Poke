@@ -454,6 +454,22 @@ export default function App() {
 
                 <div className="bg-gray-50 p-4 rounded-xl border-2 border-gray-200">
                     <h4 className="text-center text-xs font-black text-gray-500 uppercase tracking-widest mb-3">Configurações de Mecânicas</h4>
+                    <div className="flex justify-center mb-4">
+                        <label htmlFor="categoria-pokemon-aleatorio" className="flex items-center gap-2 cursor-pointer group">
+                            <span className="text-sm font-bold text-gray-700 group-hover:text-indigo-600 transition-colors">Categoria de Pokémon da Geração Aleatória</span>
+                            <select
+                                id="categoria-pokemon-aleatorio"
+                                aria-label="Categoria de Pokémon da geração aleatória"
+                                className="bg-white border-2 border-indigo-200 rounded-lg px-2 py-1 text-sm font-bold text-gray-800 focus:outline-none focus:border-indigo-400 transition-colors"
+                                value={normalizeRandomPokemonCategory(config.randomPokemonCategory)}
+                                onChange={e => setConfig({...config, randomPokemonCategory: e.target.value as RandomPokemonCategory})}
+                            >
+                                <option value="all">Todos</option>
+                                <option value="common">Apenas comuns</option>
+                                <option value="legendary-mythical">Apenas lendários e míticos</option>
+                            </select>
+                        </label>
+                    </div>
                     <div className="flex flex-wrap justify-center gap-6">
                         <label className="flex items-center gap-2 cursor-pointer group">
                             <input type="checkbox" className="w-4 h-4 accent-indigo-600" checked={config.moveLimitEnabled} onChange={e => setConfig({...config, moveLimitEnabled: e.target.checked})} />
@@ -487,20 +503,6 @@ export default function App() {
                         <label className="flex items-center gap-2 cursor-pointer group">
                             <input type="checkbox" className="w-4 h-4 accent-teal-600" checked={config.randomLevels} onChange={e => setConfig({...config, randomLevels: e.target.checked})} />
                             <span className="text-sm font-bold text-gray-700 group-hover:text-teal-600 transition-colors">Níveis Aleatórios</span>
-                        </label>
-                        <label htmlFor="categoria-pokemon-aleatorio" className="flex items-center gap-2 cursor-pointer group">
-                            <span className="text-sm font-bold text-gray-700 group-hover:text-indigo-600 transition-colors">Categoria de Pokémon da Geração Aleatória</span>
-                            <select
-                                id="categoria-pokemon-aleatorio"
-                                aria-label="Categoria de Pokémon da geração aleatória"
-                                className="bg-white border-2 border-indigo-200 rounded-lg px-2 py-1 text-sm font-bold text-gray-800 focus:outline-none focus:border-indigo-400 transition-colors"
-                                value={normalizeRandomPokemonCategory(config.randomPokemonCategory)}
-                                onChange={e => setConfig({...config, randomPokemonCategory: e.target.value as RandomPokemonCategory})}
-                            >
-                                <option value="all">Todos</option>
-                                <option value="common">Apenas comuns</option>
-                                <option value="legendary-mythical">Apenas lendários e míticos</option>
-                            </select>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer group">
                             <input type="checkbox" className="w-4 h-4 accent-yellow-500" checked={config.useLLM} onChange={e => setConfig({...config, useLLM: e.target.checked})} />
