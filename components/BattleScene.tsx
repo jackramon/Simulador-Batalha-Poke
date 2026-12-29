@@ -24,6 +24,7 @@ import { GrassyTerrainField } from './animations/GrassyTerrainField';
 import { MistyTerrainBackdrop, MistyTerrainFrontier } from './animations/MistyTerrainField';
 import { PsychicTerrainField } from './animations/PsychicTerrainField';
 import { BattleHud } from './animations/BattleHud';
+import { TeraEffect } from './animations/TeraEffect';
 import { AttackEffect } from './animations/AttackEffect';
 import { ImpactEffect } from './animations/ImpactEffect';
 import { getAttackDescriptor } from './animations/attackEffects';
@@ -147,7 +148,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
     const getTeraStyle = (pokemon: Pokemon | null): React.CSSProperties => {
         if (pokemon?.isTerastallized && pokemon.teraType) {
             const color = TYPE_COLORS[pokemon.teraType];
-            return { filter: `drop-shadow(0 0 2px ${color}) drop-shadow(0 0 5px ${color}) drop-shadow(0 0 10px ${color})` };
+            return { filter: `saturate(1.12) contrast(1.06) drop-shadow(0 0 2px ${color}) drop-shadow(0 0 5px ${color}) drop-shadow(0 0 10px ${color})` };
         }
         return {};
     };
@@ -266,6 +267,13 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                             transform: isPlayer && pokemon.backSpriteUrl && !pokemon.backSpriteUrl.includes('/back/') ? 'scaleX(-1)' : undefined,
                             ...getTeraStyle(pokemon),
                         }}
+                    />
+                    <TeraEffect
+                        active={pokemon.isTerastallized}
+                        teraType={pokemon.teraType}
+                        spriteUrl={spriteUrl}
+                        variant="scene"
+                        mirrored={isPlayer && !!pokemon.backSpriteUrl && !pokemon.backSpriteUrl.includes('/back/')}
                     />
                 </span>
                 <Screens hazards={hazards} />

@@ -6,6 +6,7 @@ import { TYPE_NAMES_PT, TYPE_COLORS } from '../data/types';
 import { STATUS_TRANSLATIONS } from '../data/translations';
 import { ABILITY_EFFECTS } from '../data/abilities';
 import { ITEMS_DATA } from '../data/items';
+import { TeraEffect } from './animations/TeraEffect';
 
 interface PokemonCardProps {
   pokemon: Pokemon | null;
@@ -445,7 +446,15 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
             src={pokemon?.spriteUrl ?? ''}
             alt={pokemon?.name ?? 'Pokémon'}
             className={`w-40 h-40 object-contain rounded-full bg-white p-1 border-4 ${isPlayer ? 'border-green-400 scale-x-[-1]' : 'border-red-400'} absolute transition-transform duration-300`}
+            style={isTerastallized && pokemon?.teraType ? { filter: `saturate(1.12) contrast(1.06) drop-shadow(0 0 6px ${TYPE_COLORS[pokemon.teraType] ?? '#ffffff'})` } : undefined}
             onError={(e) => { e.currentTarget.src = pokemon?.fallbackUrls?.[0] || '' }}
+          />
+          <TeraEffect
+            active={isTerastallized}
+            teraType={pokemon?.teraType}
+            spriteUrl={pokemon?.spriteUrl}
+            variant="card"
+            mirrored={isPlayer}
           />
         </div>
         <div className="flex flex-col gap-1">
