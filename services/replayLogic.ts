@@ -67,7 +67,14 @@ export const REPLAY_FORMAT_VERSION = 1;
 // só quebra com dano direto no Pokémon (Substituto/dano indireto não quebram), revela ao
 // desmaiar e é desfeito quando a habilidade é suprimida/alterada. O estado pós-turno
 // (presença de illusionData/gênero) muda; replays antigos com Ilusão divergem de forma real.
-export const REPLAY_ENGINE_REVISION = '4.6.14';
+// A 4.6.15 implementou Última Homenagem (Last Respects): o poder do golpe cresce com os
+// desmaios acumulados do time do usuário nesta batalha, contados por lado no estado
+// (p1FaintCount/p2FaintCount, teto de 100). O contador fica fora da canonicalização do
+// hash — como a marca de sincronização por Pokémon — porque é reconstruído de forma
+// determinística a partir dos mesmos desmaios durante a reprodução, e o formato do
+// arquivo (formatVersion 1) não muda. Replays antigos com o golpe sob desmaios divergem
+// de forma real pelo dano diferente.
+export const REPLAY_ENGINE_REVISION = '4.6.15';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.
@@ -102,6 +109,9 @@ const canonicalPokemon = (pokemon: Pokemon | null): unknown => {
     fallbackUrls: _fallbackUrls,
     cries: _cries,
     isShiny: _isShiny,
+    // Marca interna de sincronização do contador de Última Homenagem: fica
+    // fora do hash (a fonte canônica é o contador por lado no estado).
+    lastRespectsFaintCounted: _lastRespectsFaintCounted,
     ...mechanicalData
   } = pokemon;
   // O PP do pool é derivado de `moves`: em memória o mesmo objeto de golpe pode estar

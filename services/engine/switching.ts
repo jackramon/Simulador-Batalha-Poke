@@ -9,6 +9,7 @@ import * as JawLock from './handlers/moves/jawLock';
 import * as Illusion from './handlers/abilities/illusion';
 import * as Hazards from './handlers/hazards';
 import { acquireBattleDraft, rehydratePokemon, releaseBattleDraft } from './stateTransactions';
+import { syncBattleFaintCounts } from './handlers/moves/lastRespects';
 import { BattlePRNG } from '../../utils/prng';
 
 export function performSwitch(
@@ -21,9 +22,13 @@ export function performSwitch(
 ): { newState: BattleState, logs: LogEntry[] } {
   const draft = acquireBattleDraft(currentState);
   try {
+    syncBattleFaintCounts(draft.state);
     const random = prng ? prng.attachTo(draft.state) : BattlePRNG.fromBattleState(draft.state);
     const newPokemon = rehydratePokemon(draft.state, requestedPokemon, playerNum);
-    return performSwitchDraft(draft.state, newPokemon, playerNum, weatherEnabled, isBatonPass, random);
+    const result = performSwitchDraft(draft.state, newPokemon, playerNum, weatherEnabled, isBatonPass, random);
+    // Hazards/habilidades de entrada podem desmaiar o recém-chegado.
+    syncBattleFaintCounts(result.newState);
+    return result;
   } finally {
     releaseBattleDraft(draft);
   }

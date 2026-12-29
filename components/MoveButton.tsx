@@ -14,6 +14,7 @@ import * as WeatherBall from '../services/engine/handlers/moves/weatherBall';
 import * as TeraBlast from '../services/engine/handlers/moves/teraBlast';
 import * as TeraStarstorm from '../services/engine/handlers/moves/teraStarstorm';
 import * as Klutz from '../services/engine/handlers/abilities/klutz';
+import * as LastRespects from '../services/engine/handlers/moves/lastRespects';
 import { isGrounded } from '../services/engine/handlers/terrain';
 import { TYPE_ENHANCING_ITEMS } from '../data/items';
 import { IMPLEMENTED_MOVES } from '../data/dev_registry';
@@ -30,9 +31,11 @@ interface MoveButtonProps {
   showUses: boolean;
   isAiSelected: boolean;
   isTeraToggled?: boolean;
+  // Desmaios acumulados do time do usuário nesta batalha (poder atual da Última Homenagem).
+  faintCount?: number;
 }
 
-export const MoveButton: React.FC<MoveButtonProps> = ({ move, user, target, weather, terrain, gravity, onSelect, disabled, showUses, isAiSelected, isTeraToggled }) => {
+export const MoveButton: React.FC<MoveButtonProps> = ({ move, user, target, weather, terrain, gravity, onSelect, disabled, showUses, isAiSelected, isTeraToggled, faintCount }) => {
   const currentTerrain = terrain || 'none';
   const currentGravity = gravity || false;
 
@@ -72,6 +75,9 @@ export const MoveButton: React.FC<MoveButtonProps> = ({ move, user, target, weat
       if (move.name === 'weather-ball') {
           return WeatherBall.getPower(move.power, weather);
       }
+      if (move.name === 'last-respects') {
+          return LastRespects.getLastRespectsPower(faintCount ?? 0);
+      }
       return move.power;
   })();
 
@@ -99,11 +105,12 @@ export const MoveButton: React.FC<MoveButtonProps> = ({ move, user, target, weat
 
   if (target && !move.isStatus) {
       damageRange = calculateDamageRange(
-          simulationUser, 
-          target, 
-          { ...move, type: effectiveType }, 
-          weather, 
-          currentTerrain
+          simulationUser,
+          target,
+          { ...move, type: effectiveType },
+          weather,
+          currentTerrain,
+          faintCount ?? 0
       );
 
       if (damageRange.max > 0) {

@@ -17,6 +17,7 @@ import * as LuckyChant from './handlers/moves/luckyChant';
 import * as TemporaryEffectTicks from './handlers/moves/temporaryEffectTicks';
 import * as PsychicNoise from './handlers/moves/psychicNoise';
 import { acquireBattleDraft, releaseBattleDraft } from './stateTransactions';
+import { syncBattleFaintCounts } from './handlers/moves/lastRespects';
 import { BattlePRNG } from '../../utils/prng';
 
 function processSideHazards(hazards: SideHazards, logs: LogEntry[], sideName: string) {
@@ -72,8 +73,12 @@ function processSideHazards(hazards: SideHazards, logs: LogEntry[], sideName: st
 export function processTurnEnd(currentState: BattleState, config: BattleConfig, prng?: BattlePRNG): { newState: BattleState, logs: LogEntry[] } {
   const draft = acquireBattleDraft(currentState);
   try {
+    syncBattleFaintCounts(draft.state);
     const random = prng ? prng.attachTo(draft.state) : BattlePRNG.fromBattleState(draft.state);
-    return processTurnEndDraft(draft.state, config, random);
+    const result = processTurnEndDraft(draft.state, config, random);
+    // Dano residual e efeitos de fim de turno podem desmaiar qualquer lado.
+    syncBattleFaintCounts(result.newState);
+    return result;
   } finally {
     releaseBattleDraft(draft);
   }

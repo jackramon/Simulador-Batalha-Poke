@@ -22,4 +22,5 @@ export const ghostDescriptions: Record<string, string> = {
   'grudge': 'Se o usuário desmaiar devido a um ataque direto, o movimento usado pelo atacante perderá todo o PP.',
   'trick-or-treat': 'O usuário convida o alvo para uma festa de Halloween, adicionando o tipo Fantasma a ele.',
   'spirit-shackle': 'O usuário ataca costurando a sombra do alvo ao chão, impedindo que ele fuja.',
+  'last-respects': 'O usuário ataca para vingar seus aliados. Quanto mais aliados derrotados houver na equipe do usuário, maior o poder do movimento.',
 };

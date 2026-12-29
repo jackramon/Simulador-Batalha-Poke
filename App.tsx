@@ -914,6 +914,7 @@ export default function App() {
                                                               showUses={config.moveLimitEnabled} 
                                                               isAiSelected={currentPlayer === 1 && p1AiSelectedMove === move.name} 
                                                               isTeraToggled={isTeraToggled}
+                                                              faintCount={(currentPlayer === 1 ? state.p1FaintCount : state.p2FaintCount) ?? 0}
                                                             />
                                                         )})}
                                                     </div>

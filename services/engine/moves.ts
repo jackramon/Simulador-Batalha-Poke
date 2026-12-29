@@ -21,6 +21,7 @@ import * as MirrorMove from './handlers/moves/mirrorMove';
 import * as MeFirst from './handlers/moves/meFirst';
 import * as NaturePower from './handlers/moves/naturePower';
 import * as Pipeline from './movePipeline';
+import { syncBattleFaintCounts } from './handlers/moves/lastRespects';
 import * as SkyDrop from './handlers/moves/skyDrop';
 import { acquireBattleDraft, preserveBattleDraftState, rehydrateAction, rehydrateMove, rehydratePokemon, releaseBattleDraft } from './stateTransactions';
 import { buildMegaSpriteUrls, resolveMegaTarget } from '../megaProfile';
@@ -42,12 +43,13 @@ export function executeMove(
 ): ReturnType<typeof executeMoveDraft> {
   const draft = acquireBattleDraft(currentState);
   try {
+    syncBattleFaintCounts(draft.state);
     const random = prng ? prng.attachTo(draft.state) : BattlePRNG.fromBattleState(draft.state);
     const draftAttacker = rehydratePokemon(draft.state, attacker);
     const draftDefender = rehydratePokemon(draft.state, defender);
     const draftMove = rehydrateMove(draftAttacker, move);
     const draftDefenderAction = defenderAction ? rehydrateAction(draft.state, defenderAction) : undefined;
-    return executeMoveDraft(
+    const result = executeMoveDraft(
       draft.state,
       draftAttacker,
       draftDefender,
@@ -60,6 +62,8 @@ export function executeMove(
       shouldMegaEvolve,
       random,
     );
+    syncBattleFaintCounts(result.newState);
+    return result;
   } finally {
     releaseBattleDraft(draft);
   }

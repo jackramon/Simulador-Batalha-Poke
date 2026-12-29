@@ -9,6 +9,7 @@ import * as Psyshock from './engine/handlers/moves/psyshock';
 import * as TerrainPulse from './engine/handlers/moves/terrainPulse';
 import * as Comatose from './engine/handlers/abilities/comatose';
 import * as LastResort from './engine/handlers/moves/lastResort';
+import * as LastRespects from './engine/handlers/moves/lastRespects';
 import { getPokemonPlayerNum, isSamePokemonInstance, resolvePokemonTarget } from '../utils/pokemonIdentity';
 import { createRechargeActionData, createStruggleActionData } from './engine/temporaryActions';
 
@@ -192,7 +193,11 @@ function estimateDamage(attacker: Pokemon, defender: Pokemon, move: Move, weathe
         moveType = TerrainPulse.getEffectiveType(attacker, state.terrain);
     }
 
-    if (move.name === 'low-kick' || move.name === 'grass-knot') power = 60; 
+    if (move.name === 'last-respects') {
+        power = LastRespects.getLastRespectsPowerForAttacker(state, attacker);
+    }
+
+    if (move.name === 'low-kick' || move.name === 'grass-knot') power = 60;
     if (move.name === 'heavy-slam' || move.name === 'heat-crash') power = 80;
     if (move.name === 'gyro-ball') power = 70;
 

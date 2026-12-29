@@ -16,4 +16,5 @@ export const ghostEffects = {
   'grudge': { status: 'grudge', chance: 100 },
   'trick-or-treat': { status: 'none', chance: 100 },
   'spirit-shackle': { status: 'spirit-shackle-trap', chance: 100 },
+  'last-respects': { status: 'none', chance: 0 },
 };

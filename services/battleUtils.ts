@@ -65,11 +65,15 @@ export function translateMoveDescription(text: string): string {
 }
 
 export function calculateDamageRange(
-    attacker: Pokemon, 
-    defender: Pokemon, 
-    move: Move, 
-    weather: string, 
-    terrain: string = 'none'
+    attacker: Pokemon,
+    defender: Pokemon,
+    move: Move,
+    weather: string,
+    terrain: string = 'none',
+    // Desmaios acumulados do time do atacante nesta batalha (Última
+    // Homenagem): o estado simulado coloca o atacante no lado 1, então o
+    // contador vai para p1FaintCount e o cálculo de dano o lê de lá.
+    attackerFaintCount: number = 0
 ): { min: number, max: number } {
     if (move.damageClass === 'status') return { min: 0, max: 0 };
 
@@ -85,6 +89,8 @@ export function calculateDamageRange(
         currentPokemon2: defender,
         team1: [attacker],
         team2: [defender],
+        p1FaintCount: attackerFaintCount,
+        p2FaintCount: 0,
         p1Hazards: {} as any,
         p2Hazards: {} as any,
     };

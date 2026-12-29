@@ -5,6 +5,7 @@ import { BATTLE_MESSAGES } from '../../../../data/battleMessages';
 import * as TechnoBlast from '../moves/technoBlast';
 import * as TerrainPulse from '../moves/terrainPulse';
 import * as WeatherBall from '../moves/weatherBall';
+import * as LastRespects from '../moves/lastRespects';
 import * as AirLock from '../abilities/air_lock';
 import * as Normal from './normal';
 import * as Fire from './fire';
@@ -85,6 +86,14 @@ export function calculateBasePower(
             log(logs, `A Bola Climática mudou de tipo e dobrou de força!`, 'text-indigo-600 font-bold italic');
         }
         return boosted;
+    }
+
+    if (move.name === 'last-respects') {
+        // Rota por nome (como Weather Ball): o poder cresce com os desmaios
+        // acumulados do time do usuário nesta batalha, então o handler de
+        // Fantasma (que só enxerga o poder base) não pode resolvê-lo — e o
+        // pipeline pode ter reescrito move.type para outro tipo efetivo.
+        return LastRespects.getLastRespectsPowerForAttacker(state, attacker);
     }
 
     const handler = typeHandlers[move.type];

@@ -210,6 +210,9 @@ export interface Pokemon {
 
   gender: 'male' | 'female' | 'genderless'; // Updated gender type
   isFainted: boolean;
+  // Marca interna do contador de Última Homenagem: o desmaio atual já foi
+  // somado ao contador do lado. Limpa ao reviver; fora da canonicalização.
+  lastRespectsFaintCounted?: boolean;
   isFlinched: boolean; // Added flinch status
   lastMoveFailed?: boolean; // Rastreia se o último movimento usado falhou (para Stomping Tantrum)
   turnsActive: number; // Added to track rounds for Fake Out
@@ -327,7 +330,13 @@ export interface BattleState {
   // Controle de Mega Evolução (Um uso por batalha)
   p1MegaUsed?: boolean;
   p2MegaUsed?: boolean;
-  
+  // Contadores acumulados de desmaios por lado (Última Homenagem): somam cada
+  // desmaio ocorrido nesta batalha, inclusive após reviver; teto de 100.
+  p1FaintCount?: number;
+  p2FaintCount?: number;
+  // Semeadura dos contadores concluída (já desmaiados na entrada não contam).
+  lastRespectsSeeded?: boolean;
+
   turn: number;
   weather: 'none' | 'sun' | 'rain' | 'sand' | 'snow' | 'hail';
   weatherTurns: number;

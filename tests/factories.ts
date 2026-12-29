@@ -109,6 +109,8 @@ export const createBattleState = (
         currentPokemon2,
         p1Inventory: createPlayerInventory(),
         p2Inventory: createPlayerInventory(),
+        p1FaintCount: 0,
+        p2FaintCount: 0,
         turn: 1,
         weather: 'none',
         weatherTurns: 0,

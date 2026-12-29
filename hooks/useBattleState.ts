@@ -50,6 +50,8 @@ export const useBattleState = () => {
     p2TeraUsed: false,
     p1MegaUsed: false,
     p2MegaUsed: false,
+    p1FaintCount: 0,
+    p2FaintCount: 0,
     turn: 1, weather: 'none', weatherTurns: 0, 
     terrain: 'none', terrainTurns: 0,
     gravity: false, gravityTurns: 0, 
@@ -126,6 +128,8 @@ export const useBattleState = () => {
                       if (parsedState.wonderRoomTurns === undefined) parsedState.wonderRoomTurns = 0;
                       if (parsedState.magicRoomActive === undefined) parsedState.magicRoomActive = false;
                       if (parsedState.magicRoomTurns === undefined) parsedState.magicRoomTurns = 0;
+                      if (parsedState.p1FaintCount === undefined) parsedState.p1FaintCount = 0;
+                      if (parsedState.p2FaintCount === undefined) parsedState.p2FaintCount = 0;
                       if (parsedState.p1Hazards && parsedState.p1Hazards.luckyChant === undefined) parsedState.p1Hazards.luckyChant = 0;
                       if (parsedState.p2Hazards && parsedState.p2Hazards.luckyChant === undefined) parsedState.p2Hazards.luckyChant = 0;
                       
@@ -408,6 +412,7 @@ export const useBattleState = () => {
           p.consumedItem = null;
           p.hadItem = !!p.heldItem;
           if (p.illusionData) delete p.illusionData;
+          if (p.lastRespectsFaintCounted) delete p.lastRespectsFaintCounted;
       });
 
       const p1 = t1[0]; const p2 = t2[0];
@@ -430,6 +435,8 @@ export const useBattleState = () => {
         p2TeraUsed: false,
         p1MegaUsed: false,
         p2MegaUsed: false,
+        p1FaintCount: 0,
+        p2FaintCount: 0,
         turn: 1, weather: 'none', weatherTurns: 0, terrain: 'none', terrainTurns: 0,
         gravity: false, gravityTurns: 0, 
         mudSportTurns: 0, 

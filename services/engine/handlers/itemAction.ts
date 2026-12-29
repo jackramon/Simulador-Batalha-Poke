@@ -6,8 +6,27 @@ import { log } from '../utils';
 import * as StatusEffect from '../../effectHandlers';
 import * as Multitype from './abilities/multitype';
 import * as RKSSystem from './abilities/rks_system';
+import { syncBattleFaintCounts } from './moves/lastRespects';
 
 export function executeItemAction(
+    state: BattleState,
+    user: Pokemon,
+    target: Pokemon,
+    itemId: string,
+    actionType: 'use' | 'give',
+    logs: LogEntry[],
+    playerNum: 1 | 2,
+    moveName?: string
+): { newState: BattleState } {
+    syncBattleFaintCounts(state);
+    const result = executeItemActionDraft(state, user, target, itemId, actionType, logs, playerNum, moveName);
+    // Reviver limpa a marca do desmaio atual (o contador não diminui; um
+    // novo desmaio somará outra vez na próxima sincronização).
+    syncBattleFaintCounts(result.newState);
+    return result;
+}
+
+function executeItemActionDraft(
     state: BattleState,
     user: Pokemon,
     target: Pokemon,

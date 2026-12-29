@@ -201,6 +201,7 @@ export default function ReplayPlayer({ onClose }: ReplayPlayerProps) {
             p2Inventory: structuredClone(data.initialState.p2Inventory),
             p1TeraUsed: false, p2TeraUsed: false,
             p1MegaUsed: false, p2MegaUsed: false,
+            p1FaintCount: 0, p2FaintCount: 0,
             turn: 1, weather: 'none', weatherTurns: 0, terrain: 'none', terrainTurns: 0,
             gravity: false, gravityTurns: 0,
             mudSportTurns: 0, waterSportTurns: 0, ionDelugeActive: false,
