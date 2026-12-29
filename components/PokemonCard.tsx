@@ -1,12 +1,13 @@
 
 import React from 'react';
-import { Pokemon, StatStages, SideHazards } from '../types';
+import { Pokemon, StatStages, SideHazards, BattleAnimationState } from '../types';
 import { getRawStat } from '../services/battleUtils';
 import { TYPE_NAMES_PT, TYPE_COLORS } from '../data/types';
 import { STATUS_TRANSLATIONS } from '../data/translations';
 import { ABILITY_EFFECTS } from '../data/abilities';
 import { ITEMS_DATA } from '../data/items';
 import { TeraEffect } from './animations/TeraEffect';
+import { MegaEffect } from './animations/MegaEffect';
 
 interface PokemonCardProps {
   pokemon: Pokemon | null;
@@ -15,7 +16,8 @@ interface PokemonCardProps {
   terrain?: string; // Adicionado terreno opcional
   team: Pokemon[];
   showTeraType?: boolean; // Nova prop para controlar exibição do Tera Type
-  animationType?: 'attack' | 'damage' | 'poison' | 'burn' | 'paralysis' | 'sleep' | 'freeze' | 'confusion' | 'infatuation' | 'flinch' | null; // Novo: Controle de animação
+  animationType?: 'attack' | 'mega' | 'damage' | 'poison' | 'burn' | 'paralysis' | 'sleep' | 'freeze' | 'confusion' | 'infatuation' | 'flinch' | null; // Novo: Controle de animação
+  megaAnimation?: BattleAnimationState | null; // Animação de transformação da Mega (só apresentação; replay passa null)
   sideHazards?: SideHazards; // Novo: Hazards afetando este lado
   opponentAbility?: string; // Novo: Habilidade do oponente para efeitos de aura
 }
@@ -142,7 +144,7 @@ export const HIDDEN_STATUSES = [
     'scorching-sands', 'breaking-swipe', 'alluring-voice'
 ];
 
-export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, weather, terrain, team, showTeraType, animationType, sideHazards, opponentAbility }) => {
+export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, weather, terrain, team, showTeraType, animationType, megaAnimation, sideHazards, opponentAbility }) => {
   if (!pokemon) return <div className="pokemon-card p-4 w-full max-w-sm rounded-xl border opacity-0"></div>;
 
   const hpPercent = pokemon ? ((pokemon?.hp ?? 0) / (pokemon?.maxHP || 1)) * 100 : 0;
@@ -329,6 +331,18 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
   const isCurrentlyTrapped = ['bind', 'wrap', 'fire-spin', 'whirlpool', 'clamp', 'sand-tomb', 'magma-storm', 'infestation', 'snap-trap', 'thunder-cage', 'cant-escape', 'ingrain']
     .some(status => !!pokemon?.statusEffects?.[status]);
 
+  // Mega Evolução (só visual, sincronizada com a cena): a imagem do centro
+  // do card só troca para a forma Mega no pico do casulo (fase burst), para a
+  // URL pré-carregada; no casulo ela é silhueta branca sobre o sprite base.
+  const megaPhase = megaAnimation?.megaPhase ?? null;
+  // A troca vale no burst e se mantém no ataque seguinte (o App repassa o
+  // estado com megaPhase 'burst' até o motor aplicar a evolução); o overlay,
+  // porém, só aparece durante a própria sequência de Mega.
+  const megaEffectPhase = animationType === 'mega' ? megaPhase : null;
+  const effectiveSpriteUrl = megaPhase === 'burst' && megaAnimation?.megaSpriteUrls
+    ? megaAnimation.megaSpriteUrls.spriteUrl
+    : pokemon?.spriteUrl;
+
   const isTerastallized = pokemon?.isTerastallized;
   const teraBorderColor = isTerastallized && pokemon?.teraType ? TYPE_COLORS[pokemon?.teraType] : undefined;
 
@@ -442,17 +456,18 @@ export const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, isPlayer, wea
         </div>
         <div className="flex justify-center relative h-40 w-40 mx-auto">
           <img
-            key={`${pokemon?.spriteUrl}-${pokemon?.isMega ? 'mega' : 'base'}`} // Force re-render on sprite change or Mega status
-            src={pokemon?.spriteUrl ?? ''}
+            key={`${effectiveSpriteUrl}-${pokemon?.isMega ? 'mega' : 'base'}`} // Force re-render on sprite change or Mega status
+            src={effectiveSpriteUrl ?? ''}
             alt={pokemon?.name ?? 'Pokémon'}
-            className={`w-40 h-40 object-contain rounded-full bg-white p-1 border-4 ${isPlayer ? 'border-green-400 scale-x-[-1]' : 'border-red-400'} absolute transition-transform duration-300`}
+            className={`w-40 h-40 object-contain rounded-full bg-white p-1 border-4 ${isPlayer ? 'border-green-400 scale-x-[-1]' : 'border-red-400'} absolute transition-transform duration-300${megaPhase === 'cocoon' ? ' mega-silhouette' : ''}`}
             style={isTerastallized && pokemon?.teraType ? { filter: `saturate(1.12) contrast(1.06) drop-shadow(0 0 6px ${TYPE_COLORS[pokemon.teraType] ?? '#ffffff'})` } : undefined}
             onError={(e) => { e.currentTarget.src = pokemon?.fallbackUrls?.[0] || '' }}
           />
+          <MegaEffect phase={megaEffectPhase} variant="card" />
           <TeraEffect
             active={isTerastallized}
             teraType={pokemon?.teraType}
-            spriteUrl={pokemon?.spriteUrl}
+            spriteUrl={effectiveSpriteUrl}
             variant="card"
             mirrored={isPlayer}
           />

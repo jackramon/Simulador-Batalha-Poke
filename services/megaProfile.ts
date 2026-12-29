@@ -144,6 +144,30 @@ export function buildMegaSpriteUrls(apiName: string, isShiny?: boolean): MegaSpr
   };
 }
 
+/**
+ * URLs que a Mega Evolução desta instância vai exibir: perfil hidratado quando
+ * existe, senão o fallback JIT do motor (mesma resolução espécie+pedra), senão
+ * os sprites atuais. Usado só para pré-carregar/apresentar a animação — o
+ * motor continua aplicando exatamente as mesmas URLs na execução.
+ */
+export function resolveMegaEvolutionSpriteUrls(pokemon: Pokemon): MegaSpriteUrls {
+  if (pokemon.megaProfile) {
+    return {
+      spriteUrl: pokemon.megaProfile.spriteUrl,
+      backSpriteUrl: pokemon.megaProfile.backSpriteUrl,
+      pixelSpriteUrl: pokemon.megaProfile.pixelSpriteUrl,
+    };
+  }
+  const target = resolveMegaTarget(pokemon);
+  const urls = target ? buildMegaSpriteUrls(target.apiName, pokemon.isShiny) : null;
+  if (urls) return urls;
+  return {
+    spriteUrl: pokemon.spriteUrl,
+    backSpriteUrl: pokemon.backSpriteUrl,
+    pixelSpriteUrl: pokemon.pixelSpriteUrl,
+  };
+}
+
 const isTransformedPokemon = (pokemon: Pokemon): boolean =>
   !!(pokemon.statusEffects?.['transformed'] || pokemon.statusEffects?.['imposter']);
 

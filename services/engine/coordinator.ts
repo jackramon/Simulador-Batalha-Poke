@@ -6,6 +6,7 @@ import { getSortedActions } from './actions';
 import { isSamePokemonInstance, resolvePokemonTarget } from '../../utils/pokemonIdentity';
 import { acquireBattleDraft, rehydrateAction, releaseBattleDraft } from './stateTransactions';
 import { BattlePRNG } from '../../utils/prng';
+import { resolveMegaEvolutionSpriteUrls } from '../megaProfile';
 
 export type TurnPhase = 
   | 'start' 
@@ -24,6 +25,20 @@ export interface TurnStepResult {
   targetId?: number;      // Para animação de dano
   actionType?: 'move' | 'switch' | 'item';
   damageDealt?: boolean;
+  /**
+   * Intenção de Mega Evolução desta ação, só para a animação de transformação
+   * no TurnAnimator: espelha as guardas de `executeMove` (config ligada, ainda
+   * não Mega/Tera, Mega do lado ainda não usada, alvos vivos) sem aplicar nada
+   * — a execução continua acontecendo depois, na ordem normal do turno.
+   * Metadado de apresentação do passo: não entra em hash, PRNG nem replay.
+   */
+  megaEvolution?: {
+    playerNum: 1 | 2;
+    actorId: number;
+    spriteUrl: string;
+    backSpriteUrl: string;
+    pixelSpriteUrl: string;
+  };
   switchPrompt?: {
     player: 1 | 2;
     isBatonPass?: boolean;
@@ -120,12 +135,31 @@ export class BattleCoordinator {
 
         // --- SUB-FASE: PREPARAÇÃO VISUAL (Animação de Ataque) ---
         if (currentAction.type === 'move') {
+             const megaUser = currentAction.playerNum === 1 ? state.currentPokemon1 : state.currentPokemon2;
+             const megaTarget = currentAction.playerNum === 1 ? state.currentPokemon2 : state.currentPokemon1;
+             const megaUsed = currentAction.playerNum === 1 ? state.p1MegaUsed : state.p2MegaUsed;
+             const willMegaEvolve = !!currentAction.shouldMegaEvolve
+                 && config.megaEvolutionEnabled
+                 && !!megaUser
+                 && !megaUser.isMega
+                 && !megaUser.isTerastallized
+                 && !megaUser.isFainted
+                 && !megaUsed
+                 && !!megaTarget
+                 && !megaTarget.isFainted;
              yield {
                  state,
                  logs: [],
                  phase: 'before-action',
                  activeActorId: currentAction.user.id,
-                 actionType: 'move'
+                 actionType: 'move',
+                 ...(willMegaEvolve && megaUser ? {
+                     megaEvolution: {
+                         playerNum: currentAction.playerNum,
+                         actorId: currentAction.user.id,
+                         ...resolveMegaEvolutionSpriteUrls(megaUser),
+                     },
+                 } : {}),
              };
         }
 

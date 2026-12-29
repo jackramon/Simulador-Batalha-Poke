@@ -25,6 +25,15 @@ export const SWITCH_ENTER_MS = 420;
 export const FAINT_MS = 1100;
 export const CRITICAL_BADGE_MS = 900;
 
+// Mega Evolução (só apresentação): feixes → casulo (troca no pico) → explosão.
+export const MEGA_BEAMS_MS = 600;
+export const MEGA_COCOON_MS = 1000;
+export const MEGA_BURST_MS = 800;
+export const MEGA_TOTAL_MS = MEGA_BEAMS_MS + MEGA_COCOON_MS + MEGA_BURST_MS;
+export const MEGA_SWAP_AT_MS = MEGA_BEAMS_MS + MEGA_COCOON_MS;
+/** Acima desta velocidade de replay a Mega é troca direta, sem animação. */
+export const MEGA_HIGH_SPEED_THRESHOLD = 2;
+
 export type PhysicalAttackStepName = 'windup' | 'advance' | 'contact' | 'recoil' | 'settle';
 
 export interface AttackTimelineStep<Phase extends string> {

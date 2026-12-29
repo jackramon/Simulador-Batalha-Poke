@@ -295,7 +295,7 @@ class AudioManager {
     }
   }
 
-  public playSfx(type: 'hit' | 'super-effective' | 'not-very-effective' | 'faint') {
+  public playSfx(type: 'hit' | 'super-effective' | 'not-very-effective' | 'faint' | 'mega-evolution') {
     if (this.sfxVolume <= 0 || !this.audioCtx || !this.userInteracted) return;
 
     if (this.audioCtx.state === 'suspended') {
@@ -313,6 +313,19 @@ class AudioManager {
       const vol = this.sfxVolume;
 
       switch (type) {
+        case 'mega-evolution':
+          // Varredura ascendente de transformação (sintetizada, sem arquivo
+          // externo), respeitando o volume/mudo de SFX acima.
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(196, now);
+          osc.frequency.exponentialRampToValueAtTime(784, now + 0.9);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.22 * vol, now + 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 1.1);
+          osc.start(now);
+          osc.stop(now + 1.15);
+          break;
+
         case 'super-effective':
           osc.type = 'square';
           osc.frequency.setValueAtTime(600, now);

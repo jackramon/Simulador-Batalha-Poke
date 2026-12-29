@@ -25,6 +25,7 @@ import { MistyTerrainBackdrop, MistyTerrainFrontier } from './animations/MistyTe
 import { PsychicTerrainField } from './animations/PsychicTerrainField';
 import { BattleHud } from './animations/BattleHud';
 import { TeraEffect } from './animations/TeraEffect';
+import { MegaEffect } from './animations/MegaEffect';
 import { AttackEffect } from './animations/AttackEffect';
 import { ImpactEffect } from './animations/ImpactEffect';
 import { getAttackDescriptor } from './animations/attackEffects';
@@ -213,7 +214,19 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
         const attackKind: AttackVisualKind = isActor ? resolveAttackKind(animType, moveClass) : null;
         const chargePhase = animationState?.id === pokemon.id ? animationState.chargePhase : undefined;
         const anim = resolveAnimation(pokemon, isPlayer, trans.phase, animType, moveClass, chargePhase);
-        const spriteUrl = isPlayer ? pokemon.backSpriteUrl : pokemon.pixelSpriteUrl;
+        const baseSpriteUrl = isPlayer ? pokemon.backSpriteUrl : pokemon.pixelSpriteUrl;
+        // Mega Evolução (só visual): a imagem só troca no pico do casulo, na
+        // fase burst, para a URL pré-carregada pelo TurnAnimator — antes disso
+        // (feixes/casulo) o sprite base continua, virando silhueta no casulo.
+        const megaPhase = animType === 'mega' ? (animationState?.megaPhase ?? null) : null;
+        // Troca no pico do casulo (burst) e se mantém no ataque seguinte, até o
+        // motor aplicar a evolução e o estado já trazer a sprite Mega.
+        const megaSwapped = !!animationState?.megaSpriteUrls
+            && (megaPhase === 'burst' || (animType === 'attack' && animationState.megaPhase === 'burst'));
+        const spriteUrl = megaSwapped
+            ? (isPlayer ? animationState!.megaSpriteUrls!.backSpriteUrl : animationState!.megaSpriteUrls!.pixelSpriteUrl)
+            : baseSpriteUrl;
+        const spriteMirrored = isPlayer && !!spriteUrl && !spriteUrl.includes('/back/');
 
         // Apoio terrestre × elevação aérea (UX-12): decide base, sombra e idle.
         const aerial = isAerialPokemon(pokemon);
@@ -237,6 +250,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                 fainting,
             }),
             grounded ? 'scene-sprite--grounded' : 'scene-sprite--aerial',
+            megaPhase === 'cocoon' ? 'mega-sprite-cocoon' : '',
             fainting ? 'scene-faint' : '',
             hidesSpriteWhileCharging(pokemon.chargingMove) ? 'scene-sprite--airborne' : '',
         ].filter(Boolean).join(' ');
@@ -251,6 +265,7 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                 data-animation={animType ?? 'idle'}
                 data-attack-kind={attackKind ?? undefined}
                 data-faint-phase={fainting ? 'fainting' : undefined}
+                data-mega-phase={megaPhase ?? undefined}
                 data-grounded={grounded ? 'true' : undefined}
                 data-grounded-anchor={grounded ? (anchorReady ? 'measured' : 'pending') : undefined}
             >
@@ -261,19 +276,20 @@ export const BattleScene: React.FC<BattleSceneProps> = ({
                         key={spriteUrl}
                         src={spriteUrl}
                         alt={pokemon.name ?? 'Pokémon'}
-                        className="scene-sprite-img"
+                        className={`scene-sprite-img${megaPhase === 'cocoon' ? ' mega-silhouette' : ''}`}
                         style={{
                             imageRendering: 'pixelated',
-                            transform: isPlayer && pokemon.backSpriteUrl && !pokemon.backSpriteUrl.includes('/back/') ? 'scaleX(-1)' : undefined,
+                            transform: spriteMirrored ? 'scaleX(-1)' : undefined,
                             ...getTeraStyle(pokemon),
                         }}
                     />
+                    <MegaEffect phase={megaPhase} variant="scene" />
                     <TeraEffect
                         active={pokemon.isTerastallized}
                         teraType={pokemon.teraType}
                         spriteUrl={spriteUrl}
                         variant="scene"
-                        mirrored={isPlayer && !!pokemon.backSpriteUrl && !pokemon.backSpriteUrl.includes('/back/')}
+                        mirrored={spriteMirrored}
                     />
                 </span>
                 <Screens hazards={hazards} />

@@ -7,8 +7,12 @@ import {
     readResidualAnimationLog,
     readStatusBlockLog,
 } from '../../utils/battleLogEvents';
-import { ATTACK_PHASE_MS, DAMAGE_PHASE_MS } from '../../components/animations/animationTimeline';
-import type { BattleAnimationState, BattleLogStatus, Pokemon } from '../../types';
+import {
+    ATTACK_PHASE_MS, DAMAGE_PHASE_MS,
+    MEGA_BEAMS_MS, MEGA_BURST_MS, MEGA_COCOON_MS, MEGA_HIGH_SPEED_THRESHOLD,
+} from '../../components/animations/animationTimeline';
+import type { BattleAnimationState, BattleLogStatus, MegaAnimationPhase, Pokemon } from '../../types';
+import AudioManager from '../audio/AudioManager';
 import { getTwoTurnPhase } from '../engine/twoTurn';
 
 // Interface para as ações de UI necessárias pelo animador
@@ -23,6 +27,47 @@ const normalizeMoveClass = (value: string | undefined): BattleAnimationState['mo
     if (value && MOVE_CLASSES.has(value)) return value as BattleAnimationState['moveClass'];
     return undefined;
 };
+
+/** Teto do pré-carregamento da sprite Mega: imagem travada não pode travar a batalha. */
+const MEGA_PRELOAD_TIMEOUT_MS = 3000;
+
+/**
+ * Pré-carrega as três URLs da forma Mega antes de qualquer frame da animação,
+ * para a troca no pico do casulo não piscar. Resolve `false` em erro, timeout
+ * ou abort — qualquer falha vira troca direta (comportamento atual), nunca
+ * bloqueio do turno.
+ */
+const preloadMegaSprites = (urls: string[], signal?: AbortSignal): Promise<boolean> => new Promise(resolve => {
+    if (typeof Image === 'undefined' || urls.some(url => !url)) {
+        resolve(false);
+        return;
+    }
+    let settled = false;
+    let remaining = urls.length;
+    const timer = setTimeout(() => finish(false), MEGA_PRELOAD_TIMEOUT_MS);
+    const finish = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', onAbort);
+        resolve(ok && !signal?.aborted);
+    };
+    const onAbort = () => finish(false);
+    signal?.addEventListener('abort', onAbort, { once: true });
+    for (const url of urls) {
+        const img = new Image();
+        img.onload = () => { remaining -= 1; if (remaining <= 0) finish(true); };
+        img.onerror = () => finish(false);
+        img.src = url;
+    }
+});
+
+/** Fases da transformação Mega: feixes convergindo → casulo de luz → explosão. */
+const MEGA_PHASES: Array<[MegaAnimationPhase, number]> = [
+    ['beams', MEGA_BEAMS_MS],
+    ['cocoon', MEGA_COCOON_MS],
+    ['burst', MEGA_BURST_MS],
+];
 
 const findActor = (step: TurnStepResult, actorId: number): Pokemon | null => {
     if (step.state.currentPokemon1?.id === actorId) return step.state.currentPokemon1;
@@ -93,6 +138,46 @@ export class TurnAnimator {
                     // O turno de recarga/descanso (Hiper Raio etc.) não é ataque:
                     // o Pokémon apenas passa a vez, sem animação de ataque nem de impacto.
                     if (moveName === 'recharge') return;
+                    // --- MEGA EVOLUÇÃO (só visual, antes do golpe) ---
+                    // A metadata vem do passo before-action do coordenador e
+                    // espelha as guardas do motor; a execução (e a troca real
+                    // de sprite/stats/habilidade) só acontece depois, quando o
+                    // loop do turno retoma o generator. Como cada passo é
+                    // aguardado, dois Megas no mesmo turno animam um de cada
+                    // vez, na ordem em que a lógica resolve as ações. E como o
+                    // turno está em resolução (waitingForAction), a entrada do
+                    // jogador já está travada — e este bloco sempre destrava:
+                    // qualquer falha (preload, SFX, abort) cai para a troca
+                    // direta e o passo continua, nunca trava a batalha.
+                    // Replay em velocidade alta: troca direta, sem animação.
+                    const mega = step.megaEvolution;
+                    let playedMegaUrls: BattleAnimationState['megaSpriteUrls'];
+                    if (mega && mega.actorId === actorId && playbackSpeed < MEGA_HIGH_SPEED_THRESHOLD) {
+                        try {
+                            const megaSpriteUrls = {
+                                spriteUrl: mega.spriteUrl,
+                                backSpriteUrl: mega.backSpriteUrl,
+                                pixelSpriteUrl: mega.pixelSpriteUrl,
+                            };
+                            const preloaded = await preloadMegaSprites(
+                                [mega.spriteUrl, mega.backSpriteUrl, mega.pixelSpriteUrl],
+                                signal,
+                            );
+                            if (!isActive()) return;
+                            if (preloaded) {
+                                playedMegaUrls = megaSpriteUrls;
+                                try { AudioManager.playSfx('mega-evolution'); } catch { /* SFX nunca bloqueia o turno */ }
+                                for (const [megaPhase, duration] of MEGA_PHASES) {
+                                    setAnimation({ id: actorId, type: 'mega', megaPhase, megaSpriteUrls });
+                                    if (!await wait(duration / playbackSpeed)) return;
+                                }
+                                setAnimation(null);
+                            }
+                            // Sem preload: troca direta atual (a execução aplica a Mega em seguida).
+                        } catch {
+                            setAnimation(null);
+                        }
+                    }
                     // Sob recuo (flinch) o golpe é bloqueado na execução
                     // (preMoveValidation): sem animação de ataque — apenas a de
                     // recuo, detectada pelo impedimento de status logo abaixo.
@@ -112,6 +197,14 @@ export class TurnAnimator {
                         // a liberação acontece no turno seguinte (chargingMove já armado no estado).
                         const chargePhase = getTwoTurnPhase(actor, moveName, step.state);
                         if (chargePhase) attackState.chargePhase = chargePhase;
+                        // Logo após a Mega animada, o estado pré-execução ainda é o
+                        // Pokémon base: carregar a forma Mega no estado de ataque
+                        // mantém a imagem revelada até o motor aplicar a evolução
+                        // (sem piscar de volta para a sprite base).
+                        if (playedMegaUrls) {
+                            attackState.megaSpriteUrls = playedMegaUrls;
+                            attackState.megaPhase = 'burst';
+                        }
                         setAnimation(attackState);
                         if (!await wait(ATTACK_PHASE_MS / playbackSpeed)) return;
                         setAnimation(null);

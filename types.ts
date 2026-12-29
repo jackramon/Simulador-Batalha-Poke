@@ -62,6 +62,7 @@ export interface LogEntry {
 /** Tipos de animação emitidos pelo TurnAnimator para a cena de batalha. */
 export type BattleAnimationType =
     | 'attack'
+    | 'mega'
     | 'damage'
     | 'poison'
     | 'burn'
@@ -86,7 +87,13 @@ export interface BattleAnimationState {
     moveName?: string;
     /** Fase visual de movimentos de dois turnos (carga × liberação). */
     chargePhase?: 'charge' | 'release';
+    /** Fase da animação de transformação da Mega Evolução (só apresentação). */
+    megaPhase?: MegaAnimationPhase;
+    /** Sprites da forma Mega pré-carregados para a troca no pico do casulo. */
+    megaSpriteUrls?: { spriteUrl: string; backSpriteUrl: string; pixelSpriteUrl: string };
 }
+
+export type MegaAnimationPhase = 'beams' | 'cocoon' | 'burst';
 
 export interface StatStages {
   accuracy: number;

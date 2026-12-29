@@ -751,6 +751,7 @@ export default function App() {
                                     team={state.team1}
                                     showTeraType={config.terastallizationEnabled}
                                     animationType={animationState && animationState.id === state.currentPokemon1?.id ? animationState.type : null}
+                                    megaAnimation={(animationState?.type === 'mega' || animationState?.megaPhase === 'burst') && animationState.id === state.currentPokemon1?.id ? animationState : null}
                                     sideHazards={state.p1Hazards}
                                     opponentAbility={state.currentPokemon2?.ability}
                                 />
@@ -782,6 +783,7 @@ export default function App() {
                                     team={state.team2}
                                     showTeraType={config.terastallizationEnabled}
                                     animationType={animationState && animationState.id === state.currentPokemon2?.id ? animationState.type : null}
+                                    megaAnimation={(animationState?.type === 'mega' || animationState?.megaPhase === 'burst') && animationState.id === state.currentPokemon2?.id ? animationState : null}
                                     sideHazards={state.p2Hazards}
                                     opponentAbility={state.currentPokemon1?.ability}
                                 />
@@ -805,7 +807,7 @@ export default function App() {
                                 {config.itemsEnabled && (
                                     (currentPlayer === 1 && !config.p1AutoMode) || (currentPlayer === 2 && config.opponentMode === 'manual')
                                 ) && (
-                                    <BagButton onClick={() => setShowBagModal(true)} disabled={state.waitingForAction || (currentPlayer === 1 ? !!p1Action : !!p2Action)} />
+                                    <BagButton onClick={() => setShowBagModal(true)} disabled={state.waitingForAction || animationState?.type === 'mega' || (currentPlayer === 1 ? !!p1Action : !!p2Action)} />
                                 )}
                                 
                                 <button type="button" aria-label="Alternar controle por IA do Jogador 1" aria-pressed={config.p1AutoMode} onClick={() => setConfig(prev => ({ ...prev, p1AutoMode: !prev.p1AutoMode }))} className={`w-12 h-12 rounded-full shadow-xl flex items-center justify-center border-2 transition-all ${config.p1AutoMode ? 'bg-indigo-600 text-white border-indigo-300 ai-active-pulse' : 'bg-gray-100 text-gray-400 border-gray-200 hover:bg-gray-200'}`} title="Alternar IA P1">
@@ -908,7 +910,7 @@ export default function App() {
                                                               terrain={state.terrain}
                                                               gravity={state.gravity}
                                                               onSelect={() => handlePlayerAction(currentPlayer, 'move', move)} 
-                                                              disabled={(config.moveLimitEnabled && move.uses <= 0) || (currentPlayer === 1 && config.p1AutoMode) || (currentPlayer === 2 && config.opponentMode === 'auto')} 
+                                                              disabled={(config.moveLimitEnabled && move.uses <= 0) || animationState?.type === 'mega' || (currentPlayer === 1 && config.p1AutoMode) || (currentPlayer === 2 && config.opponentMode === 'auto')}
                                                               showUses={config.moveLimitEnabled} 
                                                               isAiSelected={currentPlayer === 1 && p1AiSelectedMove === move.name} 
                                                               isTeraToggled={isTeraToggled}
