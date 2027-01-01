@@ -34,7 +34,6 @@ import * as LeechSeed from '../engine/handlers/moves/leech_seed';
 import * as PoisonHeal from '../engine/handlers/abilities/poison_heal';
 import * as ThroatChop from '../engine/handlers/moves/throatChop';
 import * as PerishSong from '../engine/handlers/moves/perish_song';
-import * as FutureSight from '../engine/handlers/moves/futureSight';
 import * as PartialTrapping from '../engine/handlers/moves/partialTrapping';
 import * as AquaRing from '../engine/handlers/moves/aquaRing';
 import * as Nightmare from '../engine/handlers/moves/nightmare';
@@ -57,10 +56,9 @@ export const processTurnEndEffects = (pokemonList: (Pokemon | null)[], weather: 
             PerishSong.handlePerishCount(p, logs as any);
             Nightmare.handleNightmareTurnEnd(p, logs as any);
             
-            // Processa Visão do Futuro (causa dano se o contador zerar)
-            if (state) {
-                FutureSight.handleFutureSightEnd(p, state, logs as any);
-            }
+            // Ataques adiados (Desejo Fatal / Visão do Futuro) NÃO são tickados
+            // aqui: pertencem à posição e são processados uma única vez por
+            // turno pelo processTurnEnd canônico (delayedAttack.ts).
 
             // Processa Dano de Aprisionamento (Infestação, Fire Spin, etc)
             PartialTrapping.handleTrappingDamage(p, logs as any);

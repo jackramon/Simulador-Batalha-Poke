@@ -130,6 +130,8 @@ export const useBattleState = () => {
                       if (parsedState.magicRoomTurns === undefined) parsedState.magicRoomTurns = 0;
                       if (parsedState.p1FaintCount === undefined) parsedState.p1FaintCount = 0;
                       if (parsedState.p2FaintCount === undefined) parsedState.p2FaintCount = 0;
+                      if (parsedState.p1PendingDelayedAttack === undefined) parsedState.p1PendingDelayedAttack = null;
+                      if (parsedState.p2PendingDelayedAttack === undefined) parsedState.p2PendingDelayedAttack = null;
                       if (parsedState.p1Hazards && parsedState.p1Hazards.luckyChant === undefined) parsedState.p1Hazards.luckyChant = 0;
                       if (parsedState.p2Hazards && parsedState.p2Hazards.luckyChant === undefined) parsedState.p2Hazards.luckyChant = 0;
                       

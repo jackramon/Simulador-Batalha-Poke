@@ -219,6 +219,9 @@ export function handleSecondaryEffects(
       return {};
   }
 
+  // Desejo Fatal / Visão do Futuro são interceptados no executeMove (sem
+  // dano no turno do uso) e agendados na posição; aqui ficam só como rede de
+  // segurança para chamadas diretas ao router — delegando à MESMA implementação.
   if (move.effect?.status === 'future-sight') {
       FutureSight.handleFutureSightStart(attacker, defender, logs, state);
       return {};

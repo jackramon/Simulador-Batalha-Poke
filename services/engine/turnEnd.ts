@@ -14,6 +14,7 @@ import * as Uproar from './handlers/moves/uproar';
 import * as Wish from './handlers/moves/wish';
 import * as Yawn from './handlers/moves/yawn';
 import * as LuckyChant from './handlers/moves/luckyChant';
+import * as DelayedAttack from './handlers/moves/delayedAttack';
 import * as TemporaryEffectTicks from './handlers/moves/temporaryEffectTicks';
 import * as PsychicNoise from './handlers/moves/psychicNoise';
 import { acquireBattleDraft, releaseBattleDraft } from './stateTransactions';
@@ -284,6 +285,11 @@ function processTurnEndDraft(currentState: BattleState, config: BattleConfig, pr
         if (!p.isFainted) p.turnsActive++;
     }
   });
+
+  // Ataques adiados (Desejo Fatal / Visão do Futuro): tick ÚNICO por turno,
+  // antes dos efeitos por Pokémon — o dano cai no fim do turno, na posição.
+  DelayedAttack.handleDelayedAttackTurnEnd(1, state, logs, prng);
+  DelayedAttack.handleDelayedAttackTurnEnd(2, state, logs, prng);
 
   Effects.processTurnEndEffects(allActive, state.weather, config.weatherEnabled, logs, state, prng);
 

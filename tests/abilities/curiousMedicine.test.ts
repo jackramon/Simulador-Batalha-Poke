@@ -203,6 +203,6 @@ describe('Remédio Curioso (Curious Medicine)', () => {
         const checkpoint = withCheckpoint.checkpoints!.find(entry => entry.turn === 1)!;
         expect(hashBattleReplayState(reproduced.finalState)).toBe(checkpoint.stateHash);
         expect(reproduced.randomDraws).toBe(checkpoint.prngState.cursor);
-        expect(REPLAY_ENGINE_REVISION).toBe('4.6.17');
+        expect(REPLAY_ENGINE_REVISION).toBe('4.6.18');
     });
 });

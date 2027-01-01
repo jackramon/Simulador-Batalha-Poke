@@ -312,6 +312,28 @@ export interface BattlePRNGState {
   cursor: number;
 }
 
+/**
+ * Ataque adiado pendente (Desejo Fatal / Visão do Futuro, Gen V+).
+ * Pertence à POSIÇÃO/lado do campo alvo, nunca ao Pokémon: não aparece no
+ * card dele, não o acompanha na troca e não some quando ele sai. Sobrevive
+ * a salvar/carregar (é serializado com o estado) e entra na canonicalização
+ * do replay. `turnsLeft` começa em 3 no turno do uso: o tick de fim de turno
+ * decrementa para 2 (uso), 1 (seguinte) e 0 (fim do segundo turno depois),
+ * quando o dano cai.
+ */
+export interface PendingDelayedAttack {
+  kind: 'doom-desire' | 'future-sight';
+  turnsLeft: number;
+  /** Lado de quem usou (1|2), para resolver o usuário na queda. */
+  userSide: 1 | 2;
+  /** Instância do usuário no momento do uso; pode ter saído/desmaiado. */
+  userInstanceId?: string;
+  /** Snapshot natural do usuário (base para o cálculo se ele sair de campo). */
+  spAttackStat: number;
+  types: string[];
+  level: number;
+}
+
 export interface BattleState {
   // Estado legado continua aceito; novas batalhas persistem o snapshot completo.
   seed?: number;
@@ -334,6 +356,9 @@ export interface BattleState {
   // desmaio ocorrido nesta batalha, inclusive após reviver; teto de 100.
   p1FaintCount?: number;
   p2FaintCount?: number;
+  // Ataques adiados pendentes por posição (1 = mira em quem está no lado do P1).
+  p1PendingDelayedAttack?: PendingDelayedAttack | null;
+  p2PendingDelayedAttack?: PendingDelayedAttack | null;
   // Semeadura dos contadores concluída (já desmaiados na entrada não contam).
   lastRespectsSeeded?: boolean;
 

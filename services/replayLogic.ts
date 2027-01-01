@@ -85,7 +85,14 @@ export const REPLAY_FORMAT_VERSION = 1;
 // não é alvo na regra oficial; a troca normal já zera quem sai). O estado
 // pós-turno (estágios) muda quando o portador entra via Baton Pass;
 // replays antigos com a habilidade divergem de forma real, sem tolerância.
-export const REPLAY_ENGINE_REVISION = '4.6.17';
+// A 4.6.18 corrigiu Desejo Fatal / Visão do Futuro: sem dano no turno do uso
+// (antes o pipeline de dano rodava e só o agendamento era pulado), agendamento
+// por POSIÇÃO no estado (p1/p2PendingDelayedAttack — sem selo no Pokémon,
+// acompanha a posição na troca e não some com ela) e dano só no fim do
+// segundo turno depois, com o SpA natural do usuário. O pendente entra na
+// canonicalização (é estado de jogo); o formato do arquivo (1) não muda.
+// Replays antigos com os golpes divergem de forma real, sem tolerância.
+export const REPLAY_ENGINE_REVISION = '4.6.18';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.
@@ -173,6 +180,11 @@ const canonicalBattleState = (state: BattleState): unknown => ({
   p2TeraUsed: state.p2TeraUsed,
   p1MegaUsed: state.p1MegaUsed,
   p2MegaUsed: state.p2MegaUsed,
+  // Ataques adiados pendentes por posição: estado de jogo, entra no hash
+  // somente quando há pendente — ausente/null canonicaliza igual ao estado
+  // antigo (sem campo), preservando os hashes de replays sem os golpes.
+  p1PendingDelayedAttack: state.p1PendingDelayedAttack || undefined,
+  p2PendingDelayedAttack: state.p2PendingDelayedAttack || undefined,
   weather: state.weather,
   weatherTurns: state.weatherTurns,
   terrain: state.terrain,

@@ -28,7 +28,8 @@ export const HIDDEN_STATUSES = [
     'flinch',                 // Recuo (Efeito instantâneo)
     'heal',                   // Cura (Efeito instantâneo)
     'recharge',               // Recarga (Hyper Beam etc)
-    'future-sight',           // Visão do Futuro (Marcador invisível no alvo)
+    'future-sight',           // Visão do Futuro (ataque adiado por posição; nunca selo no card)
+    'doom-desire',            // Desejo Fatal (idem; sem selo/texto cru no card)
     'uproar',                 // Algazarra (Estado de campo/usuário, não status ailment comum)
 
     // --- Status Voláteis e de Controle (Ocultos para UI Minimalista) ---

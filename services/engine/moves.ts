@@ -23,6 +23,7 @@ import * as NaturePower from './handlers/moves/naturePower';
 import * as Pipeline from './movePipeline';
 import { syncBattleFaintCounts } from './handlers/moves/lastRespects';
 import * as SkyDrop from './handlers/moves/skyDrop';
+import * as DelayedAttack from './handlers/moves/delayedAttack';
 import { acquireBattleDraft, preserveBattleDraftState, rehydrateAction, rehydrateMove, rehydratePokemon, releaseBattleDraft } from './stateTransactions';
 import { buildMegaSpriteUrls, resolveMegaTarget } from '../megaProfile';
 import { getMegaProfileName } from '../../data/items/megaStones';
@@ -312,10 +313,11 @@ function executeMoveDraft(
       return { newState: state, logs, fainted: attacker.isFainted, switchRequested, defenderSwitchRequested, isBatonPass, damageDealt: false };
   }
 
-  // 4. Future Sight Check (Exceção de Fluxo - Ocorre após Accuracy mas antes de execução normal)
-  if (move.name === 'future-sight') {
-      MoveEffects.handleSecondaryEffects(attacker, defender, move, logs, state, undefined, random);
-      attacker.lastMoveFailed = false; 
+  // 4. Ataques adiados (Desejo Fatal / Visão do Futuro): exceção de fluxo —
+  // após a precisão, ANTES do pipeline de dano. No turno do uso não há dano
+  // nem log de STAB/efetividade: só o agendamento na posição alvo.
+  if (move.name === 'doom-desire' || move.name === 'future-sight') {
+      DelayedAttack.handleDelayedAttackStart(attacker, defender, move, logs, state);
       return { newState: state, logs, fainted: false, switchRequested, defenderSwitchRequested, isBatonPass, damageDealt: false };
   }
 

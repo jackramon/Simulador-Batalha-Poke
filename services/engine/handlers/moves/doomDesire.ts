@@ -1,91 +1,19 @@
-
-import { Pokemon, BattleState, Move } from '../../../../types';
-import { getPokemonPlayerNum } from '../../../../utils/pokemonIdentity';
-import { log } from '../../utils';
-import { logDirectDamage, logFaint } from '../../../../utils/battleLogEvents';
-import { BATTLE_MESSAGES } from '../../../../data/battleMessages';
-import { calculateDamage } from '../damageUtils';
-
-const DOOM_DESIRE_KEY = 'doom-desire';
+import { Pokemon, BattleState, LogEntry } from '../../../../types';
+import { handleDelayedAttackStart } from './delayedAttack';
 
 /**
- * Inicia a contagem do Desejo Fatal.
+ * Compatibilidade: o Desejo Fatal usa a implementação única de ataques
+ * adiados (`delayedAttack.ts`), compartilhada com a Visão do Futuro. O
+ * agendamento é por posição (nunca `statusEffects` do alvo).
  */
 export function handleDoomDesireStart(
-    attacker: Pokemon, 
-    defender: Pokemon, 
-    logs: {message: string, color: string}[],
-    state?: BattleState
+    attacker: Pokemon,
+    defender: Pokemon,
+    logs: LogEntry[],
+    state?: BattleState,
 ) {
-    if (defender.statusEffects[DOOM_DESIRE_KEY] || defender.statusEffects['future-sight']) {
-        log(logs, 'Mas falhou! Já existe um ataque previsto para este alvo.', 'text-gray-500 italic');
-        return;
-    }
-
-    // Registra o status no alvo. 3 turnos para o impacto.
-    defender.statusEffects[DOOM_DESIRE_KEY] = { 
-        turns: 3, 
-        sourceMoveName: attacker.id.toString() 
-    };
-
-    log(logs, BATTLE_MESSAGES.DOOM_DESIRE_START(attacker.name), 'text-indigo-600 font-bold italic');
-}
-
-/**
- * Processa a contagem e causa dano no final do turno.
- */
-export function handleDoomDesireEnd(
-    defender: Pokemon, 
-    state: BattleState, 
-    logs: {message: string, color: string}[]
-) {
-    if (!defender.statusEffects[DOOM_DESIRE_KEY] || defender.isFainted) return;
-
-    defender.statusEffects[DOOM_DESIRE_KEY].turns--;
-
-    if (defender.statusEffects[DOOM_DESIRE_KEY].turns <= 0) {
-        delete defender.statusEffects[DOOM_DESIRE_KEY];
-        
-        log(logs, BATTLE_MESSAGES.DOOM_DESIRE_HIT(defender.name), 'text-gray-700 font-black text-lg');
-
-        const isP1 = getPokemonPlayerNum(state, defender) === 1;
-        const attacker = isP1 ? state.currentPokemon2 : state.currentPokemon1;
-
-        if (!attacker) return;
-
-        const doomDesireMove: Move = {
-            name: 'doom-desire',
-            displayName: 'Desejo Fatal',
-            type: 'steel',
-            power: 140,
-            accuracy: 100,
-            damageClass: 'special',
-            isStatus: false,
-            uses: 0, maxUses: 0, description: ''
-        };
-
-        const damage = calculateDamage(
-            attacker, 
-            defender, 
-            doomDesireMove, 
-            state.weather, 
-            false, 
-            1.0, 
-            0,   
-            logs,
-            state
-        );
-
-        if (damage > 0) {
-            defender.hp = Math.max(0, defender.hp - damage);
-            logDirectDamage(logs, defender, damage);
-            
-            if (defender.hp === 0) {
-                defender.isFainted = true;
-                logFaint(logs, defender);
-            }
-        } else {
-            log(logs, 'Não afeta o alvo...', 'text-gray-500 italic');
-        }
-    }
+    return handleDelayedAttackStart(attacker, defender, {
+        name: 'doom-desire', displayName: 'Desejo Fatal', power: 140, type: 'steel',
+        accuracy: 100, isStatus: false, damageClass: 'special', uses: 0, maxUses: 0, description: '',
+    }, logs, state);
 }

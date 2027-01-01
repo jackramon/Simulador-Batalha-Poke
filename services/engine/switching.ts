@@ -68,17 +68,19 @@ function performSwitchDraft(
     ZeroToHero.handleSwitchOut(oldPokemon, logs);
 
     // LÓGICA DE TRANSFERÊNCIA DE EFEITOS DE CAMPO (SLOT-BASED)
-    // Efeitos que ficam na posição (slot), passando para o substituto
-    // independentemente de ser Baton Pass ou troca normal.
-    const slotStatuses = ['wish', 'future-sight', 'doom-desire'];
-    
-    slotStatuses.forEach(status => {
-        if (oldPokemon.statusEffects[status]) {
-            newPokemon.statusEffects[status] = { ...oldPokemon.statusEffects[status] };
-            // Remove do antigo para evitar duplicação ou bugs se ele voltar
-            delete oldPokemon.statusEffects[status];
-        }
-    });
+    // O Desejo só passa para o substituto. Desejo Fatal / Visão do Futuro NÃO
+    // são mais `statusEffects` do Pokémon: vivem no estado por posição
+    // (p1/p2PendingDelayedAttack) e ficam no campo independentemente da troca
+    // — quem entrou na posição apanha, e nada acompanha quem sai.
+    if (oldPokemon.statusEffects['wish']) {
+        newPokemon.statusEffects['wish'] = { ...oldPokemon.statusEffects['wish'] };
+        delete oldPokemon.statusEffects['wish'];
+    }
+    // Resíduo de saves/replays antigos: nunca deixar o marcador cru no Pokémon.
+    delete oldPokemon.statusEffects['doom-desire'];
+    delete oldPokemon.statusEffects['future-sight'];
+    delete newPokemon.statusEffects['doom-desire'];
+    delete newPokemon.statusEffects['future-sight'];
 
     // Dança Lunar (Lunar Dance): o usuário desmaiou para curar o substituto
     // por completo — HP e PP restaurados e condições de status removidas.

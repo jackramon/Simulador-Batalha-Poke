@@ -173,7 +173,7 @@ describe('Power Trick', () => {
     expect(MOVE_EFFECTS['power-trick']).toEqual({ status: 'power-trick', chance: 100 });
     expect(IMPLEMENTED_MOVES.has('power-trick')).toBe(true);
     expect(isSnatchable(createPowerTrick())).toBe(true);
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.17');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.18');
   });
 
   it('BattleCoordinator.runTurn ativa o volátil e troca Ataque/Defesa calculados', () => {
