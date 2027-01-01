@@ -52,6 +52,7 @@ import * as SupremeOverlord from './supreme_overlord';
 import * as SweetVeil from './sweet_veil';
 import * as AuraBreak from './aura_break';
 import * as Costar from './costar';
+import * as CuriousMedicine from './curious_medicine';
 import * as MagmaArmor from './magma_armor';
 import * as BallFetch from './ball_fetch';
 import * as IceFace from './ice_face';
@@ -141,6 +142,10 @@ export function handleEntryAbilities(
 
     // Do Zero ao Herói
     ZeroToHero.checkTransformation(pokemon, logs);
+
+    // Remédio Curioso (Curious Medicine): limpa os estágios do aliado que saiu
+    // (e os herdados via Baton Pass) antes de qualquer outro efeito de entrada.
+    CuriousMedicine.handleCuriousMedicine(pokemon, lastPokemon, logs);
 
     // Coestrelato (Costar)
     Costar.handleCostar(pokemon, lastPokemon, logs);

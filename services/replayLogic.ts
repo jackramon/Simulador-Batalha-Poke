@@ -79,7 +79,13 @@ export const REPLAY_FORMAT_VERSION = 1;
 // canonicalização (é estado de jogo, como os demais voláteis), então o hash
 // muda; o formato do arquivo (formatVersion 1) não muda. Replays antigos sem
 // o golpe reproduzem igual; com o golpe, a troca estava ausente e divergem.
-export const REPLAY_ENGINE_REVISION = '4.6.16';
+// A 4.6.17 implementou o Remédio Curioso (Curious Medicine): ao entrar em campo,
+// remove todas as mudanças de atributo dos aliados — na adaptação 1v1, os
+// estágios do aliado que saiu e os herdados via Baton Pass (o próprio portador
+// não é alvo na regra oficial; a troca normal já zera quem sai). O estado
+// pós-turno (estágios) muda quando o portador entra via Baton Pass;
+// replays antigos com a habilidade divergem de forma real, sem tolerância.
+export const REPLAY_ENGINE_REVISION = '4.6.17';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.

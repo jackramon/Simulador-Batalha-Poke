@@ -38,6 +38,7 @@ export const GROUP_A_C: Record<string, any> = {
   'costar': { name: 'Coestrelato', type: 'onEntry', desc: 'Copia as mudanças de atributos do aliado ao entrar em campo.' },
   'cotton-down': { name: 'Penugem de Algodão', type: 'onHit', desc: 'Reduz a Velocidade de todos os outros Pokémon quando atingido.' },
   'cud-chew': { name: 'Ruminar', type: 'passive', desc: 'Come a fruta novamente no final do turno seguinte.' },
+  'curious-medicine': { name: 'Remédio Curioso', type: 'onEntry', desc: 'Ao entrar em campo, remove todas as mudanças de atributo dos aliados.' },
   'cursed-body': { name: 'Corpo Amaldiçoado', type: 'passive', desc: '30% de chance de desativar o movimento usado contra este Pokémon.' },
   'cute-charm': { name: 'Charme Gracioso', type: 'onContact', effect: 'infatuation', chance: 30, desc: 'Pode causar paixão no atacante ao contato.' },
 };

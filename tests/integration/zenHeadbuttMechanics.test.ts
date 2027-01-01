@@ -135,7 +135,7 @@ describe('Cabeçada Zen — mecânica pelo caminho público', () => {
     expect(en.randomDraws).toBe(pt.randomDraws);
     expect(en.damageToTarget).toBe(pt.damageToTarget);
     expect(hashBattleReplayState(en.finalState)).toBe(hashBattleReplayState(pt.finalState));
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.16');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.17');
     expect(REPLAY_FORMAT_VERSION).toBe(1);
   });
 
