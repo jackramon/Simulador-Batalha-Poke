@@ -47,14 +47,24 @@ interface ChunkErrorBoundaryProps {
 
 interface ChunkErrorBoundaryState {
   failed: boolean;
+  /** placeholder: true quando o erro indica bundle obsoleto (chunk 404 após rebuild). */
+  stale: boolean;
+}
+
+function isStaleChunkError(error: unknown): boolean {
+  const text = error instanceof Error ? `${error.name} ${error.message}` : String(error ?? '');
+  // Erros genéricos de rede ("Failed to fetch") são transitórios e recuperáveis
+  // com "Tentar novamente"; só URLs de assets com hash (chunk obsoleto após um
+  // rebuild durante a página aberta) são irrecuperáveis sem recarregar.
+  return /\/assets\/[^\s"']*-[A-Za-z0-9_-]+\.js|dynamically imported module.*assets\/|loading chunk [\w-]+ failed/i.test(text);
 }
 
 /** Isola a falha de download de um chunk: o restante da aplicação continua montado. */
 class ChunkErrorBoundary extends React.Component<ChunkErrorBoundaryProps, ChunkErrorBoundaryState> {
-  state: ChunkErrorBoundaryState = { failed: false };
+  state: ChunkErrorBoundaryState = { failed: false, stale: false };
 
-  static getDerivedStateFromError(): ChunkErrorBoundaryState {
-    return { failed: true };
+  static getDerivedStateFromError(error: Error): ChunkErrorBoundaryState {
+    return { failed: true, stale: isStaleChunkError(error) };
   }
 
   render() {
@@ -68,15 +78,29 @@ class ChunkErrorBoundary extends React.Component<ChunkErrorBoundaryProps, ChunkE
         className="flex flex-col items-center gap-2 rounded-xl border-2 border-red-300 bg-red-50 p-4 text-center text-sm text-red-800 shadow-lg dark:border-red-800 dark:bg-red-950 dark:text-red-200"
       >
         <span className="font-bold">Não foi possível carregar {this.props.label}.</span>
-        <span>Verifique sua conexão e tente novamente.</span>
+        <span>
+          {this.state.stale
+            ? 'Esta página foi aberta com uma versão antiga do aplicativo. Recarregue para baixar a versão atual.'
+            : 'Verifique sua conexão e tente novamente.'}
+        </span>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => this.props.onRetry()}
-            className="rounded-lg bg-red-600 px-4 py-2 font-bold text-white transition-colors hover:bg-red-700"
-          >
-            Tentar novamente
-          </button>
+          {this.state.stale ? (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="rounded-lg bg-red-600 px-4 py-2 font-bold text-white transition-colors hover:bg-red-700"
+            >
+              Recarregar página
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => this.props.onRetry()}
+              className="rounded-lg bg-red-600 px-4 py-2 font-bold text-white transition-colors hover:bg-red-700"
+            >
+              Tentar novamente
+            </button>
+          )}
           {this.props.onDismiss && (
             <button
               type="button"

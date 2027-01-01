@@ -14,6 +14,7 @@ import { BattleHeader, BattleLogs } from './components/BattleLayout';
 import { BagButton } from './components/BagButton'; 
 import { BagModal } from './components/BagModal';   
 import { LazyBoundary } from './components/LazyBoundary';
+import { BattleSummaryScreen } from './components/BattleSummaryScreen';
 import { BattleScene } from './components/BattleScene'; 
 import { VolumeControl } from './components/VolumeControl';
 import { FullscreenButton } from './components/FullscreenButton';
@@ -26,8 +27,10 @@ const loadTeamBuilderModal = () =>
     import('./components/TeamBuilderModal').then((module) => ({ default: module.TeamBuilderModal }));
 const loadShowdownImportPanel = () =>
     import('./components/ShowdownImportPanel').then((module) => ({ default: module.ShowdownImportPanel }));
-const loadBattleSummaryScreen = () =>
-    import('./components/BattleSummaryScreen').then((module) => ({ default: module.BattleSummaryScreen }));
+// O resumo é importado estaticamente de propósito: é a tela exibida ao fim de uma
+// batalha que pode durar mais de uma hora. Se o servidor cair ou o bundle for
+// trocado nesse intervalo, um import dinâmico falharia com 404 de chunk obsoleto
+// e nenhum "Tentar novamente" recuperaria — o resumo precisa estar neste bundle.
 
 const WEATHER_BG_COLORS: Record<string, string> = {
     'sun': '#fcd34d', 
@@ -713,11 +716,7 @@ export default function App() {
                                     )}
                                 </div>
                             )}
-                            <LazyBoundary
-                                label="o resumo da batalha"
-                                load={loadBattleSummaryScreen}
-                                render={(SummaryScreen) => <SummaryScreen state={state} />}
-                            />
+                            <BattleSummaryScreen state={state} />
                         </>
                     ) : isSceneMaximized ? (
                         // Modo maximizado: cena ocupa o palco, cards ficam ocultos (inalterado)

@@ -132,6 +132,25 @@ describe('carregamento sob demanda das telas pesadas', () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
+  it('erro de chunk obsoleto (dinâmico) oferece "Recarregar página" em vez de repetir o download condenado', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const load = vi.fn(() => Promise.reject(new Error('Failed to fetch dynamically imported module: http://localhost/assets/BattleSummaryScreen-abcDEF123.js')));
+
+    renderBoundary({ load });
+    await flush();
+
+    const alert = document.querySelector<HTMLElement>('[role="alert"]');
+    expect(alert).not.toBeNull();
+    expect(alert?.textContent).toContain('Não foi possível carregar a tela de teste');
+    expect(alert?.textContent).toContain('versão antiga do aplicativo');
+    expect(alert?.textContent).not.toContain('Verifique sua conexão');
+
+    const buttons = Array.from(alert!.querySelectorAll('button')).map((b) => b.textContent);
+    expect(buttons.some((t) => t?.includes('Recarregar página'))).toBe(true);
+    expect(buttons.some((t) => t?.includes('Tentar novamente'))).toBe(false);
+    consoleError.mockRestore();
+  });
+
   it('oferece fechar a sobreposição de erro sem sair da configuração', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const onDismiss = vi.fn();

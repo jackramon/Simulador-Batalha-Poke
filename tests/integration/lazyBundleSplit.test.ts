@@ -10,29 +10,32 @@ describe('divisão do bundle de produção', () => {
   const entry = read('index.tsx');
   const viteConfig = read('vite.config.ts');
 
-  it('não importa estaticamente as telas carregadas sob demanda', () => {
+  it('não importa estaticamente as telas carregadas sob demanda (exceto o resumo)', () => {
     const staticImports = [
       "from './components/ReplayPlayer'",
       "from './components/TeamBuilderModal'",
       "from './components/ShowdownImportPanel'",
-      "from './components/BattleSummaryScreen'",
     ];
     for (const statement of staticImports) {
       expect(app).not.toContain(statement);
     }
+    // O resumo é importado estaticamente de propósito: aparece ao fim de batalhas
+    // longas, quando o servidor/bundle pode ter mudado sob a página aberta.
+    expect(app).toContain("from './components/BattleSummaryScreen'");
   });
 
-  it('carrega Replay, Construtor, Showdown e Resumo por import dinâmico', () => {
+  it('carrega Replay, Construtor e Showdown por import dinâmico; o resumo vem no bundle principal', () => {
     const dynamicImports = [
       "import('./components/ReplayPlayer')",
       "import('./components/TeamBuilderModal')",
       "import('./components/ShowdownImportPanel')",
-      "import('./components/BattleSummaryScreen')",
     ];
     for (const statement of dynamicImports) {
       expect(app).toContain(statement);
     }
+    expect(app).not.toContain("import('./components/BattleSummaryScreen')");
     expect(app).toContain('LazyBoundary');
+    expect(app).toContain('<BattleSummaryScreen state={state} />');
   });
 
   it('mantém o testRunner restrito ao ambiente de desenvolvimento', () => {
