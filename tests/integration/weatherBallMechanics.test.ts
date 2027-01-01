@@ -132,7 +132,7 @@ describe('4.6.10 revisão semântica do replay — Bola Climática', () => {
   });
 
   it('avança a revisão do motor sem mudar o formato', () => {
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.15');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.16');
     expect(REPLAY_FORMAT_VERSION).toBe(1);
   });
 
@@ -145,7 +145,7 @@ describe('4.6.10 revisão semântica do replay — Bola Climática', () => {
       prngState: createBattlePRNGState(WEATHER_BALL_SEED),
     });
     const replay = createBattleReplay(liveState, CONFIG, WEATHER_BALL_SEED);
-    expect(replay.engineRevision).toBe('4.6.15');
+    expect(replay.engineRevision).toBe('4.6.16');
 
     const ball = weatherBallMove();
     const live = runCoordinatorTurn({

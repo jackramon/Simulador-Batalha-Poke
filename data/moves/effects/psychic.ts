@@ -37,4 +37,5 @@ export const psychicEffects = {
   'magic-room': { status: 'magic-room', chance: 100 },
   'speed-swap': { status: 'speed-swap', chance: 100 },
   'luster-purge': { status: 'spDefense-down', chance: 50 },
+  'power-trick': { status: 'power-trick', chance: 100 },
 };

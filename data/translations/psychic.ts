@@ -21,4 +21,5 @@ export const psychicMoves: Record<string, string> = {
   'miracle-eye': 'Olho Milagroso',
   'photon-geyser': 'Geiser de Fótons',
   'take-heart': 'Tomar Coragem',
+  'power-trick': 'Truque de Poder',
 };

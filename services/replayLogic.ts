@@ -74,7 +74,12 @@ export const REPLAY_FORMAT_VERSION = 1;
 // determinística a partir dos mesmos desmaios durante a reprodução, e o formato do
 // arquivo (formatVersion 1) não muda. Replays antigos com o golpe sob desmaios divergem
 // de forma real pelo dano diferente.
-export const REPLAY_ENGINE_REVISION = '4.6.15';
+// A 4.6.16 implementou o Truque de Poder (Power Trick): volátil que troca os
+// valores de Ataque/Defesa do usuário enquanto durar. O volátil entra na
+// canonicalização (é estado de jogo, como os demais voláteis), então o hash
+// muda; o formato do arquivo (formatVersion 1) não muda. Replays antigos sem
+// o golpe reproduzem igual; com o golpe, a troca estava ausente e divergem.
+export const REPLAY_ENGINE_REVISION = '4.6.16';
 export const LEGACY_REPLAY_WARNING = 'Replay legado: arquivo sem checkpoints; a reprodução continuará sem verificação de integridade.';
 // Revisões que gravavam o checkpoint dentro do updater React, com hash sobre um estado
 // possivelmente alterado depois da conclusão do turno: não têm integridade confiável.

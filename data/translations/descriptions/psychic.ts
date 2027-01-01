@@ -58,4 +58,5 @@ export const psychicDescriptions: Record<string, string> = {
   'miracle-eye': 'O usuário mira no alvo com um olho místico, ignorando seus aumentos de Evasiva e permitindo acertos de golpes Psíquicos em tipos Sombrios.',
   'photon-geyser': 'O usuário ataca o alvo com um pilar de luz. Causa dano usando o maior entre Ataque e Atq. Especial do usuário.',
   'take-heart': 'O usuário levanta seu ânimo, curando suas próprias condições de status e aumentando seu Atq. Especial e sua Def. Especial.',
+  'power-trick': 'O usuário usa seu poder psíquico para trocar seu Ataque pela Defesa.',
 };

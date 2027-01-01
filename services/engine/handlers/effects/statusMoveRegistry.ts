@@ -104,6 +104,7 @@ import * as Grudge from '../moves/grudge';
 import * as GuardSplit from '../moves/guardSplit';
 import * as GuardSwap from '../moves/guardSwap';
 import * as PowerSwap from '../moves/powerSwap';
+import * as PowerTrick from '../moves/powerTrick';
 import * as VenomDrench from '../moves/venomDrench';
 import * as Snowscape from '../moves/snowscape';
 import * as SpeedSwap from '../moves/speedSwap';
@@ -1042,6 +1043,14 @@ export const STATUS_MOVE_REGISTRY: readonly StatusMoveRoute[] = [
         PowerSwap.handlePowerSwap,
         (handler, { attacker, defender, logs }) => {
             handler(attacker, defender, logs);
+        },
+    ),
+
+    defineStatusMoveRoute(
+        ['power-trick'],
+        PowerTrick.handlePowerTrick,
+        (handler, { attacker, logs }) => {
+            handler(attacker, logs);
         },
     ),
 

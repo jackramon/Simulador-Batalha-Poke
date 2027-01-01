@@ -245,7 +245,7 @@ describe('Tiro de Sujeira — efeito pelo caminho público', () => {
       })).finalState,
     );
     expect(hashEnglish).toBe(hashPortuguese);
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.15');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.16');
     expect(REPLAY_FORMAT_VERSION).toBe(1);
   });
 

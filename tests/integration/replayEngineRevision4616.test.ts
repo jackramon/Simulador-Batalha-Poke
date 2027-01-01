@@ -13,7 +13,7 @@ import { createBattlePRNGState } from '../../utils/prng';
 import { createBattleState, createMove, createPokemon } from '../factories';
 import { createBattleConfig, createMoveAction, runCoordinatorTurn } from './coordinator.helpers';
 
-// 4.6.15 — Última Homenagem: o contador de desmaios por lado entra no estado
+// 4.6.15 — Última Homenagem: o contador de desmaios por lado entra no estado (renomeado na 4.6.16 para o Truque de Poder)
 // da batalha (hash/checkpoint), sem mudar o formato do arquivo (versão 1).
 // Replays antigos reproduzem igual quando nenhum desmaio foi contado
 // (contador 0 não altera a canonicalização); replays com o golpe podem
@@ -85,9 +85,9 @@ const buildTeams = () => {
   return { lastRespects, splash, user, target };
 };
 
-describe('4.6.15 revisão semântica do replay — Última Homenagem', () => {
+describe('4.6.15/4.6.16 revisão semântica do replay — Última Homenagem e Truque de Poder', () => {
   it('avança a revisão do motor sem mudar o formato', () => {
-    expect(REPLAY_ENGINE_REVISION).toBe('4.6.15');
+    expect(REPLAY_ENGINE_REVISION).toBe('4.6.16');
     expect(REPLAY_FORMAT_VERSION).toBe(1);
   });
 
@@ -109,7 +109,7 @@ describe('4.6.15 revisão semântica do replay — Última Homenagem', () => {
       p1FaintCount: 2,
     });
     const replay = createBattleReplay(liveState, CONFIG, SEED);
-    expect(replay.engineRevision).toBe('4.6.15');
+    expect(replay.engineRevision).toBe('4.6.16');
 
     const live = runCoordinatorTurn({
       seed: SEED,

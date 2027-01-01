@@ -48,9 +48,22 @@ export function calculateStat(
   let baseStat = 0;
   let stage = 0;
   
+  // Truque de Poder (Power Trick): enquanto o volátil durar, Ataque e Defesa
+  // trocam base/IV/EV/natureza/estágio entre si. Os modificadores específicos
+  // (Choice Band, Huge Power, Marvel Scale, habilidades da Ruína, campo) são
+  // aplicados ao atributo pedido logo abaixo e NÃO migram com a troca.
+  const isPowerTricked = Boolean(pokemon.statusEffects?.['power-trick'])
+    && (statType === 'attack' || statType === 'defense');
+  const swappedStatType: keyof StatStages = statType === 'attack'
+    ? 'defense'
+    : statType === 'defense'
+      ? 'attack'
+      : statType;
+
   // Valores Base padrão (Retrocompatibilidade)
-  const iv = pokemon.ivs ? pokemon.ivs[statType === 'spAttack' ? 'spAttack' : statType === 'spDefense' ? 'spDefense' : statType] : 31;
-  const ev = pokemon.evs ? pokemon.evs[statType === 'spAttack' ? 'spAttack' : statType === 'spDefense' ? 'spDefense' : statType] : 85;
+  const effectiveStatType = isPowerTricked ? swappedStatType : statType;
+  const iv = pokemon.ivs ? pokemon.ivs[effectiveStatType === 'spAttack' ? 'spAttack' : effectiveStatType === 'spDefense' ? 'spDefense' : effectiveStatType] : 31;
+  const ev = pokemon.evs ? pokemon.evs[effectiveStatType === 'spAttack' ? 'spAttack' : effectiveStatType === 'spDefense' ? 'spDefense' : effectiveStatType] : 85;
   const level = pokemon.level || 50;
 
   if (statType === 'accuracy') {
@@ -61,17 +74,31 @@ export function calculateStat(
   }
   
   switch(statType) {
-    case 'attack': baseStat = pokemon.attackStat; stage = ignoreStages ? 0 : pokemon.statStages.attack; break;
-    case 'defense': 
-        // Wonder Room swap: Usa SpDef Base se ativo
-        baseStat = isWonderRoom ? pokemon.spDefenseStat : pokemon.defenseStat; 
-        stage = ignoreStages ? 0 : pokemon.statStages.defense; 
+    case 'attack':
+        if (isPowerTricked) {
+            baseStat = pokemon.defenseStat;
+            stage = ignoreStages ? 0 : pokemon.statStages.defense;
+        } else {
+            baseStat = pokemon.attackStat; stage = ignoreStages ? 0 : pokemon.statStages.attack;
+        }
+        break;
+    case 'defense':
+        if (isPowerTricked) {
+            // Power Trick troca Ataque↔Defesa antes da Wonder Room: a Defesa
+            // efetiva usa a base/estágio de Ataque, sem a base de Def. Esp.
+            baseStat = pokemon.attackStat;
+            stage = ignoreStages ? 0 : pokemon.statStages.attack;
+        } else {
+            // Wonder Room swap: Usa SpDef Base se ativo
+            baseStat = isWonderRoom ? pokemon.spDefenseStat : pokemon.defenseStat;
+            stage = ignoreStages ? 0 : pokemon.statStages.defense;
+        }
         break;
     case 'spAttack': baseStat = pokemon.spAttackStat; stage = ignoreStages ? 0 : pokemon.statStages.spAttack; break;
-    case 'spDefense': 
+    case 'spDefense':
         // Wonder Room swap: Usa Def Base se ativo
-        baseStat = isWonderRoom ? pokemon.defenseStat : pokemon.spDefenseStat; 
-        stage = ignoreStages ? 0 : pokemon.statStages.spDefense; 
+        baseStat = isWonderRoom ? pokemon.defenseStat : pokemon.spDefenseStat;
+        stage = ignoreStages ? 0 : pokemon.statStages.spDefense;
         break;
     case 'speed': baseStat = pokemon.speedStat; stage = ignoreStages ? 0 : pokemon.statStages.speed; break;
     default: return 0;
@@ -84,12 +111,12 @@ export function calculateStat(
   
   val = core + 5;
 
-  // Aplica Natureza
+  // Aplica Natureza (do atributo trocado pelo Power Trick, quando ativo)
   if (pokemon.nature) {
       const natureData = NATURES[pokemon.nature];
       if (natureData) {
-          if (natureData.plus === statType) val = Math.floor(val * 1.1);
-          if (natureData.minus === statType) val = Math.floor(val * 0.9);
+          if (natureData.plus === effectiveStatType) val = Math.floor(val * 1.1);
+          if (natureData.minus === effectiveStatType) val = Math.floor(val * 0.9);
       }
   }
 

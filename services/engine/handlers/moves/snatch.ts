@@ -17,7 +17,7 @@ const SNATCHABLE_MOVES = [
     'autotomize', 'shift-gear', 'stockpile', 'ingrain', 'aqua-ring', 'lucky-chant',
     'purify', 'shore-up', 'strengthen', 'stuff-cheeks', 'clangorous-soul', 'no-retreat',
     'victory-dance', 'take-heart', 'tidy-up', 'spicy-extract', 'fillet-away',
-    'shed-tail', 'revival-blessing', 'recycle'
+    'shed-tail', 'revival-blessing', 'recycle', 'power-trick'
 ];
 
 /**
